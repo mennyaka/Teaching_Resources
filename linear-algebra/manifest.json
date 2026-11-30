@@ -1,13 +1,13 @@
 {
   "filename": "LA-BAUG-Skript.pdf",
-  "snapshot_filename": "LA-BAUG-2026-11-23.pdf",
-  "title": "Lineare Algebra für D-BAUG — Kapitel 1–7 (bis Abschnitt 7.4)",
+  "snapshot_filename": "LA-BAUG-2026-11-30.pdf",
+  "title": "Lineare Algebra für D-BAUG — Kapitel 1–8 (bis Abschnitt 8.1)",
   "author": "Menny Akka Ginosar",
-  "updated": "2026-11-23",
-  "sha256": "47a340bd07b5cd29034a59a6ccc44f962255db9f04489fb14cf18539606a4a50",
-  "git_blob_sha": "b74acfc134d3247d69c35747afbb3f40277e8c66",
-  "bytes": 5312668,
-  "pdf_pages": 185,
+  "updated": "2026-11-30",
+  "sha256": "452a466dbbf2b7e023f31d8a95830c678d37def937323fa00dcc032ecc56f866",
+  "git_blob_sha": "760d9f9aac22970044464d7c61272ac8c3d345cc",
+  "bytes": 5362687,
+  "pdf_pages": 200,
   "section_pages": {
     "chapter.1": {
       "pdf_page": 4,
@@ -109,17 +109,29 @@
       "pdf_page": 161,
       "printed_page": "158"
     },
-    "appendix.A": {
+    "section.7.5": {
       "pdf_page": 176,
       "printed_page": "173"
     },
+    "chapter.8": {
+      "pdf_page": 183,
+      "printed_page": "180"
+    },
+    "section.8.1": {
+      "pdf_page": 183,
+      "printed_page": "180"
+    },
+    "appendix.A": {
+      "pdf_page": 191,
+      "printed_page": "188"
+    },
     "appendix.B": {
-      "pdf_page": 179,
-      "printed_page": "176"
+      "pdf_page": 194,
+      "printed_page": "191"
     },
     "changelog": {
-      "pdf_page": 185,
-      "printed_page": "182"
+      "pdf_page": 200,
+      "printed_page": "197"
     }
   }
 }
