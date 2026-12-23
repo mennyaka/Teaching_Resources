@@ -35,7 +35,7 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
 #reset {font:19px/1 system-ui,sans-serif}
 .stage {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);gap:clamp(17px,3.8vw,52px);border-top:1px solid var(--rule);padding-top:16px}
 .diagram {min-width:0}
-#plane {display:block;width:100%;height:clamp(460px,calc(100svh - 226px),735px);touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:3px}
+#plane {display:block;width:100%;height:clamp(460px,calc(100svh - 226px),735px);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:3px}
 #plane :where(text,path,circle) {pointer-events:none}
 #plane #source,#plane #domain {pointer-events:all;touch-action:none}
 #plane #source {cursor:grab}
@@ -122,6 +122,112 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
   .express,.value,.key span{gap:6px}
   .controls,.controls .scale{font-size:12px}
 }
+[hidden]{display:none!important}
+.heading-row{margin:14px 0 6px;flex-wrap:nowrap}
+.examples{flex-shrink:0}
+.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin:12px 0}
+.prime,.entry-form,.height-field,.pick-view{display:flex;align-items:center;gap:7px}
+.prime{flex-wrap:wrap}
+.entry-form{margin-left:6px}
+input[type=text],#height,.pick-view select{
+  border:1px solid var(--thin);background:var(--background);color:var(--foreground);padding:6px 9px;
+  border-radius:6px;font:16px/1.3 system-ui,sans-serif;min-height:38px;
+}
+#custom{width:106px}
+#height{width:112px;font-variant-numeric:tabular-nums}
+.height-field{white-space:nowrap;font-size:15px}
+.height-field i{font:italic 19px var(--math)}
+input:user-invalid{border-color:var(--point5)}
+#feedback{color:var(--point5);margin-bottom:8px;font-size:14px}
+#feedback button{color:var(--link);padding:3px 8px;font-size:14px;margin-left:6px}
+.intro-line{margin-bottom:12px}
+.stage{padding-top:11px}
+#plane{height:clamp(423px,calc(100svh - 279px),760px)}
+#cloud{width:100%;height:100%;display:block;pointer-events:none}
+#plane .guide-label{font-size:16px;fill:var(--edge)}
+#plane .letter{stroke-width:5px}
+.controls{margin:5px 0;gap:5px 14px}
+.pick-view select{width:auto;font-size:14px;min-height:34px}
+#readout{padding:9px 0}
+#list{max-height:clamp(330px,47svh,462px);overflow:auto;overscroll-behavior:contain}
+.distribution-title{font:normal clamp(21px,2vw,26px)/1.2 var(--math);margin:28px 0 5px;letter-spacing:-.01em}
+#density-note,#guide-tip{color:var(--muted);font-size:14px;line-height:1.45}
+.stat-row{display:grid;grid-template-columns:.9fr 1.25fr 1fr;align-items:center;width:100%;padding:0 8px;
+   text-align:right;font-variant-numeric:tabular-nums;gap:4px}
+.stat-row>:first-child{text-align:left}
+.stat-head{color:var(--muted);font-size:14px;margin-top:18px;padding-bottom:8px}
+button.stat-row{font-size:17px;background:transparent;border:none;border-top:1px solid var(--rule);border-radius:0;
+   font-weight:400;min-height:clamp(42px,6.2svh,53px)}
+.stat-row .math{font-size:19px}
+.stat-row [data-count]{color:var(--link);font-weight:600}
+.stat-row[aria-pressed=true],button.stat-row:hover{background:var(--shade)}
+.stat-row[aria-pressed=true]{box-shadow:inset 3px 0 var(--edge)}
+#guide-tip{min-height:23px;margin:10px 7px}
+#count-line{margin-top:13px;text-align:center;font:19px/1.4 var(--math)}
+#chart-legend{font-size:14px;color:var(--muted);margin-left:auto}
+.source{min-height:30px}
+@media(min-width:851px) and (max-height:810px) {
+  header{padding:7px 0}
+  .intro-line{margin:0 0 9px;font-size:14px}
+  .heading-row{margin:9px 0 6px}
+  .actions{margin:9px 0}
+  .stage{padding-top:8px}
+  #plane{height:clamp(370px,calc(100svh - 238px),580px)}
+  #readout{padding-top:1px}
+  .distribution-title{margin-top:18px}
+  .stat-head{margin-top:14px}
+  .trace{margin-top:10px}
+}
+@media(max-width:850px){
+  .actions{justify-content:space-between}
+  #plane{height:clamp(321px,min(51svh,96vw),530px)}
+  #plane.equal-area{height:clamp(353px,min(57svh,104vw),540px)}
+  #readout{padding:11px 0}
+  .distribution-title{margin-top:15px}
+  .controls label,.controls{min-height:38px}
+  .controls .scale{font-size:13px}
+  #list{max-height:none}
+  #readout .source{font-size:21px}
+  .value{font-size:17px}
+}
+@media(max-width:740px){
+  .actions{flex-wrap:wrap;column-gap:10px}
+  .entry-form{margin-left:0}
+  .examples{gap:5px}
+  #custom,#height,.prime button,.examples button,.pick-view select{min-height:42px}
+  #custom,#height{width:95px}
+  .prime button,.examples button{min-width:39px;padding-inline:9px}
+  .controls{font-size:13px}
+}
+@media(max-width:580px){
+  .heading-row{display:flex;margin-bottom:9px}
+  .actions{display:grid;grid-template-columns:1fr auto;gap:7px 5px;margin:10px 0}
+  .prime{display:contents}
+  .quick-primes{grid-column:1/-1;justify-content:space-between}
+  .entry-form{justify-content:start}
+  #custom{width:min(26vw,104px)}
+  #height{width:min(24vw,96px)}
+  .height-field{gap:4px}
+  .height-word{display:none}
+  .controls{justify-content:space-between;gap:3px 8px}
+  .controls:not(.cloud-mode) .pick-view{width:100%;justify-content:center}
+  #chart-legend{font-size:12px}
+  .pick-view select{font-size:14px}
+  .intro-line{min-height:2.72em}
+  .stat-head{font-size:13px}
+  button.stat-row{min-height:45px}
+  #readout{padding-top:8px}
+}
+.quick-primes{display:flex;align-items:center;gap:6px}
+@media(max-width:370px){
+  .quick-primes,.examples,.entry-form{gap:3px}
+  .prime button,.examples button{min-width:36px;padding-inline:7px}
+  .prime{font-size:18px}
+  .value{font-size:15px}
+  .heading-row{gap:7px}
+  .controls,.controls .scale{font-size:12px}
+  #chart-legend{max-width:44%;text-align:right}
+}
 </style>
 </head>
 <body>
@@ -129,40 +235,71 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
 <main>
   <div class="heading-row">
     <h1>Hecke neighbours in the upper half‑plane</h1>
-    <div class="actions">
-      <div class="prime" role="group" aria-label="Prime">
-        <span><i>p</i> =</span>
-        <button data-prime="2" aria-pressed="true">2</button>
-        <button data-prime="3" aria-pressed="false">3</button>
-        <button data-prime="5" aria-pressed="false">5</button>
-      </div>
       <div class="examples">
         <button id="square" aria-label="Move z to i"><span><i>z</i> = <i>i</i></span></button>
         <button id="reset" aria-label="Reset starting point" title="Reset starting point">↺</button>
       </div>
-    </div>
   </div>
+  <div class="actions">
+    <div class="prime" role="group" aria-label="Prime">
+      <div class="quick-primes">
+        <span><i>p</i> =</span>
+        <button data-prime="2" aria-pressed="true">2</button>
+        <button data-prime="3" aria-pressed="false">3</button>
+        <button data-prime="5" aria-pressed="false">5</button>
+        <button data-prime="101" aria-pressed="false">101</button>
+        <button data-prime="10007" aria-pressed="false">10,007</button>
+      </div>
+      <form class="entry-form" id="prime-form" novalidate>
+        <input id="custom" type="text" inputmode="numeric" autocomplete="off" placeholder="Other p" aria-label="Enter a prime up to 1,000,003" enterkeyhint="go">
+        <button type="submit">Go</button>
+      </form>
+    </div>
+    <label class="height-field" for="height"><span class="height-word">Height</span><i>y</i> =
+      <input id="height" type="text" inputmode="decimal" autocomplete="off" aria-label="Height of z" value="1.07" enterkeyhint="done">
+    </label>
+  </div>
+  <div id="feedback" role="alert" hidden></div>
   <p id="hint" class="intro-line">Drag <i class="math">z</i> in the shaded fundamental domain of SL₂(ℤ). Select a row to trace one neighbour.</p>
   <div class="stage">
     <div class="diagram">
       <svg id="plane" role="group" tabindex="0" aria-label="Upper half-plane. Move the point z with the arrow keys. Hold Shift to move faster." aria-describedby="hint">
         <g id="background"></g>
+        <foreignObject id="layer" x="0" y="0" width="0" height="0" pointer-events="none">
+          <canvas id="cloud" xmlns="http://www.w3.org/1999/xhtml" aria-hidden="true"></canvas>
+        </foreignObject>
+        <g id="guide" pointer-events="none"></g>
         <g id="routes"></g>
         <g id="points"></g>
         <g id="origin"></g>
       </svg>
-      <div class="controls">
-        <label><input id="show" type="checkbox" checked>Show reduced images</label>
-        <label class="scale" title="Use a vertical scale linear in 1/y above height 2. Uncheck for equal scales."><input id="compact" type="checkbox" checked><span>Compress <i>y</i> &gt; 2</span></label>
+      <div class="controls" id="controls">
+        <label id="raw-option"><input id="show" type="checkbox" checked>Show reduced images</label>
+        <label class="scale" id="compact-option" title="Compress the cusp smoothly. Uncheck for equal scales."><input id="compact" type="checkbox" checked><span>Compress <i>y</i> &gt; 2</span></label>
+        <label class="pick-view"><select id="view" aria-label="Plot coordinates">
+          <option value="plane">Upper half-plane</option>
+          <option value="area">Equal area</option>
+        </select></label>
+        <span id="chart-legend" hidden></span>
       </div>
     </div>
     <aside id="readout">
       <div class="source-line">
         <div class="source"><span><i>z</i> = <output id="number"></output></span></div>
       </div>
-      <div class="key" aria-hidden="true"><span>In ℍ</span><span>Reduced to ℱ</span></div>
-      <div id="list" role="group" aria-label="Hecke neighbours"></div>
-      <div class="trace" id="steps" aria-live="polite"></div>
+      <div id="individual">
+        <div class="key" aria-hidden="true"><span>In ℍ</span><span>Reduced to ℱ</span></div>
+        <div id="list" role="group" aria-label="Hecke neighbours"></div>
+        <div class="trace" id="steps" aria-live="polite"></div>
+      </div>
+      <section id="distribution" hidden>
+        <h2 class="distribution-title" id="total"></h2>
+        <p id="density-note"></p>
+        <div class="stat-row stat-head"><span>Height</span><span>Neighbours</span><span>Haar</span></div>
+        <div id="stats" role="group" aria-label="Select a height to mark on the diagram"></div>
+        <p id="guide-tip"></p>
+        <p id="count-line"><i>m</i>{<i>y</i> ≥ <i>Y</i>} = 3/(π<i>Y</i>), &nbsp; <i>Y</i> ≥ 1</p>
+      </section>
     </aside>
   </div>
 </main>
@@ -172,14 +309,19 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
   const $ = id=>document.getElementById(id);
   const plane=$('plane'), preview=$('routes'), marks=$('points'), start=$('origin'), bg=$('background');
   const show=$('show'), compact=$('compact'), list=$('list'), primes=[...document.querySelectorAll('[data-prime]')];
+  const view=$('view'), custom=$('custom'), height=$('height'), feedback=$('feedback');
+  const layer=$('layer'), cloth=$('cloud'), ctx=cloth.getContext('2d'), guide=$('guide');
+  const defaultHint=$('hint').innerHTML, maxPrime=1000003, detailLimit=13;
+  const heightLevels=[1,2,3,5,10], format=n=>n.toLocaleString('en-US');
+  const percent=t=>(100*t).toFixed(2)+'%';
   const {abs,min,max,round,sqrt,hypot,ceil,floor,PI,cos,sin}=Math, EPS=1e-10;
   const clamp=(x,a,b)=>max(a,min(b,x));
   const initial={x:.36,y:1.07};
   const z={...initial};
   const low=sqrt(3)/2;
   let prime=2, pinned=-1, hover=-1, drag=null, camera, neighbours=[], targets=[];
-  const colour=i=>'var(--point'+(i+1)+')';
-  const short=x=>String(+x.toFixed(3)).replace('-','−');
+  const colour=i=>i<6?'var(--point'+(i+1)+')':'hsl('+((i*137)%360)+' 62% 48%)';
+  const short=x=>(abs(x)>=1e5?x.toExponential(2):String(+x.toFixed(3))).replace('-','−');
   const pretty=w=>{
     const x=short(w.x),y=short(w.y);
     return (x==='0'?'':x+' + ')+(y==='1'?'':y)+'<i>i</i>';
@@ -188,22 +330,21 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
 
   // T(w) = w + 1 and S(w) = -1/w. Use the right vertical boundary
   // and the right half of the unit arc for the paired edges of F.
-  function reduce(w){
+  function reduce(w,trace=true){
     let {x,y}=w;
-    const path=[w], operations=[];
+    const path=trace?[w]:null,operations=trace?[]:null;
     for(let n=0;n<32;n++){
       const shift=-ceil(x-.5-EPS);
       if(shift){
         x+=shift;
-        path.push({x,y});
-        operations.push({kind:'T',power:shift});
+        if(trace){path.push({x,y});operations.push({kind:'T',power:shift})}
       }
       const norm=x*x+y*y;
       if(norm<1-EPS || (abs(norm-1)<EPS && x < -EPS)){
         x=-x/norm; y/=norm;
-        path.push({x,y});
-        operations.push({kind:'S'});
+        if(trace){path.push({x,y});operations.push({kind:'S'})}
       }else{
+        if(!trace){w.x=abs(x)<EPS?0:x;w.y=y;return w}
         return {w,rep:{x:abs(x)<EPS?0:x,y},path,operations};
       }
     }
@@ -216,7 +357,10 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
   }
   function position(x,y){
     z.x=clamp(x,-.5,.5);
-    z.y=clamp(y,sqrt(1-z.x*z.x),camera.limit);
+    z.y=max(y,sqrt(1-z.x*z.x));
+    if(!camera.area&&!camera.compact&&!drag&&(z.y>camera.limit||z.y<camera.limit-1)){
+      layout();return;
+    }
     update();
   }
   function svg(root,tag,attrs,caption){
@@ -230,24 +374,68 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
   const label=(g,x,y,text,attrs={})=>svg(g,'text',{x,y,'text-anchor':'middle',...attrs},text);
   const circle=(g,x,y,r,fill,attrs={})=>svg(g,'circle',{cx:x,cy:y,r,fill,...attrs});
   const X=x=>camera.mid+x*camera.u;
-  const Y=y=>camera.compact&&y>2?camera.top+2*camera.cusp/y:camera.base-y*camera.u;
-  const heightAt=py=>camera.compact&&py<camera.top+camera.cusp?
-    2*camera.cusp/max(1,py-camera.top):(camera.base-py)/camera.u;
+  // A linear scale up to 2, then a reciprocal scale matching its slope.
+  function Y(y){
+    const {area,compact,top,base,cusp,u}=camera;
+    if(area)return top+u/y;
+    if(compact&&y>2)return top+cusp/(1+(y-2)*u/cusp);
+    return base-y*u;
+  }
+  function heightAt(py){
+    const {area,compact,top,base,cusp,u}=camera;
+    const d=py-top;
+    // Continue the drag smoothly beyond the pixel representing infinity.
+    const gap=d>=1?d:1/(2-d);
+    if(area)return u/gap;
+    if(compact&&d<cusp)return 2+(cusp/gap-1)*cusp/u;
+    return (base-py)/u;
+  }
   const at=w=>[X(w.x),Y(w.y)];
   const f=n=>+n.toFixed(3);
+  function equalAreaBackground(){
+    const {W,H,mid,u,top,small}=camera;
+    const a=X(-.5),b=X(.5),bottom=Y(low);
+    let d='M'+a+' '+top+'H'+b;
+    for(let k=0;k<=180;k++){
+      const x=.5-k/180;
+      d+='L'+f(X(x))+' '+f(Y(sqrt(1-x*x)));
+    }
+    line(bg,d+'Z','var(--edge)',1.4,{fill:'var(--shade)',id:'domain'});
+    for(const y of [Infinity,10,5,3,2,1.5,1]){
+      const py=Y(y);
+      if(small&&y===10&&u<217)continue;
+      line(bg,'M'+(a-5)+' '+py+'H'+a,'var(--thin)');
+      label(bg,a-9,py+5,isFinite(y)?String(y):'∞',{'text-anchor':'end',class:'tick'});
+    }
+    label(bg,a-12,top-16,'y',{'text-anchor':'end',style:'font-style:italic'});
+    for(const x of [-.5,0,.5]){
+      const px=X(x);
+      label(bg,px,bottom+20,x===0?'0':x===.5?'½':'−½');
+    }
+    label(bg,b+27,bottom+20,'x',{style:'font-style:italic'});
+  }
   function layout(){
     const W=plane.clientWidth,H=plane.clientHeight,small=W<510;
     if(W<100||H<150)return;
-    const mid=W/2,base=H-29,top=23,space=base-top;
-    // The reciprocal height fits the cusp without changing any curved side.
-    // At equal scales choose a range that includes both z and pz.
-    const bound=(W-(small?50:74))/(prime+.36);
-    const limit=compact.checked?6:max(2,ceil(z.y));
-    const u=min(bound,space/(compact.checked?3.6:limit*prime));
+    const area=view.value==='area',mass=area||prime>detailLimit;
+    const mid=W/2,base=H-29,top=area?32:23,space=base-top;
+    const bound=(W-(small?50:74))/(mass?1.65:prime+.36);
+    const limit=max(2,ceil(z.y));
+    if(!area&&!compact.checked&&(mass||min(bound,space/(prime*limit))<14))compact.checked=true;
+    const u=area?min(W-76,space*low):min(bound,space/(compact.checked?3.6:limit*prime));
     const cusp=space-2*u;
-    camera={W,H,mid,u,base,top,small,cusp,limit,compact:compact.checked};
+    camera={W,H,mid,u,base,top,small,cusp,limit,compact:compact.checked,area,mass};
     plane.setAttribute('viewBox','0 0 '+W+' '+H);
     bg.replaceChildren();
+    guide.replaceChildren();
+    cancelAnimationFrame(cloudFrame);
+    layer.setAttribute('width',mass?W:0);layer.setAttribute('height',mass?H:0);
+    if(mass){
+      const ratio=min(2,window.devicePixelRatio||1);
+      cloth.width=round(W*ratio);cloth.height=round(H*ratio);
+      ctx.setTransform(cloth.width/W,0,0,cloth.height/H,0,0);
+    }
+    if(area){equalAreaBackground();update();return}
     const left=X(-.5),right=X(.5),bottom=Y(low);
     const boundary='M'+left+' 5V'+bottom+'A'+u+' '+u+' 0 0 1 '+right+' '+bottom+'V5';
     // Translate the main strip and draw its immediate inverted copies.
@@ -269,7 +457,7 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
       line(bg,'M'+px+' '+base+'v5','var(--thin)');
       label(bg,px,base+21,value);
     }
-    const labels=compact.checked?[1,2,3,4,6,10,20,Infinity]:
+    const labels=compact.checked?[1,2,3,4,6,10,20,50,Infinity]:
       Array.from({length:prime*limit},(_,j)=>j+1);
     let tick=base+2;
     for(const y of labels){
@@ -279,19 +467,14 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
       label(bg,12,py+4,y===1?'i':isFinite(y)?y+'i':'∞',{'text-anchor':'start',class:'tick'});
       tick=py;
     }
-    if(compact.checked){
-      for(const x of [left,right]){
-        line(bg,'M'+(x-4)+' '+(Y(2)+5)+'l8 -5m-8 0l8 -5','var(--background)',4);
-        line(bg,'M'+(x-4)+' '+(Y(2)+5)+'l8 -5m-8 0l8 -5','var(--edge)',1.45);
-      }
-    }
     label(bg,W-21,28,'ℍ',{style:'font:italic 25px var(--math);fill:var(--thin)'});
-    label(bg,mid,24,'ℱ',{class:'domain-name',id:'domain-label'});
+    if(!mass)label(bg,mid,24,'ℱ',{class:'domain-name',id:'domain-label'});
     update();
   }
 
   function buildList(){
     list.replaceChildren();
+    if(prime>detailLimit)return;
     for(let i=0;i<=prime;i++){
       const item=document.createElement('button');
       item.type='button';
@@ -308,13 +491,16 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
     }
   }
   function select(i){
+    if(camera.mass)return;
     pinned=i===pinned?-1:i;
     hover=-1;draw();
   }
   function update(){
     if(!camera)return;
-    neighbours=hecke(z,prime);
     $('number').innerHTML=pretty(z);
+    if(document.activeElement!==height)height.value=heightText();
+    if(camera.mass){drawDistribution();return}
+    neighbours=hecke(z,prime);
     neighbours.forEach((q,i)=>{
       const item=list.children[i];
       item.querySelector('.value b').innerHTML=pretty(q.rep);
@@ -322,6 +508,90 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
       item.setAttribute('aria-label',expr+(show.checked?', reduced to '+pretty(q.rep).replace(/<\/?i>/g,''):''));
     });
     draw();
+  }
+  let selectedHeight=2, sampleCounts=null, cloudFrame=0;
+  const statRows=heightLevels.map(h=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='stat-row';button.dataset.level=h;
+    button.innerHTML='<span class="math"><i>y</i> ≥ '+h+'</span><span data-count>—</span><span>'+percent(3/(PI*h))+'</span>';
+    button.addEventListener('click',()=>{selectedHeight=selectedHeight===h?0:h;showGuide()});
+    $('stats').append(button);
+    return {button,h,cell:button.querySelector('[data-count]')};
+  });
+  function showGuide(){
+    if(!camera.mass)return;
+    guide.replaceChildren();
+    statRows.forEach(row=>row.button.setAttribute('aria-pressed',String(row.h===selectedHeight)));
+    if(selectedHeight){
+      const y=Y(selectedHeight),left=X(-.5),right=X(.5);
+      line(guide,'M'+left+' '+y+'H'+right,'var(--background)',3.2,{opacity:.87});
+      line(guide,'M'+left+' '+y+'H'+right,'var(--ink)',1.45,{'stroke-dasharray':'5 4'});
+      if(!camera.area)label(guide,right+8,y+4,'y = '+selectedHeight,{'text-anchor':'start',class:'tick'});
+    }
+    const s=$('guide-tip');
+    if(!sampleCounts){s.textContent='Computing all neighbours…';return}
+    s.textContent=selectedHeight?
+      format(sampleCounts[heightLevels.indexOf(selectedHeight)])+' of '+format(prime+1)+' at or above y = '+selectedHeight+'.':
+      'Select a height to mark it on the plot.';
+  }
+  // Visit every coset once, including pz. A permutation modulo p distributes
+  // the first batch across all residues while a large plot is being drawn.
+  function drawDistribution(){
+    cancelAnimationFrame(cloudFrame);
+    const {W,H,u,small,area}=camera;
+    const p=prime,n=p+1,real=z.x,imag=z.y;
+    const count=new Uint32Array(heightLevels.length);
+    const [sx,sy]=at(z);
+    targets=[];neighbours=[];
+    start.replaceChildren();marks.replaceChildren();preview.replaceChildren();
+    const dx=real>0?-17:17,dy=sy<camera.top+28?23:-13;
+    label(start,sx+dx,sy+dy,'z',{class:'letter'});
+    circle(start,sx,sy,small?7:8,'var(--ink)',{stroke:'var(--background)','stroke-width':2.5});
+    circle(start,sx,sy,15,'transparent',{id:'source'});
+    sampleCounts=null;
+    statRows.forEach(row=>row.cell.textContent='—');
+    showGuide();
+    cloth.dataset.drawn='0';
+    cloth.setAttribute('aria-busy','true');
+    ctx.clearRect(0,0,W,H);
+    const colour=getComputedStyle(plane).getPropertyValue('--point1').trim();
+    ctx.fillStyle=colour;
+    ctx.globalAlpha=n<600 ? .92 : .78;
+    const marker=clamp((area ? .62 : .84)*u/sqrt(n),.12,small?8:10);
+    const stride=max(1,round(.61803398875*p));
+    let index=0,residue=0;
+    const v={x:0,y:0};
+    function batch(){
+      const endTime=performance.now()+8;
+      do{
+        const end=min(index+2048,n);
+        for(;index<end;index++){
+          if(index===0){
+            v.x=p*real;v.y=p*imag;
+          }else{
+            // Choosing a centred residue is an integral translation.
+            v.x=(real+(residue>p/2?residue-p:residue))/p;
+            v.y=imag/p;
+            residue+=stride;if(residue>=p)residue-=p;
+          }
+          reduce(v,false);
+          for(let k=0;k<heightLevels.length&&v.y>=heightLevels[k]-EPS;k++)count[k]++;
+          const x=X(v.x), y=Y(v.y);
+          if(n<24000){
+            ctx.beginPath();ctx.arc(x,y,marker/2,0,2*PI);ctx.fill();
+          }else{
+            ctx.fillRect(x-marker/2,y-marker/2,marker,marker);
+          }
+        }
+      }while(index<n&&performance.now()<endTime);
+      cloth.dataset.drawn=String(index);
+      if(index<n){cloudFrame=requestAnimationFrame(batch);return}
+      sampleCounts=count;
+      cloth.setAttribute('aria-busy','false');
+      statRows.forEach(({cell},j)=>{cell.textContent=percent(count[j]/n);cell.dataset.count=count[j]});
+      showGuide();
+    }
+    cloudFrame=requestAnimationFrame(batch);
   }
   function route(info,i){
     const {operations,path}=info;
@@ -387,7 +657,7 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
       svg(hit,'title',{},pt.ids.map(i=>formula(i).replace(/<\/?i>/g,'')).join(', '));
     }
     const options=[[16,-13],[-17,-13],[16,22],[-17,22],[0,-21],[0,28]];
-    const score=([dx,dy])=>min(...targets.map(t=>hypot(t.x-sx-dx,t.y-sy-dy+5)),
+    const score=([dx,dy])=>min(sy+dy-13,...targets.map(t=>hypot(t.x-sx-dx,t.y-sy-dy+5)),
       (camera.u*.5-abs(sx+dx-camera.mid)+15)*1.1,Y(1)-(sy+dy)+6);
     options.sort((a,b)=>score(b)-score(a));
     label(start,sx+options[0][0],sy+options[0][1],'z',{class:'letter'});
@@ -403,7 +673,7 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
     if(!drag||event.pointerId!==drag.id)return;
     const pos=pointAt(event);
     const x=(pos.x-drag.dx-camera.mid)/camera.u;
-    const y=heightAt(pos.y-drag.dy);
+    const y=abs(pos.y-drag.from)<.001?drag.initialY:heightAt(pos.y-drag.dy);
     position(x,y);
   }
   plane.addEventListener('pointerdown',e=>{
@@ -422,12 +692,15 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
     plane.focus({preventScroll:true});
     plane.setPointerCapture(e.pointerId);
     plane.classList.add('dragging');
-    drag={id:e.pointerId,dx:near?dx:0,dy:near?dy:0};
+    drag={id:e.pointerId,dx:near?dx:0,dy:near?dy:0,from:near?a.y:NaN,initialY:z.y};
     move(e);
   });
   plane.addEventListener('pointermove',move);
   function stop(e){
-    if(drag&&e.pointerId===drag.id){drag=null;plane.classList.remove('dragging')}
+    if(drag&&e.pointerId===drag.id){
+      drag=null;plane.classList.remove('dragging');
+      if(!camera.area&&!camera.compact&&(z.y>camera.limit||z.y<camera.limit-1))layout();
+    }
   }
   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>plane.addEventListener(type,stop));
   plane.addEventListener('keydown',e=>{
@@ -437,12 +710,84 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
     position(z.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),z.y+(e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0));
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')select(-1)});
-  primes.forEach(b=>b.addEventListener('click',()=>{
-    prime=Number(b.dataset.prime);
+  function configure(){
+    const area=view.value==='area',mass=area||prime>detailLimit;
     pinned=hover=-1;
-    primes.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
-    buildList();layout();
-  }));
+    plane.classList.toggle('equal-area',area);
+    $('controls').classList.toggle('cloud-mode',mass);
+    $('individual').hidden=mass;
+    $('distribution').hidden=!mass;
+    $('raw-option').hidden=mass;
+    $('compact-option').hidden=mass;
+    $('chart-legend').hidden=!mass;
+    if(mass){
+      $('total').textContent=format(prime+1)+' Hecke neighbours';
+      $('density-note').textContent='Points at or above each height, counted with multiplicity.';
+      $('chart-legend').textContent=area?'Vertical coordinate 1/y':'Heights above 2 compressed';
+      $('hint').innerHTML=area?
+        'Drag <i>z</i> in the fundamental domain. In <span class="math" style="white-space:nowrap">(<i>x</i>, 1/<i>y</i>)</span> coordinates, hyperbolic area is uniform.':
+        'Drag <i>z</i> to move the reduced neighbours. Choose <strong>Equal area</strong> to see their distribution in hyperbolic area.';
+    }else $('hint').innerHTML=defaultHint;
+    layout();
+  }
+  function isPrime(n){
+    if(!Number.isSafeInteger(n)||n<2||n>maxPrime)return false;
+    if(n%2===0)return n===2;
+    for(let i=3;i*i<=n;i+=2)if(n%i===0)return false;
+    return true;
+  }
+  function error(message,next){
+    feedback.textContent=message;
+    if(next){
+      const button=document.createElement('button');
+      button.textContent='Use '+format(next);
+      button.addEventListener('click',()=>choose(next));feedback.append(button);
+    }
+    feedback.hidden=false;
+  }
+  function choose(p,write=true){
+    prime=p;
+    view.value=p>detailLimit?'area':'plane';
+    feedback.hidden=true;
+    custom.value=primes.some(c=>Number(c.dataset.prime)===p)?'':String(p);
+    primes.forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.prime)===p)));
+    if(write && location.protocol!=='file:'){
+      const url=new URL(location.href);
+      if(p===2)url.searchParams.delete('p');else url.searchParams.set('p',String(p));
+      history.replaceState(null,'',url);
+    }
+    buildList();configure();
+  }
+  primes.forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.prime))));
+  $('prime-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const s=custom.value.trim().replace(/[\s,]/g,'');
+    const p=Number(s);
+    if(!/^[0-9]+$/.test(s)||p<2||p>maxPrime){
+      error('Enter a prime between 2 and '+format(maxPrime)+'.');return;
+    }
+    if(!isPrime(p)){
+      let next=p+1;
+      while(next<=maxPrime&&!isPrime(next))next++;
+      error(format(p)+' is not prime.',next<=maxPrime?next:null);return;
+    }
+    choose(p);
+  });
+  custom.addEventListener('input',()=>feedback.hidden=true);
+  const heightText=()=>String(+z.y.toPrecision(8));
+  height.addEventListener('change',()=>{
+    const h=Number(height.value.trim().replace(',','.'));
+    if(!(h>0&&Number.isFinite(maxPrime*h))){
+      height.value=heightText();error('Enter a positive finite height.');return;
+    }
+    feedback.hidden=true;
+    position(z.x,h);
+    height.value=heightText();
+  });
+  height.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){height.value=heightText();height.blur()}
+    else if(e.key==='Enter'){e.preventDefault();height.blur()}
+  });
   function preset(point){
     pinned=hover=-1;
     Object.assign(z,point);
@@ -452,7 +797,10 @@ h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
   $('reset').addEventListener('click',()=>preset(initial));
   show.addEventListener('change',update);
   compact.addEventListener('change',layout);
-  buildList();layout();
+  view.addEventListener('change',configure);
+  window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(camera.mass)update()});
+  const query=Number(new URLSearchParams(location.search).get('p'));
+  choose(isPrime(query)?query:2,false);
   new ResizeObserver(layout).observe(plane);
 })();
 </script>
