@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hecke neighbours in the upper half-plane | Teaching resources</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+:root {
+  --point1:#156acc; --point2:#c44e0b; --point3:#008462;
+  --point4:#8650bf; --point5:#ce326b; --point6:#957000;
+  --shade:#eaf3fb; --edge:#41739b; --tile:#dbe3eb; --ink:#132333;
+  --math:Georgia,"Times New Roman",serif;
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --point1:#7fb8ff; --point2:#ffa66b; --point3:#5adbb5;
+    --point4:#bf9aff; --point5:#ff81b0; --point6:#e2c54d;
+    --shade:#20364b; --edge:#91b8dc; --tile:#344252; --ink:#fff;
+  }
+}
+body {max-width:1260px; padding-bottom:14px}
+.heading-row,.actions,.prime,.examples,.source,.key,.caption {display:flex;align-items:center}
+.heading-row {justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin:21px 0 6px}
+h1 {font-size:clamp(26px,2.85vw,37px);text-wrap:balance}
+.intro-line {color:var(--muted);font-size:15px;margin-bottom:17px}
+.actions,.prime,.examples {gap:6px}
+.actions {gap:23px}
+.math,.prime,.source,.express,.value {font-family:var(--math)}
+.prime {font-size:22px}
+.prime button,.examples button {font:500 16px/1 system-ui,sans-serif;padding:8px 12px;min-width:43px;border-radius:6px;background:var(--background)}
+.prime button[aria-pressed=true] {background:var(--accent);color:var(--inverted);border-color:var(--accent)}
+.prime span {margin-right:3px}
+.examples button {font:19px/1 var(--math)}
+#reset {font:19px/1 system-ui,sans-serif}
+.stage {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,32%);gap:clamp(17px,3.8vw,52px);border-top:1px solid var(--rule);padding-top:16px}
+.diagram {min-width:0}
+#plane {display:block;width:100%;height:clamp(460px,calc(100svh - 226px),735px);touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:3px}
+#plane :where(text,path,circle) {pointer-events:none}
+#plane #source,#plane #domain {pointer-events:all;touch-action:none}
+#plane #source {cursor:grab}
+#plane #domain {cursor:crosshair}
+#plane.dragging,#plane.dragging #source,#plane.dragging #domain {cursor:grabbing;touch-action:none}
+#plane .hit {pointer-events:all;cursor:pointer;touch-action:manipulation}
+.source {font-size:clamp(22px,2.0vw,26px);gap:11px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.source::before {content:"";width:12px;height:12px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--rule);margin:0 3px 0 7px}
+.source-line {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.item,.key {display:grid;grid-template-columns:minmax(0,43%) 1fr;align-items:center}
+.key {font-size:14px;color:var(--muted);padding:0 0 11px;border-bottom:1px solid var(--rule);margin-top:25px}
+.key span {display:flex;align-items:center;gap:9px}
+.key span::before {content:"";display:inline-block;width:11px;height:11px;box-sizing:border-box;border:2px solid currentColor;border-radius:100%}
+.key span+span::before {background:currentColor}
+.item,.key {padding-inline:7px}
+.item {width:100%;font-size:clamp(17px,1.6vw,20px);line-height:1.16;min-height:clamp(49px,7.6svh,64px);text-align:left;position:relative;padding-block:7px;border:none;border-radius:0;border-bottom:1px solid var(--rule);background:none;transition:background .12s}
+.item:hover,.item[aria-pressed=true] {background:color-mix(in srgb,var(--dot) 8%,var(--background));border-bottom-color:var(--rule)}
+.item[aria-pressed=true] {box-shadow:inset 3px 0 var(--dot)}
+.express,.value {display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.express::before,.value::before {content:"";width:12px;height:12px;border-radius:50%;border:2.4px solid var(--dot);box-sizing:border-box;flex:none}
+.value::before {background:var(--dot)}
+.value {font-size:.98em}
+.express b,.value b {font-weight:normal}
+.trace {font-family:var(--math);font-size:18px;min-height:29px;margin:17px 0 4px 7px;line-height:1.5;display:flex;gap:0 12px;flex-wrap:wrap}
+.controls {display:flex;align-items:center;gap:12px 17px;flex-wrap:wrap;justify-content:space-between;margin-top:8px;font-size:14px}
+.controls label {cursor:pointer;display:flex;align-items:center;min-height:35px;gap:7px}
+.controls input {margin:0;width:17px;height:17px}
+.controls .scale {color:var(--muted);font-size:13px}
+.hide-images .value,.hide-images .key span+span {visibility:hidden}
+.hide-images .item {grid-template-columns:1fr 0}
+.hide-images .item .value {display:none}
+#plane text {fill:var(--muted);font:15px var(--math)}
+#plane .letter {font-style:italic;fill:var(--ink);font-size:23px;paint-order:stroke;stroke:var(--shade);stroke-width:4px;stroke-linejoin:round}
+#plane .domain-name {font:italic 27px var(--math);fill:var(--edge)}
+#plane .tile {stroke:var(--tile);fill:none;stroke-width:1.1}
+#plane .secondary {stroke:var(--tile);stroke-width:1;fill:none;opacity:.72}
+#plane .tick {paint-order:stroke;stroke:var(--background);stroke-width:3px;stroke-linejoin:round}
+#plane .ghost {opacity:.16}
+#readout {min-width:0}
+@media(min-width:851px) and (max-height:780px) {
+  .heading-row {margin:12px 0 4px}
+  .intro-line {margin-bottom:10px}
+  .stage {padding-top:12px}
+  #plane {height:clamp(406px,calc(100svh - 198px),600px)}
+  .item {min-height:clamp(44px,7.7svh,54px)}
+}
+@media(max-width:960px){
+  .actions{gap:12px}
+  .heading-row{margin-top:15px}
+  .stage{gap:18px}
+}
+@media(max-width:850px) {
+  body{max-width:720px}
+  .stage{grid-template-columns:1fr;gap:6px;padding-top:5px}
+  #plane{height:clamp(322px,min(58svh,97vw),530px)}
+  .intro-line{margin-bottom:10px;font-size:14px}
+  #readout{border-top:1px solid var(--rule);padding-top:13px}
+  .key{margin-top:13px;padding-bottom:8px}
+  .controls{margin-top:0;font-size:14px}
+  .item{min-height:46px;font-size:19px}
+  .trace{margin-top:11px}
+  .heading-row{margin-top:13px}
+  .actions{flex:1;justify-content:flex-end}
+  .prime button,.examples button{min-height:40px}
+}
+@media(max-width:580px) {
+  .heading-row{display:block}
+  .actions{justify-content:space-between;margin:12px 0 7px}
+  h1{font-size:clamp(22px,5.9vw,28px);line-height:1.12}
+  .prime,.examples{gap:5px}
+  .prime button,.examples button{min-height:44px;padding:6px 10px}
+  .intro-line{line-height:1.36}
+  .controls{gap:3px;min-height:44px}
+  .controls label{min-height:44px}
+  #plane text{font-size:13px}
+  #plane .letter{font-size:21px}
+  .item,.key{padding-inline:5px}
+  .source{font-size:21px}
+}
+@media(max-width:370px){
+  .item{font-size:17px}
+  .key{font-size:13px}
+  .actions{gap:5px}
+  .express,.value,.key span{gap:6px}
+  .controls,.controls .scale{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="../../../">Teaching resources</a><span aria-hidden="true">/</span><a href="../../">Applets</a></nav></header>
+<main>
+  <div class="heading-row">
+    <h1>Hecke neighbours in the upper half‑plane</h1>
+    <div class="actions">
+      <div class="prime" role="group" aria-label="Prime">
+        <span><i>p</i> =</span>
+        <button data-prime="2" aria-pressed="true">2</button>
+        <button data-prime="3" aria-pressed="false">3</button>
+        <button data-prime="5" aria-pressed="false">5</button>
+      </div>
+      <div class="examples">
+        <button id="square" aria-label="Move z to i"><span><i>z</i> = <i>i</i></span></button>
+        <button id="reset" aria-label="Reset starting point" title="Reset starting point">↺</button>
+      </div>
+    </div>
+  </div>
+  <p id="hint" class="intro-line">Drag <i class="math">z</i> in the shaded fundamental domain of SL₂(ℤ). Select a row to trace one neighbour.</p>
+  <div class="stage">
+    <div class="diagram">
+      <svg id="plane" role="group" tabindex="0" aria-label="Upper half-plane. Move the point z with the arrow keys. Hold Shift to move faster." aria-describedby="hint">
+        <g id="background"></g>
+        <g id="routes"></g>
+        <g id="points"></g>
+        <g id="origin"></g>
+      </svg>
+      <div class="controls">
+        <label><input id="show" type="checkbox" checked>Show reduced images</label>
+        <label class="scale" title="Use a vertical scale linear in 1/y above height 2. Uncheck for equal scales."><input id="compact" type="checkbox" checked><span>Compress <i>y</i> &gt; 2</span></label>
+      </div>
+    </div>
+    <aside id="readout">
+      <div class="source-line">
+        <div class="source"><span><i>z</i> = <output id="number"></output></span></div>
+      </div>
+      <div class="key" aria-hidden="true"><span>In ℍ</span><span>Reduced to ℱ</span></div>
+      <div id="list" role="group" aria-label="Hecke neighbours"></div>
+      <div class="trace" id="steps" aria-live="polite"></div>
+    </aside>
+  </div>
+</main>
+<script>
+(()=>{
+  'use strict';
+  const $ = id=>document.getElementById(id);
+  const plane=$('plane'), preview=$('routes'), marks=$('points'), start=$('origin'), bg=$('background');
+  const show=$('show'), compact=$('compact'), list=$('list'), primes=[...document.querySelectorAll('[data-prime]')];
+  const {abs,min,max,round,sqrt,hypot,ceil,floor,PI,cos,sin}=Math, EPS=1e-10;
+  const clamp=(x,a,b)=>max(a,min(b,x));
+  const initial={x:.36,y:1.07};
+  const z={...initial};
+  const low=sqrt(3)/2;
+  let prime=2, pinned=-1, hover=-1, drag=null, camera, neighbours=[], targets=[];
+  const colour=i=>'var(--point'+(i+1)+')';
+  const short=x=>String(+x.toFixed(3)).replace('-','−');
+  const pretty=w=>{
+    const x=short(w.x),y=short(w.y);
+    return (x==='0'?'':x+' + ')+(y==='1'?'':y)+'<i>i</i>';
+  };
+  const formula=j=>j===0?prime+'<i>z</i>':(j===1?'<i>z</i>':'(<i>z</i> + '+(j-1)+')')+' / '+prime;
+
+  // T(w) = w + 1 and S(w) = -1/w. Use the right vertical boundary
+  // and the right half of the unit arc for the paired edges of F.
+  function reduce(w){
+    let {x,y}=w;
+    const path=[w], operations=[];
+    for(let n=0;n<32;n++){
+      const shift=-ceil(x-.5-EPS);
+      if(shift){
+        x+=shift;
+        path.push({x,y});
+        operations.push({kind:'T',power:shift});
+      }
+      const norm=x*x+y*y;
+      if(norm<1-EPS || (abs(norm-1)<EPS && x < -EPS)){
+        x=-x/norm; y/=norm;
+        path.push({x,y});
+        operations.push({kind:'S'});
+      }else{
+        return {w,rep:{x:abs(x)<EPS?0:x,y},path,operations};
+      }
+    }
+    throw Error('Reduction did not terminate');
+  }
+  function hecke(point,p){
+    const a=[reduce({x:p*point.x,y:p*point.y})];
+    for(let b=0;b<p;b++)a.push(reduce({x:(point.x+b)/p,y:point.y/p}));
+    return a;
+  }
+  function position(x,y){
+    z.x=clamp(x,-.5,.5);
+    z.y=clamp(y,sqrt(1-z.x*z.x),camera.limit);
+    update();
+  }
+  function svg(root,tag,attrs,caption){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+    if(caption!==undefined)el.textContent=caption;
+    root.append(el);
+    return el;
+  }
+  const line=(g,d,stroke,width=1,attrs={})=>svg(g,'path',{d,fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',...attrs});
+  const label=(g,x,y,text,attrs={})=>svg(g,'text',{x,y,'text-anchor':'middle',...attrs},text);
+  const circle=(g,x,y,r,fill,attrs={})=>svg(g,'circle',{cx:x,cy:y,r,fill,...attrs});
+  const X=x=>camera.mid+x*camera.u;
+  const Y=y=>camera.compact&&y>2?camera.top+2*camera.cusp/y:camera.base-y*camera.u;
+  const heightAt=py=>camera.compact&&py<camera.top+camera.cusp?
+    2*camera.cusp/max(1,py-camera.top):(camera.base-py)/camera.u;
+  const at=w=>[X(w.x),Y(w.y)];
+  const f=n=>+n.toFixed(3);
+  function layout(){
+    const W=plane.clientWidth,H=plane.clientHeight,small=W<510;
+    if(W<100||H<150)return;
+    const mid=W/2,base=H-29,top=23,space=base-top;
+    // The reciprocal height fits the cusp without changing any curved side.
+    // At equal scales choose a range that includes both z and pz.
+    const bound=(W-(small?50:74))/(prime+.36);
+    const limit=compact.checked?6:max(2,ceil(z.y));
+    const u=min(bound,space/(compact.checked?3.6:limit*prime));
+    const cusp=space-2*u;
+    camera={W,H,mid,u,base,top,small,cusp,limit,compact:compact.checked};
+    plane.setAttribute('viewBox','0 0 '+W+' '+H);
+    bg.replaceChildren();
+    const left=X(-.5),right=X(.5),bottom=Y(low);
+    const boundary='M'+left+' 5V'+bottom+'A'+u+' '+u+' 0 0 1 '+right+' '+bottom+'V5';
+    // Translate the main strip and draw its immediate inverted copies.
+    const D=ceil(mid/u)+1;
+    for(let k=-D;k<=D;k++){
+      const a=X(k-.5),b=X(k+.5),cx=X(k);
+      line(bg,'M'+a+' 6V'+bottom+'A'+u+' '+u+' 0 0 1 '+b+' '+bottom,'none',1,{class:'tile'});
+      const arc=(x1,y1,x2,y2)=>'M'+f(cx+x1*u)+' '+f(Y(y1))+'A'+f(u)+' '+f(u)+' 0 0 1 '+f(cx+x2*u)+' '+f(Y(y2));
+      // The vertical sides of S(F) are portions of circles of radius 1.
+      line(bg,arc(-.5,low,0,0)+arc(0,0,.5,low),'none',1,{class:'secondary'});
+    }
+    line(bg,boundary,'var(--edge)',1.7,{fill:'var(--shade)',id:'domain'});
+    line(bg,'M'+mid+' 4V'+base,'var(--thin)',1,{'stroke-dasharray':'3 5',opacity:.75});
+    line(bg,'M3 '+base+'H'+(W-3),'var(--thin)',1.3);
+    const step=u<32?ceil(34/u):u<65?1:.5;
+    for(let t=-floor((mid-16)/u/step)*step;t<=(mid-16)/u;t+=step){
+      const px=X(t),value=abs(t)===.5?(t<0?'−½':'½'):short(t);
+      if(!Number.isInteger(t)&&abs(t)>.5)continue;
+      line(bg,'M'+px+' '+base+'v5','var(--thin)');
+      label(bg,px,base+21,value);
+    }
+    const labels=compact.checked?[1,2,3,4,6,10,20,Infinity]:
+      Array.from({length:prime*limit},(_,j)=>j+1);
+    let tick=base+2;
+    for(const y of labels){
+      const py=Y(y);
+      if(py<13||tick-py<18||compact.checked&&isFinite(y)&&py-top<19)continue;
+      line(bg,'M3 '+py+'h6','var(--thin)');
+      label(bg,12,py+4,y===1?'i':isFinite(y)?y+'i':'∞',{'text-anchor':'start',class:'tick'});
+      tick=py;
+    }
+    if(compact.checked){
+      for(const x of [left,right]){
+        line(bg,'M'+(x-4)+' '+(Y(2)+5)+'l8 -5m-8 0l8 -5','var(--background)',4);
+        line(bg,'M'+(x-4)+' '+(Y(2)+5)+'l8 -5m-8 0l8 -5','var(--edge)',1.45);
+      }
+    }
+    label(bg,W-21,28,'ℍ',{style:'font:italic 25px var(--math);fill:var(--thin)'});
+    label(bg,mid,24,'ℱ',{class:'domain-name',id:'domain-label'});
+    update();
+  }
+
+  function buildList(){
+    list.replaceChildren();
+    for(let i=0;i<=prime;i++){
+      const item=document.createElement('button');
+      item.type='button';
+      item.className='item';
+      item.dataset.index=i;
+      item.style.setProperty('--dot',colour(i));
+      item.innerHTML='<span class="express"><b>'+formula(i)+'</b></span><span class="value"><b></b></span>';
+      item.addEventListener('pointerenter',e=>{
+        if(e.pointerType==='mouse'&&pinned<0){hover=i;draw()}
+      });
+      item.addEventListener('pointerleave',()=>{if(hover===i){hover=-1;draw()}});
+      item.addEventListener('click',()=>select(i));
+      list.append(item);
+    }
+  }
+  function select(i){
+    pinned=i===pinned?-1:i;
+    hover=-1;draw();
+  }
+  function update(){
+    if(!camera)return;
+    neighbours=hecke(z,prime);
+    $('number').innerHTML=pretty(z);
+    neighbours.forEach((q,i)=>{
+      const item=list.children[i];
+      item.querySelector('.value b').innerHTML=pretty(q.rep);
+      const expr=formula(i).replace(/<\/?i>/g,'');
+      item.setAttribute('aria-label',expr+(show.checked?', reduced to '+pretty(q.rep).replace(/<\/?i>/g,''):''));
+    });
+    draw();
+  }
+  function route(info,i){
+    const {operations,path}=info;
+    const d=path.map((w,j)=>(j?'L':'M')+at(w).map(f).join(' ')).join('');
+    if(operations.length){
+      line(preview,d,'var(--background)',4);
+      line(preview,d,colour(i),1.75,{'stroke-dasharray':'5 4'});
+      for(let j=1;j<path.length;j++){
+        const [x,y]=at(path[j-1]),[a,b]=at(path[j]);
+        if(hypot(a-x,b-y)<41)continue;
+        const turn=Math.atan2(b-y,a-x)*180/PI;
+        const transform='translate('+(x+.58*(a-x))+' '+(y+.58*(b-y))+') rotate('+turn+')';
+        line(preview,'M-5 -4L1 0L-5 4',colour(i),2,{transform});
+      }
+      path.slice(1,-1).forEach(v=>circle(preview,...at(v),3.5,colour(i),{stroke:'var(--background)','stroke-width':1.5}));
+      $('steps').innerHTML=operations.map((o,i)=>'<span>'+(i+1)+'.&nbsp; '+(o.kind==='S'?'<i>w</i> ↦ −1/<i>w</i>':
+        '<i>w</i> ↦ <i>w</i> '+(o.power>0?'+ ':'− ')+abs(o.power))+'</span>').join('');
+    }else $('steps').textContent='Already in ℱ';
+  }
+  function sector(group,x,y,r,a,b,col){
+    const seg='M'+x+' '+y+'L'+(x+r*cos(a))+' '+(y+r*sin(a))+'A'+r+' '+r+' 0 0 1 '+(x+r*cos(b))+' '+(y+r*sin(b))+'Z';
+    svg(group,'path',{d:seg,fill:col});
+  }
+  function draw(){
+    if(!camera)return;
+    const active=pinned<0?hover:pinned;
+    const {small,u}=camera, r=min(small?6.6:8.5,max(1.6,u/(2.55*prime)));
+    const [sx,sy]=at(z);
+    marks.replaceChildren();start.replaceChildren();preview.replaceChildren();
+    $('steps').replaceChildren();
+    targets=[];
+    document.body.classList.toggle('hide-images',!show.checked);
+    Array.from(list.children).forEach((item,i)=>item.setAttribute('aria-pressed',String(i===active)));
+    if(active>=0&&show.checked)route(neighbours[active],active);
+    const groups=[];
+    neighbours.forEach(({w,rep},i)=>{
+      const [x,y]=at(w);
+      const g=svg(marks,'g',{'data-raw':i,'class':active<0||active===i?'':'ghost'});
+      const rr=(i===0?(small?9.5:11.5):r)+(active===i?1.3:0);
+      circle(g,x,y,rr+1.4,'var(--background)');
+      circle(g,x,y,rr,'var(--background)',{stroke:colour(i),'stroke-width':min(3,rr*.43)});
+      targets.push({x,y,ids:[i]});
+      if(!show.checked)return;
+      const [rx,ry]=at(rep);
+      const found=groups.find(c=>hypot(c.x-rx,c.y-ry)<.02);
+      if(found)found.ids.push(i);else groups.push({x:rx,y:ry,ids:[i]});
+    });
+    groups.sort((a,b)=>Number(a.ids.includes(active))-Number(b.ids.includes(active)));
+    for(const point of groups){
+      const {x,y,ids}=point,match=ids.includes(active),n=ids.length;
+      const centred=hypot(x-sx,y-sy)<.02;
+      const same=targets.find(pt=>hypot(pt.x-x,pt.y-y)<.02);
+      const radius=centred?13:same?(same.ids[0]===0?(small?6:7.8):r*.56):n>1?10:small?5.9:7.1;
+      const g=svg(marks,'g',{'data-image':ids.join(','),'class':active<0||match?'':'ghost'});
+      circle(g,x,y,radius+(same ? .55 : 1.4),'var(--background)');
+      if(n===1||match)circle(g,x,y,radius,colour(match?active:ids[0]));
+      else ids.forEach((i,k)=>sector(g,x,y,radius,2*PI*k/n,2*PI*(k+1)/n,colour(i)));
+      targets.push(point);
+    }
+    $('domain-label').style.visibility=targets.some(pt=>pt.y<45&&abs(pt.x-camera.mid)<25)?'hidden':'visible';
+    for(const pt of targets){
+      const hit=circle(marks,pt.x,pt.y,max(r,10),'transparent',{class:'hit'});
+      svg(hit,'title',{},pt.ids.map(i=>formula(i).replace(/<\/?i>/g,'')).join(', '));
+    }
+    const options=[[16,-13],[-17,-13],[16,22],[-17,22],[0,-21],[0,28]];
+    const score=([dx,dy])=>min(...targets.map(t=>hypot(t.x-sx-dx,t.y-sy-dy+5)),
+      (camera.u*.5-abs(sx+dx-camera.mid)+15)*1.1,Y(1)-(sy+dy)+6);
+    options.sort((a,b)=>score(b)-score(a));
+    label(start,sx+options[0][0],sy+options[0][1],'z',{class:'letter'});
+    circle(start,sx,sy,10,'var(--ink)',{'fill-opacity':.12});
+    circle(start,sx,sy,small?6.6:7.5,'var(--ink)',{stroke:'var(--background)','stroke-width':2});
+    circle(start,sx,sy,14,'transparent',{id:'source'});
+  }
+  function pointAt(event){
+    const rect=plane.getBoundingClientRect();
+    return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+  }
+  function move(event){
+    if(!drag||event.pointerId!==drag.id)return;
+    const pos=pointAt(event);
+    const x=(pos.x-drag.dx-camera.mid)/camera.u;
+    const y=heightAt(pos.y-drag.dy);
+    position(x,y);
+  }
+  plane.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    const a=pointAt(e);
+    const dx=a.x-X(z.x),dy=a.y-Y(z.y),near=hypot(dx,dy)<=14;
+    if(!near){
+      const hit=targets.filter(pt=>hypot(pt.x-a.x,pt.y-a.y)<12).sort((b,c)=>hypot(b.x-a.x,b.y-a.y)-hypot(c.x-a.x,c.y-a.y))[0];
+      if(hit){
+        const k=hit.ids.indexOf(pinned);
+        select(hit.ids[(k+1)%hit.ids.length]);return;
+      }
+      if(e.target.id!=='domain'){select(-1);return}
+    }
+    e.preventDefault();
+    plane.focus({preventScroll:true});
+    plane.setPointerCapture(e.pointerId);
+    plane.classList.add('dragging');
+    drag={id:e.pointerId,dx:near?dx:0,dy:near?dy:0};
+    move(e);
+  });
+  plane.addEventListener('pointermove',move);
+  function stop(e){
+    if(drag&&e.pointerId===drag.id){drag=null;plane.classList.remove('dragging')}
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type=>plane.addEventListener(type,stop));
+  plane.addEventListener('keydown',e=>{
+    const d=e.shiftKey ? .1 : .01;
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    position(z.x+(e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0),z.y+(e.key==='ArrowUp'?d:e.key==='ArrowDown'?-d:0));
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')select(-1)});
+  primes.forEach(b=>b.addEventListener('click',()=>{
+    prime=Number(b.dataset.prime);
+    pinned=hover=-1;
+    primes.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+    buildList();layout();
+  }));
+  function preset(point){
+    pinned=hover=-1;
+    Object.assign(z,point);
+    layout();
+  }
+  $('square').addEventListener('click',()=>preset({x:0,y:1}));
+  $('reset').addEventListener('click',()=>preset(initial));
+  show.addEventListener('change',update);
+  compact.addEventListener('change',layout);
+  buildList();layout();
+  new ResizeObserver(layout).observe(plane);
+})();
+</script>
+</body>
+</html>
