@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a Hecke neighbour</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#112f42;--muted:#425d6c;--teal:#006b65;--tint:#e3f5ef;--pale:#c2d2db;--rust:#ae4424}
+body{color:var(--ink);background:white;font-family:Arial,Helvetica,sans-serif;margin:0}
+main{width:min(1360px,96%);margin:auto;padding:clamp(15px,3vh,48px) 2vw 12px}
+header,nav,.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,3.25vw,52px);letter-spacing:-.033em}
+nav{gap:5px;font-size:clamp(17px,1.65vw,24px);font-weight:bold}button{font:inherit;cursor:pointer;border:1.5px solid #b0c5cc;color:var(--ink);border-radius:8px;background:#fff;padding:10px 17px;transition:background .16s}
+button:hover{background:#edf7f5}button:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+nav button{min-width:45px;padding:9px 13px}nav button[aria-pressed=true],#normalize{background:var(--teal);color:white;border-color:var(--teal)}
+nav span{margin-right:10px}
+section{margin-top:clamp(18px,4vh,50px);display:grid;grid-template-columns:40% 60%;border-top:1.25px solid var(--pale);padding-top:clamp(18px,3vh,34px)}
+article{text-align:center}h2{font-size:clamp(21px,2vw,32px);font-weight:600;letter-spacing:-.02em}article:last-child{border-left:1px solid var(--pale)}
+.stage{height:clamp(247px,51vh,665px);display:grid;place-items:center;margin:6px auto}
+#plane{width:min(85%,43vh);display:grid;aspect-ratio:1;place-items:center;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr)}
+#plane button{padding:0;background:none;border:none;width:96%;height:96%;display:grid;place-items:center;grid-template-rows:55% 45%;font-size:var(--label);font-weight:500;border-radius:7px}
+#plane button:enabled:hover{background:#f0f6f7}
+#plane button:disabled{opacity:1;cursor:default}
+#plane button[aria-pressed=true]{background:var(--tint);color:var(--teal);font-weight:bold}
+#plane i{background:#98b2bf;border-radius:50%;height:48%;aspect-ratio:1;display:block;align-self:end;margin-bottom:3%}
+#plane button[aria-pressed=true] i{background:var(--teal)}
+#plane button:disabled i{outline:2px solid var(--ink);outline-offset:3px}
+#plane span{align-self:center}canvas{display:block;width:100%;height:100%;min-height:0;min-width:0}
+.status{font:clamp(20px,2.25vw,36px) Georgia,serif;color:var(--teal);min-height:1.4em}
+.foot{border-top:1px solid var(--pale);margin-top:clamp(15px,3vh,44px);padding-top:clamp(12px,2.4vh,26px);font-size:clamp(16px,1.58vw,24px)}
+.foot p{color:var(--muted);line-height:1.45}.foot div{display:flex;gap:10px}#normalize{min-width:153px}
+@media(max-width:830px){main{padding:15px 1.4vw 20px}nav button{padding:6px 10px;min-width:38px}.foot{justify-content:center;gap:14px}.foot p{text-align:center}}
+@media(max-width:650px){section{grid-template-columns:100%;gap:12px;margin-top:12px;padding-top:14px}article:last-child{border-left:none;border-top:1px solid var(--pale);padding-top:12px}.stage{height:clamp(174px,26.9vh,340px);margin:3px auto}#plane{height:97%;width:auto}#plane button:disabled i{outline-width:1.5px;outline-offset:1px}.foot{margin-top:6px;gap:10px}.status{min-height:1.1em}header{justify-content:center}h1{font-size:26px}.foot button{font-size:16px;padding:9px 13px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.applet-back{font:14px/1.5 system-ui,sans-serif;color:var(--ink);text-decoration:none}.applet-back:hover{text-decoration:underline}
+</style></head>
+<body><main>
+<a href="../../" class="applet-back">← Applets</a>
+<header><h1>Choose a Hecke neighbour</h1>
+<nav aria-label="Prime"><span>p =</span><button>2</button><button>3</button><button>5</button><button>7</button></nav></header>
+<section>
+<article><h2 id="lefttitle">Choose a line</h2>
+<div class="stage"><div id="plane" role="group" aria-label="Select a nonzero vector modulo p"></div></div>
+<div class="status" id="relation" aria-live="polite"></div></article>
+<article><h2 id="righttitle">Lift the line to the lattice</h2><div class="stage"><canvas id="grid" role="img" aria-label="The sublattice before rescaling"></canvas></div>
+<div class="status" id="area" aria-live="polite"></div></article>
+</section>
+<div class="foot"><p id="description"></p><div><button id="next">Next line</button><button id="normalize">Normalize</button></div></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),plane=$('plane'),canvas=$('grid'),primeButtons=Array.from(document.querySelectorAll('nav button'));
+const ctx=canvas.getContext('2d'),mod=(a)=>((a%p)+p)%p;
+let p=2,sel=0,normalized=false,progress=0,anim;
+const residue=(m,n)=>mod(sel===0?n:m-(sel-1)*n)===0;
+function chooseByPoint(m,n){if(!n)return 0;for(let j=0;j<p;j++)if(mod(m-j*n)===0)return j+1;}
+function selectLine(id){
+ sel=modIndex(id);
+ for(const b of plane.children)b.setAttribute('aria-pressed',String(residue(+b.dataset.m,+b.dataset.n)));
+ const equation=sel===0?'n ≡ 0':sel===1?'m ≡ 0':sel===2?'m ≡ n':'m ≡ '+(sel-1)+'n';
+ $('relation').textContent=equation+'  (mod '+p+')';
+ $('description').textContent=(p+1)+' lines, '+(p+1)+' neighbours. Select any nonzero vector.';
+ repaint();
+}
+function modIndex(i){return (i+p+1)%(p+1)}
+function setPrime(q){
+ p=q;cancelAnimationFrame(anim);normalized=false;progress=0;plane.replaceChildren();
+ primeButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.textContent)===p)));
+ plane.style.setProperty('--n',p);
+ $('lefttitle').textContent='Choose a line modulo '+p;
+ for(let n=p-1;n>=0;n--)for(let m=0;m<p;m++){
+  const b=document.createElement('button');b.dataset.m=m;b.dataset.n=n;b.disabled=!m&&!n;
+  b.innerHTML='<i></i><span>('+m+', '+n+')</span>';
+  b.addEventListener('click',()=>selectLine(chooseByPoint(m,n)));
+  plane.appendChild(b);
+ }
+ showStatus();selectLine(0);labelSize();
+}
+function labelSize(){plane.style.setProperty('--label',Math.min(24,plane.clientWidth/p*.305)+'px')}
+function showStatus(){
+ $('righttitle').textContent=normalized?'Rescale by 1/√'+p:'Lift the line to the lattice';
+ $('normalize').textContent=normalized?'Undo scaling':'Normalize';
+ $('area').textContent=normalized?'Covolume 1':'Index '+p+'     ·     Covolume '+p;
+ canvas.setAttribute('aria-label',normalized?'Normalized lattice of covolume one':'Highlighted sublattice of index '+p);
+}
+function repaint(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const ratio=Math.min(3,window.devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ const gap=Math.min(h/(2*Math.max(4,p)+1.35),w/(2*Math.max(5,p)+1.2)),d=gap*(1-progress+progress/Math.sqrt(p));
+ const midX=w/2,midY=h/2,rad=Math.min(7.5,Math.max(2,d*.162));
+ const rad0=Math.min(7.5,Math.max(2,gap*.162)),xmax=w*.46-rad0-2,ymax=h*.5-rad0-2;
+ const xx=Math.floor(xmax/d),yy=Math.floor(ymax/d);
+ function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();}
+ if(progress<1){ctx.globalAlpha=1-progress;
+ for(let m=-Math.floor(xmax/gap);m<=Math.floor(xmax/gap);m++)
+ for(let n=-Math.floor(ymax/gap);n<=Math.floor(ymax/gap);n++)if(!residue(m,n))circle(midX+m*gap,midY-n*gap,Math.min(5,gap*.12),'#c5d3da');ctx.globalAlpha=1;}
+ for(let m=-xx;m<=xx;m++)for(let n=-yy;n<=yy;n++)if(residue(m,n))circle(midX+m*d,midY-n*d,rad,'#006b65');
+ ctx.strokeStyle='#112f42';ctx.lineWidth=1.9;ctx.beginPath();ctx.arc(midX,midY,rad+3.5,0,Math.PI*2);ctx.stroke();
+}
+function changeScale(){
+ normalized=!normalized;showStatus();cancelAnimationFrame(anim);
+ const initial=progress,goal=Number(normalized),start=performance.now(),duration=window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:720;
+ function step(t){const z=duration?Math.max(0,Math.min(1,(t-start)/duration)):1;progress=initial+(goal-initial)*z*z*(3-2*z);repaint();if(z<1)anim=requestAnimationFrame(step);}
+ anim=requestAnimationFrame(step);
+}
+for(let b of primeButtons)b.addEventListener('click',()=>setPrime(Number(b.textContent)));
+$('normalize').addEventListener('click',changeScale);$('next').addEventListener('click',()=>selectLine(sel+1));
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();selectLine(sel+(e.key==='ArrowRight'?1:-1));}
+ if(e.key.toLowerCase()==='n'&&!e.repeat)changeScale();if(['2','3','5','7'].includes(e.key))setPrime(Number(e.key));
+});
+new ResizeObserver(()=>{labelSize();repaint()}).observe(document.querySelector('section'));
+setPrime(2);
+</script></body></html>

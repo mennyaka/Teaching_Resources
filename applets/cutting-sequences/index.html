@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutting sequences and continued fractions | Teaching resources</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+:root{--viz-series-6:#8b49ae;--destructive:#a22b1d}
+@media(prefers-color-scheme:dark){:root{--viz-series-6:#ce90fa;--destructive:#ff9f92}}
+.form-control{color:var(--foreground);background:var(--background)}
+.form-range{padding-inline:0}
+.form-check{margin:0}
+.viz-controls .form-check,.form-switch{gap:6px}
+.fq-entry{max-width:100%}
+#fq-ray .fq-input{flex-shrink:1}
+.activity .btn-ghost{border-color:transparent;background:none}
+@media(max-height:860px) and (min-width:700px){
+  body{padding-bottom:9px}
+  header{padding:7px 0}
+  .intro{padding:8px 0 10px}
+  .intro h1{font-size:1.65rem}
+  .intro p{font-size:14px}
+  .activity #fq-ray .fq-layout{grid-template-columns:49% 51%;margin-block:4px}
+  .activity #fq-ray .fq-disk{width:min(100%,max(322px,calc(100svh - 312px)));justify-self:center}
+  .activity #fq-ray .fq-foot{padding-top:6px}
+  .activity #fq-ray .fq-rail{margin-block:5px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="../../">Teaching resources</a> <span aria-hidden="true">/</span> <a href="../">Applets</a></nav></header>
+<main>
+<div class="intro"><h1>Cutting sequences and continued fractions</h1><p>Enter a positive fraction or try <strong>30 cuts</strong>. Use <strong>Restart</strong> and <strong>Next run</strong> to read one digit at a time.</p></div>
+<div class="activity">
+<div id="fq-ray" dir="ltr" lang="en">
+  <style>
+    #fq-ray{
+      --fq-l:color-mix(in srgb,var(--viz-series-1) 73%,var(--foreground));
+      --fq-r:color-mix(in srgb,var(--viz-series-2) 70%,var(--foreground));
+      --fq-x:color-mix(in srgb,var(--viz-series-6) 68%,var(--foreground));
+      --fq-dim:color-mix(in srgb,var(--foreground) 69%,var(--background));
+      --fq-rule:color-mix(in srgb,var(--foreground) 14%,var(--background));
+      font-variant-numeric:tabular-nums;
+    }
+    #fq-ray [hidden]{display:none!important}
+    #fq-ray .fq-row{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+    #fq-ray .fq-entry{display:flex;align-items:center;gap:7px}
+    #fq-ray .fq-input{width:154px;min-width:0}
+    #fq-ray .fq-rail{display:flex;gap:10px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}
+    #fq-ray .fq-slider{flex:1 1 104px;display:flex;align-items:center;min-width:65px}
+    #fq-ray .fq-narrow{font-size:1.07em}
+    #fq-ray .fq-warning{padding-top:6px;font-size:.91em;color:var(--destructive)}
+    #fq-ray .fq-layout{display:grid;grid-template-columns:54% 46%;margin-block:12px 14px;align-items:center}
+    #fq-ray .fq-layout>*{min-width:0}
+    #fq-ray .fq-foot{border-top:1px solid var(--fq-rule);padding-top:12px;justify-content:space-between}
+    #fq-ray .fq-disk{display:grid;justify-items:center;gap:5px}
+    #fq-ray svg.fq-board,#fq-ray svg.fq-value{width:100%;display:block;overflow:hidden}
+    #fq-ray .fq-log{display:flex;flex-direction:column;justify-content:space-evenly;align-self:stretch;gap:8px;padding:7px 0 7px 14px}
+    #fq-ray .fq-readout{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px}
+    #fq-ray .fq-title{font-size:1em;font-weight:500;line-height:1.4}
+    #fq-ray .fq-axis{color:var(--fq-dim)}
+    #fq-ray .fq-note{min-height:24px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center}
+    #fq-ray .fq-letter{font-family:Georgia,"Times New Roman",serif;font-size:1.18em}
+    #fq-ray .fq-caption{color:var(--fq-dim);font-size:0.93em}
+    #fq-ray .fq-choice{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+    #fq-ray .fq-answer{min-height:36px;justify-content:center;display:flex;align-items:center;gap:12px}
+    #fq-ray .fq-math{font-family:Georgia,"Times New Roman",serif;font-size:1.42em}
+    #fq-ray .fq-decimal{font-family:Georgia,"Times New Roman",serif;font-size:1.21em;color:var(--fq-dim)}
+    #fq-ray[data-slim="true"]{display:flex;flex-direction:column}
+    #fq-ray[data-slim="true"] .fq-layout{display:contents}
+    #fq-ray[data-slim="true"] .fq-layout>*{width:100%}
+    #fq-ray[data-slim="true"] .fq-disk{margin:8px 0}
+    #fq-ray[data-slim="true"] .fq-log{padding:0;gap:12px;margin-bottom:10px}
+    #fq-ray[data-slim="true"][data-long="true"] .fq-log{order:1;margin-top:15px}
+    #fq-ray[data-slim="true"] .fq-note{font-size:.94em;gap:3px 6px}
+    #fq-ray[data-slim="true"] .fq-rail{margin-top:2px}
+    #fq-ray[data-slim="true"] .fq-readout{gap:2px}
+    #fq-ray[data-slim="true"] .fq-row{justify-content:center;gap:8px 16px}
+  </style>
+  <div class="fq-row">
+    <div class="fq-entry">
+      <label class="fq-letter" for="fq-number">x</label>
+      <span class="fq-input"><input type="text" class="form-control" id="fq-number" value="262591/192282" placeholder="p/q" autocomplete="off" spellcheck="false" aria-label="Positive rational endpoint" aria-describedby="fq-error" enterkeyhint="go"></span>
+      <button type="button" class="btn" id="fq-go">Go</button>
+    </div>
+    <div class="viz-controls" role="group" aria-label="Rational examples">
+      <button type="button" class="btn" aria-pressed="false" data-ray="a">5/3</button>
+      <button type="button" class="btn" aria-pressed="false" data-ray="b">7/3</button>
+      <button type="button" class="btn" aria-pressed="false" data-ray="c">5/2</button>
+      <button type="button" class="btn" aria-pressed="false" data-ray="d">2/5</button>
+      <button type="button" class="btn" aria-pressed="true" data-ray="long">30 cuts</button>
+    </div>
+    <div class="viz-controls" role="group" aria-label="Sequences with hidden endpoints">
+      <button type="button" class="btn" aria-pressed="false" data-ray="one">LRLR…</button>
+      <button type="button" class="btn" aria-pressed="false" data-ray="two">LRRLL…</button>
+    </div>
+  </div>
+  <div class="fq-warning" role="alert" id="fq-error" hidden></div>
+  <div class="fq-layout">
+    <div class="fq-disk">
+      <svg class="fq-board" role="img" id="fq-board" aria-label="Geodesic crossing the triangles of the Farey disk"></svg>
+      <div class="fq-note"><span class="fq-caption" id="fq-count"></span><span aria-hidden="true" class="fq-caption">·</span><span id="fq-side"></span></div>
+    </div>
+    <div class="fq-log" id="fq-log">
+      <div class="fq-readout">
+        <div class="fq-title">Cutting sequence</div>
+        <svg id="fq-word" class="fq-value" role="img" aria-label="Cutting sequence"></svg>
+      </div>
+      <div class="fq-readout" id="fq-section">
+        <div class="fq-title">Continued fraction<span id="fq-kind" class="fq-caption"></span></div>
+        <svg id="fq-exp" class="fq-value" role="img" aria-label="Continued fraction"></svg>
+      </div>
+      <div class="fq-readout">
+        <div class="fq-title" id="fq-label">Endpoint bounds</div>
+        <div id="fq-bound" class="fq-math"></div>
+        <div id="fq-final" class="fq-choice" role="group" aria-label="Final letter at the vertex" hidden>
+          <span class="fq-caption">Last letter</span>
+          <button type="button" class="btn" data-last="L" aria-pressed="false">L</button>
+          <button type="button" class="btn" data-last="R" aria-pressed="false">R</button>
+        </div>
+        <div id="fq-mystery" class="fq-answer" hidden>
+          <span id="fq-decimal" class="fq-decimal" hidden></span>
+          <button type="button" class="btn" id="fq-reveal">Reveal x</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fq-rail" id="fq-rail">
+    <label class="text-small fq-axis" for="fq-seek" id="fq-progress">Cut 30 of 30</label>
+    <span class="fq-slider"><input id="fq-seek" type="range" step="1" min="0" max="30" value="30" class="form-range" aria-label="Jump to cut"></span>
+    <button type="button" class="btn" id="fq-run">Next run</button>
+  </div>
+  <div class="fq-row fq-foot">
+    <div class="viz-controls" role="group" aria-label="Playback">
+      <button type="button" class="btn btn-primary" id="fq-play">Play</button>
+      <button type="button" class="btn" id="fq-back">Back</button>
+      <button type="button" class="btn" id="fq-next">Next</button>
+      <button type="button" class="btn btn-ghost" id="fq-reset">Restart</button>
+    </div>
+    <div class="viz-controls">
+      <label class="form-check"><input class="form-check-input" type="checkbox" id="fq-zoom" checked><span class="form-check-label">Auto zoom</span></label>
+      <label class="form-check"><input class="form-check-input" type="checkbox" id="fq-decode" checked><span class="form-check-label">Decode</span></label>
+    </div>
+  </div>
+  <div id="fq-live" class="sr-only" aria-live="polite"></div>
+</div>
+<script>
+(()=>{
+  "use strict";
+  const root=document.getElementById("fq-ray");
+  const get=id=>root.querySelector("#fq-"+id),list=s=>Array.from(root.querySelectorAll(s));
+  const board=get("board"),word=get("word"),exp=get("exp"),play=get("play"),next=get("next"),back=get("back");
+  const presets=list("[data-ray]"),lasts=list("[data-last]");
+  const entry=get("number"),seek=get("seek");
+  const {PI,hypot,atan2,cos,sin,tan,asin,sqrt,min,max,abs,round,floor,ceil,log}=Math;
+  const clamp=(v,a=0,b=1)=>max(a,min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+  const F="var(--foreground)",B="var(--background)",dim="var(--fq-dim)",teal="var(--fq-x)";
+  const tone={L:"var(--fq-l)",R:"var(--fq-r)"},serif='Georgia,"Times New Roman",serif';
+  const ink=p=>"color-mix(in srgb,"+F+" "+p+"%,"+B+")";
+  const tag=(svg,name,attrs={})=>{
+    const el=document.createElementNS("http://www.w3.org/2000/svg",name);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    svg.appendChild(el);return el;
+  };
+  const path=(svg,d,stroke,width,fill="none",extra={})=>d&&tag(svg,"path",{d,stroke,"stroke-width":width,fill,"stroke-linecap":"round","stroke-linejoin":"round",...extra});
+  const dot=(svg,p,r,fill,extra={})=>tag(svg,"circle",{cx:p.x,cy:p.y,r,fill,...extra});
+  const text=(svg,x,y,s,size,fill=F,extra={})=>{
+    const el=tag(svg,"text",{x,y,fill,"text-anchor":"middle","font-family":serif,"font-size":size,...extra});
+    el.textContent=s;return el;
+  };
+  function init(svg,w,h){
+    svg.setAttribute("viewBox","0 0 "+w+" "+h);svg.setAttribute("height",h);
+    svg.replaceChildren();
+  }
+  const origin=[0,1],infty=[1,0],start={x:0.6,y:0};
+  const rat=([p,q])=>!q?"∞":q===1?String(p):p+"/"+q;
+  const add=([p,q],[r,s])=>[p+r,q+s];
+  const rim=([p,q])=>({x:(q*q-p*p)/(q*q+p*p),y:2*p*q/(q*q+p*p),rim:true});
+  const length=(a,b)=>hypot(b.x-a.x,b.y-a.y);
+  const target={a:[5,3],b:[7,3],c:[5,2],d:[2,5],long:[262591,192282],one:(1+sqrt(5))/2,two:sqrt(2)};
+  const limit=512;
+  function parseNumber(raw){
+    const fields=String(raw).trim().split(/[\/⁄∕]/).map(s=>s.trim());
+    if(fields.length>2||fields.some(s=>!/^\d+$/.test(s)||s.length>32))
+      throw Error("Enter a positive fraction such as 355/113 or a positive integer.");
+    let a=BigInt(fields[0]),b=BigInt(fields[1]||"1");
+    if(!b)throw Error("The denominator cannot be zero.");
+    if(!a)throw Error("Choose an endpoint greater than zero.");
+    let u=a,v=b;
+    while(v)[u,v]=[v,u%v];
+    a/=u;b/=u;
+    if(a>9999999n||b>9999999n)throw Error("After reduction, each part can have up to seven digits.");
+    let p=Number(a),q=Number(b),n=0;
+    while(q){n+=floor(p/q);[p,q]=[q,p%q]}
+    if(n>limit)throw Error("This ray needs "+n.toLocaleString("en-US")+" cuts. Choose one with at most "+limit+".");
+    return [Number(a),Number(b)];
+  }
+  // At high magnification, keep displacements from the target rather
+  // than subtracting two nearly equal boundary coordinates on every frame.
+  function localRim([p,q],ref){
+    if(!ref)return rim([p,q]);
+    const {P,Q,x,y}=ref,k=p*Q-q*P,d=p*P+q*Q,f=2*k/(k*k+d*d);
+    return {x:f*(-x*k-y*d),y:f*(x*d-y*k),rim:true,ref};
+  }
+  // The ray from i/4 to x has other endpoint -1/(16x). Subtract
+  // the two circle equations before mapping the intersection to the disk.
+  function crossing(x,[p,q],[r,s],num,ref){
+    const other=-1/(16*x);
+    const A=num?(num[0]*q-p*num[1])/num[1]:x*q-p;
+    const B=num?(r*num[1]-num[0]*s)/num[1]:r-x*s;
+    const G=(p-other*q)*s+B*q,u=(p*r+q*s/16)/G,delta=A*B/G;
+    const v=sqrt(max(0,(u-other)*delta)),D=(1+v)*(1+v)+u*u;
+    if(ref){
+      const a=1+v-u*x,b=-u-x*(1+v),k=2/(a*a+b*b);
+      return {x:k*(-v*a-delta*b),y:k*(v*b-delta*a),ref};
+    }
+    return {x:(1-v*v-u*u)/D,y:2*u/D};
+  }
+  // Signed turn of the orthogonal circular arc from a to b in the disk.
+  function turn(a,b){
+    const o=a.ref||b.ref,dx=b.x-a.x,dy=b.y-a.y;
+    const cross=o?(a.x+o.x)*dy-(a.y+o.y)*dx:a.x*b.y-a.y*b.x;
+    if(a.rim&&b.rim&&abs(cross)<1e-10&&length(a,b)>1.99)return 0;
+    if(a.rim&&b.rim)return -Math.sign(cross)*(PI-2*asin(clamp(length(a,b)/2)));
+    const norm=o?-o.x*(a.x+b.x)-o.y*(a.y+b.y):1;
+    return 2*atan2(-cross,norm-a.x*b.x-a.y*b.y);
+  }
+  function along(a,b,t,theta=turn(a,b)){
+    if(t===0)return a;if(t===1)return b;
+    const angle=(t-1)*theta/2,k=abs(theta)<1e-9?t:sin(t*theta/2)/sin(theta/2);
+    const c=cos(angle)*k,s=sin(angle)*k,dx=b.x-a.x,dy=b.y-a.y;
+    return {x:a.x+dx*c-dy*s,y:a.y+dx*s+dy*c,ref:a.ref};
+  }
+  function build(key,custom){
+    const num=custom||target[key],finite=Array.isArray(num),x=finite?num[0]/num[1]:num;
+    const ref=finite&&max(...num)>1000?{...rim(num),P:num[0],Q:num[1]}:null;
+    const at=r=>localRim(r,ref),base=ref?{x:start.x-ref.x,y:-ref.y,ref}:start;
+    const end=at(finite?num:[x,1]),cuts=[],edges=[],labels=[],seen=new Set(),points=new Set();
+    let lo=origin,hi=infty,enter=base;
+    for(let j=0;j<(finite?limit:13);j++){
+      const m=add(lo,hi);
+      const cmp=finite?num[0]*m[1]-num[1]*m[0]:x*m[1]-m[0];
+      const hit=cmp===0,side=hit?(cuts[j-1]?.side||"L"):cmp>0?"L":"R";
+      const left=side==="L",l=left?m:lo,h=left?hi:m;
+      const exit=hit?end:crossing(x,l,h,finite?num:null,ref);
+      const cut={lo,hi,m,side,enter,exit,hit,l,h,isolated:left?hi:lo,A:at(lo),C:at(hi),M:at(m)};
+      cuts.push(cut);
+      if(hit)break;
+      lo=l;hi=h;enter=exit;
+    }
+    // Keep the tessellation fixed. More generations are visible near the
+    // selected ray as magnification increases.
+    function branch(a,b,depth,lower=false){
+      const id=(lower?"-":"+")+a+"|"+b;
+      if(!seen.has(id)){
+        seen.add(id);
+        const u=lower?[-a[0],a[1]]:a,v=lower?[-b[0],b[1]]:b;
+        const A=at(u),C=at(v);
+        edges.push({a:A,b:C,t:turn(A,C),span:length(A,C)});
+        for(const r of [u,v])if(!points.has(rat(r))){points.add(rat(r));labels.push({r,p:at(r)})}
+      }
+      if(depth>0){const m=add(a,b);branch(a,m,depth-1,lower);branch(m,b,depth-1,lower)}
+    }
+    if(finite&&!cuts[cuts.length-1].hit)throw Error("This ray exceeds the cut limit.");
+    for(const q of cuts)branch(q.lo,q.hi,cuts.length>65?3:5);
+    branch(origin,[1,1],4,true);branch([1,1],infty,4,true);
+    labels.sort((a,b)=>abs(a.r[0])+a.r[1]-abs(b.r[0])-b.r[1]);
+    return {x,num,finite,cuts,edges,labels,end,N:cuts.length,ref,base};
+  }
+  const cache=new Map();
+  function model(k){if(!cache.has(k))cache.set(k,build(k));return cache.get(k)}
+  let key="long",ray=model(key),pos=ray.N,zoom=1,decode=true,answer=false,choice="";
+  let motion=null,raf=0,lastTime=null,hold=0,resized=false,small=false,renderKey="";
+  const reduced=()=>!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const lastLetter=()=>choice||ray.cuts[ray.N-1].side;
+  const letters=n=>ray.cuts.slice(0,n).map(c=>c.hit?lastLetter():c.side).join("");
+  function runs(str){
+    const out=[];
+    for(const c of str){
+      if(out.length&&out[out.length-1].side===c)out[out.length-1].n++;
+      else out.push({side:c,n:1});
+    }
+    return out;
+  }
+  const digits=str=>(str[0]==="R"?[0]:[]).concat(runs(str).map(o=>o.n));
+  // Each nonterminal prefix evaluates to the mediant of the current
+  // triangle. The still-growing last run is not a settled partial quotient.
+  function stages(ds){
+    if(!ds.length)return [];
+    const n=ds.length-1;
+    let a=ds[n],b=1;
+    const tail=[{j:n,a,b,flip:false}];
+    for(let j=n-1;j>=0;j--){
+      if(b>1)tail.push({j,a:b,b:a,flip:true});
+      [a,b]=[ds[j]*a+b,a];
+      tail.push({j,a,b,flip:false});
+    }
+    return tail;
+  }
+  function reductions(ds){
+    const all=stages(ds);
+    if(ds.length<=4)return all;
+    const sums=all.filter(s=>!s.flip);
+    // Give the integer part its own calculation before returning to the disk.
+    sums.push(sums[sums.length-1]);
+    return sums;
+  }
+  const finalStages=()=>reductions(digits(letters(ray.N)));
+  const stopAt=()=>ray.N+(ray.finite&&decode?finalStages().length-1:0);
+  pos=stopAt();
+  // A camera is a translation and a uniform Euclidean magnification.
+  // No change of Farey coordinates, even far into a periodic ray.
+  function camera(c,w,h){
+    const pts=[c.M,c.A,c.C,c.enter,c.exit];
+    for(let i=1;i<16;i++)pts.push(along(c.A,c.C,i/16));
+    const ref=ray.ref||{x:0,y:0};
+    const len=length(c.A,c.C),v=atan2(c.A.y+c.C.y+2*ref.y,c.A.x+c.C.x+2*ref.x);
+    const xx=pts.map(p=>p.x),yy=pts.map(p=>p.y);
+    const dx=max(...xx)-min(...xx),dy=max(...yy)-min(...yy);
+    const pad=ray.ref?min(76,min(w,h)*.195):min(49,min(w,h)*.13);
+    const s=min((w-2*pad)/dx,(h-2*pad)/dy,.89*min(w,h)/len);
+    return {x:(max(...xx)+min(...xx))/2-.032*len*cos(v),y:(max(...yy)+min(...yy))/2-.032*len*sin(v),s};
+  }
+  function blend(a,b,t){
+    if(t<=0)return a;if(t>=1)return b;
+    const r=b.s/a.s,f=r**t,k=abs(r-1)<1e-7?t:(1-1/f)/(1-1/r);
+    const h=abs(r-1)<1e-7?1-t:(1/f-1/r)/(1-1/r);
+    return {s:a.s*f,x:a.x*h+b.x*k,y:a.y*h+b.y*k};
+  }
+  function scene(){
+    const n=ray.N,idx=clamp(ceil(pos)-1,0,n-1),cut=ray.cuts[idx];
+    const u=clamp(pos-idx);
+    const shift=idx>0&&zoom>0?.39:0;
+    const trace=ease((u-shift)/(max(.05,.79-shift)));
+    const mark=ease((u-.77)/.17);
+    const count=idx+(u>=.81?1:0);
+    const solve=clamp(round(pos-n),0,stopAt()-n);
+    const closing=decode&&ray.finite&&stopAt()>n?ease(pos-stopAt()+1):0;
+    return {idx,cut,u,trace,mark,count,solve,closing,shift};
+  }
+  function paintDisk(sc){
+    const {idx,cut:c,u,mark,trace,closing,shift}=sc;
+    const w=board.parentElement.clientWidth;
+    const h=round(small?clamp(w,270,335):clamp(w+5,355,492));
+    if(w<100)return;
+    init(board,w,h);
+    const start=ray.base,ref=ray.ref||{x:0,y:0};
+    const margin=ray.ref?min(74,43+abs(ref.x)*max(...ray.num.map(a=>String(a).length-1))*6):31;
+    const full={x:-ref.x,y:-ref.y,s:min(w,h)/2-margin};
+    const view=k=>k===0?full:camera(ray.cuts[k],w,h);
+    const active=idx===0?full:blend(view(idx-1),view(idx),ease(u/(shift||.39)));
+    const cam=blend(full,active,zoom*(1-closing)),S=cam.s;
+    const proj=p=>({x:w/2+S*(p.x-cam.x),y:h/2-S*(p.y-cam.y)});
+    const fmt=x=>round(x*1000)/1000,xy=p=>fmt(p.x)+" "+fmt(p.y);
+    const inside=(p,g=0)=>p.x>=-g&&p.y>=-g&&p.x<=w+g&&p.y<=h+g;
+    const cmd=(a,b,t)=>{
+      const d=length(a,b);
+      if(d<.002||d*abs(t)<.18)return "L"+xy(b);
+      const r=fmt(d/(2*sin(abs(t)/2)));
+      return "A"+r+" "+r+" 0 0 "+(t<0?1:0)+" "+xy(b);
+    };
+    // Split very large offscreen arcs so the SVG renderer never needs
+    // to rasterize circles with coordinates of millions of pixels.
+    function curve(a,b,t=turn(a,b)){
+      const p=proj(a),q=proj(b),d=length(p,q);
+      if(d<.04)return "";
+      const sag=d*.5*tan(abs(t)/4)+4;
+      if(max(p.x,q.x)<-sag||min(p.x,q.x)>w+sag||max(p.y,q.y)<-sag||min(p.y,q.y)>h+sag)return "";
+      if(d>3*max(w,h)){
+        const mid=along(a,b,.5,t);
+        return curve(a,mid,t/2)+curve(mid,b,t/2);
+      }
+      return "M"+xy(p)+cmd(p,q,t);
+    }
+    function face(a,b,d){
+      let s="M"+xy(proj(a));
+      for(const [i,j] of [[a,b],[b,d],[d,a]])s+=cmd(proj(i),proj(j),turn(i,j));
+      return s+"Z";
+    }
+    const bands=["","","","",""];
+    for(const e of ray.edges){
+      const px=e.span*S;
+      if(px<6)continue;
+      const k=px>min(w,h)*.57?4:px>85?3:px>39?2:px>17?1:0;
+      bands[k]+=curve(e.a,e.b,e.t);
+    }
+    bands.forEach((d,i)=>path(board,d,ink([17,23,30,37,48][i]),[.6,.72,.87,1.1,1.25][i]));
+    const angle=atan2(cam.y+ref.y,cam.x+ref.x),half=S<max(w,h)*1.15?PI:min(PI,1.5*max(w,h)/S);
+    const rp=t=>proj({x:cos(t)-ref.x,y:sin(t)-ref.y});
+    let rimPath="M"+xy(rp(angle-half));
+    for(let i=0;i<8;i++){
+      const t=angle-half+i*half/4;
+      rimPath+=cmd(rp(t),rp(t+half/4),half/4);
+    }
+    if(S>1e7&&ray.ref){
+      const p=proj(ray.end),d=3*(w+h);
+      rimPath="M"+xy({x:p.x-ref.y*d,y:p.y-ref.x*d})+"L"+xy({x:p.x+ref.y*d,y:p.y+ref.x*d});
+    }
+    path(board,rimPath,ink(83),1.65);
+    const entering=shift&&u<shift?ease(u/shift):1;
+    const side=c.hit?lastLetter():c.side,color=tone[side],iso=c.side==="L"?c.C:c.A;
+    const highlight=mark*entering;
+    const triangle=entering*(1-closing);
+    if(triangle>0){
+      const d=face(c.A,c.M,c.C);
+      path(board,d,F,1.55,ink(5),{opacity:triangle,"fill-opacity":.93});
+      if(highlight>0&&!c.hit){
+        path(board,face(c.enter,iso,c.exit),"none",0,color,{opacity:.20*highlight});
+        path(board,curve(c.enter,iso)+curve(iso,c.exit),color,2,"none",{opacity:.94*highlight});
+      }
+    }
+    // A thin dashed continuation, an unbroken trail, and the actual cut.
+    const tip=along(c.enter,c.exit,trace);
+    if(!(c.hit&&trace===1))path(board,curve(tip,ray.end),ink(65),1.4,"none",{"stroke-dasharray":"4 5"});
+    const traveled=curve(start,c.enter)+curve(c.enter,tip);
+    path(board,traveled,B,5.6);
+    path(board,traveled,F,2.45);
+    if(trace>0)path(board,curve(c.enter,tip),c.hit?teal:color,3.3,"none",{opacity:mark});
+    const startPt=proj(start);
+    const occupied=[];
+    if(inside(startPt,8)){
+      dot(board,startPt,4.5,F,{stroke:B,"stroke-width":1.6});
+      const lx=startPt.x-15,ly=startPt.y+19;
+      if(lx>17&&ly<h-10){
+        text(board,lx,ly,"i/4",15,F,{"font-style":"italic"});
+        occupied.push([lx-15,ly-15,lx+15,ly+5]);
+      }
+    }
+    for(let j=0;j<idx;j++){
+      const p=proj(ray.cuts[j].exit);
+      if(inside(p,4)&&length(p,proj(tip))>12&&length(p,proj(ray.cuts[j].enter))>9)
+        dot(board,p,3.25,F,{stroke:B,"stroke-width":1.15});
+    }
+    // The arrow's tangent rotates with the very same circular arc.
+    function arrow(a,b,t,col){
+      const theta=turn(a,b),arg=atan2(b.y-a.y,b.x-a.x)+(t-.5)*theta;
+      const p=proj(along(a,b,t,theta)),cs=cos(arg),sn=sin(arg);
+      const at=(l,j)=>xy({x:p.x-l*cs+j*sn,y:p.y+l*sn+j*cs});
+      if(inside(p,12))path(board,"M"+xy(p)+"L"+at(13,5.4)+"L"+at(10,0)+"L"+at(13,-5.4)+"Z",col,1.1,col);
+    }
+    const total=length(start,tip)*S,local=length(c.enter,c.exit)*S;
+    if(trace>0&&local*trace>=17){
+      arrow(c.enter,c.exit,trace*(c.hit?1-min(.33,15/local):1),mark>.4?(c.hit?teal:color):F);
+    }else if(total>17){
+      arrow(start,tip,max(.5,1-(local<17?19:0)/total),F);
+    }else if(idx===0){
+      arrow(c.enter,c.exit,min(.63,23/max(25,local)),F);
+    }
+    // Put the side letter well inside the one-corner region, even on a zoom.
+    if(!c.hit&&highlight>.1&&local>22){
+      if(!c.locus){
+        const hull=[];
+        for(const [a,b] of [[c.enter,iso],[iso,c.exit],[c.exit,c.enter]])
+          for(let i=0;i<24;i++)hull.push(along(a,b,i/24));
+        c.locus=inscribed(hull);
+      }
+      const p=proj(c.locus),r=c.locus.r*S;
+      if(r>=10&&inside(p,-14))text(board,p.x,p.y+min(9,r*.39),side,min(27,r*1.1),color,{"font-weight":600,opacity:highlight});
+    }
+    // The three current corners get first choice of label positions.
+    const seen=new Set(),baseSize=w>=420?19:17;
+    function pin(r,p,col,priority,halo,alpha=1){
+      const at=proj(p),s=rat(r);
+      if(seen.has(s)||!inside(at,2)||alpha<.04)return;
+      seen.add(s);
+      const size=priority?(s.length>11?16:baseSize):(w>=420?14:12.5);
+      if(priority){
+        if(halo>0)dot(board,at,11,col,{opacity:.15*halo});
+        dot(board,at,halo>0?5.1:3.35,col,{stroke:B,"stroke-width":1.3,opacity:alpha});
+      }
+      const stack=priority&&r[1]>1;
+      const nx=p.x+ref.x,ny=p.y+ref.y;
+      const bw=stack?max(String(r[0]).length,String(r[1]).length)*size*.50+7:s.length*size*.53+4;
+      const bh=stack?size*1.82:size*1.07;
+      for(const gap of (priority?[0,7,14]:[0])){
+        const offset=gap+(priority?10:6)+abs(nx)*bw*.45+abs(ny)*bh*.44;
+        let x=at.x+nx*offset,y=at.y-ny*offset;
+        if(priority){
+          x=clamp(x,2+bw/2,w-2-bw/2);y=clamp(y,2+bh/2,h-2-bh/2);
+          if((x-at.x)*nx-(y-at.y)*ny<.39*bw*abs(nx)+.39*bh*abs(ny)+5)continue;
+        }
+        const l=x-bw/2,rr=x+bw/2,t=y-bh/2,b=y+bh/2;
+        if(l<1||rr>w-1||t<1||b>h-1||occupied.some(([a,b,c,d])=>a<rr+4&&c>l-4&&b<y+bh/2+3&&d>t-3))continue;
+        occupied.push([l,t,rr,b]);
+        const weight=priority?{opacity:alpha,"font-weight":halo?600:500}:{opacity:alpha};
+        if(stack){
+          text(board,x,y-3.7,r[0],size*.83,col,weight);
+          path(board,"M"+(x-bw/2)+" "+y+"h"+bw,col,1.15,"none",{opacity:alpha});
+          text(board,x,y+size*.77,r[1],size*.83,col,weight);
+        }else text(board,x,y+size*.33,s,size,col,weight);
+        return;
+      }
+    }
+    if(!c.hit&&mark>.1)pin(c.isolated,iso,color,true,highlight,entering);
+    pin(c.m,c.M,mark>.1&&(decode||c.hit)?teal:F,true,c.hit?highlight:0,entering);
+    pin(c.lo,c.A,F,true,0,triangle);
+    pin(c.hi,c.C,F,true,0,triangle);
+    if(!ray.finite&&answer){
+      const at=proj(ray.end);
+      if(inside(at,-3))dot(board,at,4.7,teal,{stroke:B,"stroke-width":1.45});
+    }
+    const shade=clamp((min(w,h)-240)/130,.4,1);
+    for(const {r,p} of ray.labels){
+      if((abs(r[0])+r[1]>6&&S<min(w,h)*1.5)||rat(r).length>7)continue;
+      if(inside(proj(p),-8))pin(r,p,dim,false,0,shade);
+    }
+  }
+  function inscribed(points){
+    const a=points.map(p=>p.x),b=points.map(p=>p.y);
+    let x=min(...a),y=min(...b),step=max(max(...a)-x,max(...b)-y)/13;
+    let best={x,y,r:0};
+    for(let pass=0;pass<3;pass++){
+      const steps=pass===0?13:6;
+      for(let i=0;i<=steps;i++)for(let j=0;j<=steps;j++){
+        const u=x+i*step,v=y+j*step;
+        let inside=false,d=Infinity;
+        for(let k=0;k<points.length;k++){
+          const p=points[k],q=points[(k+1)%points.length],dx=q.x-p.x,dy=q.y-p.y;
+          if((p.y>v)!==(q.y>v)&&u<p.x+dx*(v-p.y)/dy)inside=!inside;
+          const t=clamp(((u-p.x)*dx+(v-p.y)*dy)/(dx*dx+dy*dy||1));
+          d=min(d,(p.x+dx*t-u)**2+(p.y+dy*t-v)**2);
+        }
+        if(inside&&d>best.r*best.r)best={x:u,y:v,r:sqrt(d)};
+      }
+      step/=3;x=best.x-3*step;y=best.y-3*step;
+    }
+    return best;
+  }
+  let marks=[],slots=[],glyphs=[],lastRead="";
+  function wrapRuns(w){
+    // Wrap only between runs. Use the complete word for the break
+    // positions, so a growing run never jumps into a different row.
+    const all=runs(letters(ray.N)),rows=[];
+    const cap=clamp(floor((w-10)/16),13,17);
+    const per=all.length<=18?6:min(10,ceil(all.length/3));
+    let row;
+    for(let i=0;i<all.length;i++){
+      const g=all[i],compact=g.n>min(cap,11);
+      const width=compact?5:g.n;
+      if(!row||row.items.length>=per||row.width+width+.4>cap){
+        row={items:[],width:0};rows.push(row);
+      }
+      row.items.push({i,width,compact});
+      row.width+=width+(row.items.length>1?.4:0);
+    }
+    return rows;
+  }
+  function longWord(s,w,groups,focus){
+    const rows=wrapRuns(w),maxUnits=max(...rows.map(r=>r.width));
+    const unit=clamp((w-12)/maxUnits,13,rows.length>2?22:26);
+    const step=decode?(rows.length>3?54:64):33;
+    const h=max(1,rows.filter(row=>row.items[0].i<groups.length).length)*step;
+    init(word,w,h);
+    if(!s)text(word,w/2,26,"…",23,dim);
+    rows.forEach((row,line)=>{
+      let x=(w-unit*row.width)/2;
+      const top=line*step+(step===54?20:24);
+      for(const {i,width,compact} of row.items){
+        const g=groups[i];if(!g)break;
+        const col=tone[g.side],size=min(step===54?19:23,unit*1.14);
+        const condensed=compact&&g.n>5,span=(condensed?width:g.n)*unit;
+        const mid=x+span/2;
+        if(condensed){
+          glyphs.push(text(word,mid,top,g.side+" × "+g.n,min(size,unit*1.04),col,{"font-weight":550}));
+        }else{
+          for(let k=0;k<g.n;k++)
+            glyphs.push(text(word,x+(k+.5)*unit,top,g.side,size,col,{"font-weight":600}));
+        }
+        if(decode){
+          const l=x+1.4,r=x+span-1.4,b=top+5,y=b+4,m=min(4,(r-l)*.18);
+          const brace=path(word,"M"+l+" "+b+"Q"+l+" "+y+" "+(l+m)+" "+y+"H"+(mid-m)+
+            "Q"+mid+" "+y+" "+mid+" "+(y+3)+"Q"+mid+" "+y+" "+(mid+m)+" "+y+
+            "H"+(r-m)+"Q"+r+" "+y+" "+r+" "+b,col,1.28);
+          const cy=top+(step===54?27:30);
+          if(i===focus)dot(word,{x:mid,y:cy-5.4},10.1,col,{opacity:.17,stroke:col,"stroke-width":1.1});
+          const count=text(word,mid,cy,g.n,step===54?15:17,col,{"font-weight":i===focus?700:500});
+          marks.push({brace,count});
+        }
+        x+=(width+.4)*unit;
+      }
+    });
+  }
+  function putWord(s,w,periodic,focus){
+    marks=[];glyphs=[];
+    const groups=runs(s),more=periodic&&s.length===ray.N;
+    const detail=groups.map(g=>g.n+" "+(g.side==="L"?"left":"right")).join(", ");
+    word.setAttribute("aria-label",s?("Cutting sequence "+(s.length<=50?s+". ":"")+"Runs of "+detail):"No cuts yet");
+    if(ray.N>13||groups.some(g=>g.n>10))return longWord(s,w,groups,focus);
+    const scale=clamp((w-12)/(max(s.length,1)+groups.length*.34+(more?1.1:0)),12,32);
+    const size=min(32,scale*1.12),gap=(decode?.34:.04)*scale;
+    const total=s.length*scale+max(0,groups.length-1)*gap+(more?scale*1.1:0);
+    const h=decode?(small?75:85):43;
+    init(word,w,h);
+    const top=small?28:32,bottom=small?66:74;
+    if(!s)text(word,w/2,top,"…",23,dim);
+    let x=(w-total)/2;
+    for(const g of groups){
+      const col=tone[g.side],width=scale*g.n,mid=x+width/2;
+      for(let j=0;j<g.n;j++)
+        glyphs.push(text(word,x+(j+.5)*scale,top,g.side,size,col,{"font-weight":600}));
+      if(decode){
+        const b=top+8,y=b+5,l=x+scale*.06,r=x+width-scale*.06,bend=min(5,(r-l)*.2);
+        const brace=path(word,"M"+l+" "+b+"Q"+l+" "+y+" "+(l+bend)+" "+y+"H"+(mid-bend)+
+          "Q"+mid+" "+y+" "+mid+" "+(y+4)+"Q"+mid+" "+y+" "+(mid+bend)+" "+y+
+          "H"+(r-bend)+"Q"+r+" "+y+" "+r+" "+b,col,1.45);
+        const count=text(word,mid,bottom,g.n,min(size,22),col,{"font-weight":550});
+        marks.push({brace,count});
+      }
+      x+=width+gap;
+    }
+    if(more)text(word,x+.28*scale,top,"…",size*.91,dim);
+  }
+
+  // Math boxes have an axis at y=0 and separate ascenders and descenders.
+  // All bars, digits and operators share the same axis at each level.
+  function atom(value,col=F,size=1,slot=-1){
+    const str=String(value);
+    const width=Array.from(str).reduce((n,ch)=>n+("[]".includes(ch)?.36:",;".includes(ch)?.28:"=+−".includes(ch)?.7:ch==="…"?1:.56),0)*size;
+    return {width,up:.44*size,down:.44*size,paint:(x,y,k)=>{
+      const el=text(exp,x+width*k/2,y+.318*size*k,str,k*size,col,{"font-weight":col===F?400:520});
+      if(slot!==-1)slots[slot]=el;
+    }};
+  }
+  function row(items,gap=.12){
+    const width=items.reduce((a,b)=>a+b.width,0)+(items.length-1)*gap;
+    return {width,up:max(...items.map(i=>i.up)),down:max(...items.map(i=>i.down)),paint:(x,y,k)=>{
+      for(const part of items){part.paint(x,y,k);x+=(part.width+gap)*k}
+    }};
+  }
+  function over(num,den,col=F){
+    const width=max(num.width,den.width)+.33;
+    return {width,up:num.up+num.down+.11,down:den.up+den.down+.11,paint:(x,y,k)=>{
+      num.paint(x+(width-num.width)*k/2,y-(num.down+.11)*k,k);
+      den.paint(x+(width-den.width)*k/2,y+(den.up+.11)*k,k);
+      path(exp,"M"+x+" "+y+"h"+width*k,col,clamp(k*.053,1,1.7));
+    }};
+  }
+  const valueBox=(a,b)=>b===1?atom(a,teal):over(atom(a,teal,.94),atom(b,teal,.94),teal);
+  const digit=(d,i,sz=1)=>atom(d,d?(i%2?tone.R:tone.L):dim,sz,i);
+  function bracket(ds,infinite=false,begin=0,end=ds.length,focus=-1){
+    const all=begin?[]:[atom("[")];
+    for(let i=begin;i<end;i++){
+      if(i>begin)all.push(atom(i===1?";":",",dim,.86));
+      all.push(focus>=0&&i>focus?atom(ds[i],ink(48),1,i):digit(ds[i],i));
+    }
+    if(infinite)all.push(atom(",",dim,.86),atom("…",dim));
+    all.push(end===ds.length?atom("]"):atom(end===1?";":",",dim,.86));
+    return row(all,.055);
+  }
+  function nested(ds,stage,index){
+    let j=stage.j;
+    let box=index===0?digit(ds[j],j):valueBox(stage.a,stage.b);
+    if(stage.flip)box=row([digit(ds[j],j),atom("+",F,.83),box]);
+    for(j--;j>=0;j--)
+      box=row([digit(ds[j],j),atom("+",F,.83),over(atom(1,F,.83),box)]);
+    return box;
+  }
+  function expanded(ds,w,hit,solve,steps){
+    const current=steps[solve],result=steps[steps.length-1],done=hit&&solve===steps.length-1;
+    const focus=hit&&!done?current.j:-1;
+    const full=bracket(ds);
+    const count=ceil(full.width*18/(w-12));
+    const lines=[],per=ceil(ds.length/count);
+    for(let i=0;i<ds.length;i+=per)
+      lines.push(bracket(ds,false,i,min(ds.length,i+per),focus));
+    const k=min(24,(w-12)/max(...lines.map(b=>b.width)));
+    const gap=k+6,top=gap*lines.length;
+    let arithmetic;
+    if(!hit||done){
+      arithmetic=row([atom("=",F,.86),valueBox(result.a,result.b)],.22);
+    }else{
+      const j=solve?current.j:current.j-1;
+      const prev=steps[max(0,solve-1)];
+      const parts=[digit(ds[j],j),atom("+",F,.9),valueBox(prev.b,prev.a)];
+      if(solve)parts.push(atom("=",F,.9),valueBox(current.a,current.b));
+      arithmetic=row(parts,.23);
+    }
+    const scale=min(25,(w-10)/arithmetic.width),ht=ceil(top+scale*(arithmetic.up+arithmetic.down)+14);
+    init(exp,w,ht);
+    arithmetic.paint((w-scale*arithmetic.width)/2,top+8+scale*arithmetic.up,scale);
+    lines.forEach((line,i)=>line.paint((w-k*line.width)/2,(i+.5)*gap,k));
+    if(focus>=0&&slots[focus]){
+      const el=slots[focus],x=Number(el.getAttribute("x")),y=Number(el.getAttribute("y"))+3;
+      const r=String(ds[focus]).length*k*.28;
+      path(exp,"M"+(x-r)+" "+y+"H"+(x+r),el.getAttribute("fill"),1.8);
+    }
+    exp.setAttribute("aria-label","Continued fraction "+ds.join(", ")+". "+
+      (hit&&!done?"Evaluating from digit "+(current.j+1)+". Current tail "+rat([current.a,current.b]):"Value "+rat([result.a,result.b])));
+  }
+  function putFraction(s,w,hit,solve,identified){
+    slots=[];
+    const ds=digits(s),steps=reductions(ds),result=steps[steps.length-1];
+    if(ds.length>4&&!identified)return expanded(ds,w,hit,solve,steps);
+    const done=hit&&solve===steps.length-1;
+    const tall=small?111:136;
+    const ht=small&&ds.length<=2?72:tall;
+    const equal=atom("=",F,.9);
+    let box,alt="No letters yet";
+    if(identified){
+      const d=key==="one"?1:2;
+      box=row([bracket([1,d,d,d],true),equal,atom(d===1?"φ":"√2",teal)],.24);
+      alt="Infinite continued fraction. Integer part 1, then "+d+" repeated.";
+    }else if(!s)box=atom("…",dim,.8);
+    else{
+      const val=valueBox(result.a,result.b);
+      if(done||ds.length===1)box=row([bracket(ds),equal,val],.24);
+      else{
+        const expr=nested(ds,steps[solve],solve);
+        box=hit?expr:row([expr,equal,val],.28);
+      }
+      alt="Continued fraction "+ds.join(", ")+". "+(hit&&!done?"Simplification step "+solve:"Value "+rat([result.a,result.b]));
+    }
+    const H=small?ht:tall;
+    init(exp,w,H);
+    const elH=H,ks=min(31,(w-12)/box.width,(elH-8)/(box.up+box.down));
+    const draw=(b,k,y)=>b.paint((w-b.width*k)/2,y+(b.up-b.down)*k/2,k);
+    draw(box,ks,elH/2);
+    exp.setAttribute("aria-label",alt);
+  }
+  function span(parent,label,col,cls){
+    const el=document.createElement("span");
+    el.textContent=label;
+    if(col)el.style.color=col;
+    if(cls)el.className=cls;
+    parent.appendChild(el);
+  }
+  // Display only decimal places forced by the open Farey interval.
+  function commonDigits([a,b],[c,d]){
+    if(!d)return "";
+    let shared="";
+    for(let k=1;k<=7;k++){
+      const f=10**k,low=floor(a*f/b),high=floor((c*f-1)/d);
+      if(low!==high)break;
+      shared=(low/f).toFixed(k)+"…";
+    }
+    return shared;
+  }
+  function bounds(n,hit,identified){
+    const q=ray.cuts[max(n-1,0)],el=get("bound");
+    el.replaceChildren();
+    get("final").hidden=!hit;
+    get("mystery").hidden=ray.finite;
+    get("reveal").textContent=identified?"Hide x":"Reveal x";
+    const shared=!ray.finite&&n&&!identified?commonDigits(q.l,q.h):"";
+    get("decimal").hidden=!shared;
+    get("decimal").textContent=shared;
+    const label=get("label");
+    if(hit){
+      label.textContent="Endpoint";
+      span(el,"x = ");span(el,rat(q.m),teal);
+    }else if(identified){
+      label.textContent=key==="one"?"Golden ratio":"Square root of two";
+      span(el,key==="one"?"x = (1 + √5) / 2":"x = √2",teal);
+      span(el," ≈ "+ray.x.toFixed(6),dim);
+    }else{
+      label.textContent="Endpoint bounds";
+      const a=n?q.l:origin,b=n?q.h:infty;
+      span(el,rat(a),n&&decode&&a===q.m?teal:F);
+      span(el," < x < ",F);
+      span(el,rat(b),n&&decode&&b===q.m?teal:F);
+    }
+    el.className="fq-math"+(el.textContent.length>26?" fq-narrow":"");
+    lasts.forEach(b=>b.setAttribute("aria-pressed",String(lastLetter()===b.dataset.last)));
+  }
+  function readout(sc){
+    const {idx,cut:c,count:n,solve}=sc;
+    const identified=answer&&!ray.finite,hit=n===ray.N&&ray.finite;
+    const s=letters(n),w=word.parentElement.clientWidth;
+    const id=[key,ray.num,w,idx,n,solve,decode,identified,choice,small].join("-");
+    if(id===renderKey&&!resized)return;
+    renderKey=id;resized=false;
+    get("section").hidden=!decode;
+    get("count").textContent="Triangle "+(idx+1);
+    const side=get("side");
+    side.replaceChildren();
+    if(n<=idx){
+      span(side,"Which side has one vertex?",dim);
+    }else if(hit){
+      span(side,"Vertex hit",teal);
+    }else{
+      span(side,rat(c.isolated),tone[c.side],"fq-letter");
+      span(side," alone on the "+(c.side==="L"?"left":"right"),tone[c.side]);
+    }
+    const ds=digits(s);
+    const focus=hit&&decode&&ds.length>4&&solve<ds.length?ds.length-1-solve-(ds[0]===0?1:0):-1;
+    putWord(s,w,!ray.finite,focus);
+    get("kind").textContent=hit||identified?"":" · finite prefix";
+    if(decode)putFraction(s,w,hit,solve,identified);
+    bounds(n,hit,identified);
+    board.setAttribute("aria-label","Farey triangle with vertices "+[c.lo,c.m,c.hi].map(rat).join(", ")+". "+side.textContent+".");
+    if(lastRead&&!resized&&!reduced()&&typeof word.animate==="function"){
+      if(lastRead.s!==s&&n>0){
+        glyphs[glyphs.length-1]?.animate([{opacity:.45,transform:"translateY(-4px)"},{opacity:1,transform:"translateY(0)"}],{duration:220});
+        if(decode&&marks.length)marks[marks.length-1].count.animate([{opacity:.6},{opacity:1}],{duration:230});
+      }
+      if(decode&&(lastRead.s!==s||lastRead.solve!==solve||lastRead.identified!==identified))
+        exp.animate([{opacity:.7,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0px)"}],{duration:240});
+    }
+    lastRead={s,solve,identified};
+  }
+  // On demand, pair each run count with its place in the fraction.
+  function showGrouping(){
+    if(!decode||!marks.length||reduced()||typeof word.animate!=="function")return;
+    const offset=slots.length===marks.length+1?1:0;
+    const delay=min(330,1500/marks.length);
+    const pattern=answer&&!ray.finite;
+    marks.forEach(({brace,count},i)=>{
+      const t=i*delay;
+      brace.animate([{opacity:0},{opacity:1}],{duration:170,delay:t,fill:"backwards"});
+      count.animate([{opacity:0,transform:"translateY(-7px)"},{opacity:1,transform:"translateY(1px)"},{opacity:1,transform:"translateY(0px)"}],{duration:310,delay:t+65,fill:"backwards"});
+      if(slots[i+offset]&&!pattern)
+        slots[i+offset].animate([{opacity:.08,transform:"translateY(-5px)"},{opacity:1,transform:"translateY(0px)"}],{duration:250,delay:t+235,fill:"backwards"});
+    });
+  }
+  function draw(){
+    if(root.clientWidth<100)return;
+    small=root.clientWidth<635;
+    root.dataset.slim=String(small);
+    root.dataset.long=String(ray.N>13);
+    const sc=scene();
+    paintDisk(sc);readout(sc);
+  }
+  function controls(){
+    const auto=motion?.kind==="auto",ended=pos>=stopAt()-1e-8;
+    play.textContent=auto?"Pause":ended?"Replay":"Play";
+    next.textContent=decode&&ray.finite&&pos>=ray.N-1e-8?"Simplify":"Next";
+    next.disabled=ended;back.disabled=pos<1e-8;
+    get("reset").disabled=pos===0&&!motion&&!answer&&!choice;
+    get("zoom").checked=motion?.kind==="zoom"?!!motion.to:!!round(zoom);
+    get("decode").checked=decode;
+    const n=scene().count;
+    get("rail").hidden=!ray.finite||ray.N<7;
+    seek.max=ray.N;
+    if(seek.valueAsNumber!==n)seek.value=n;
+    get("progress").textContent="Cut "+n+" of "+ray.N;
+    get("run").disabled=n>=ray.N;
+    presets.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ray===key)));
+  }
+  function announce(){
+    const {count:n}=scene();
+    get("live").textContent=get("count").textContent+". "+get("side").textContent+". "+
+      (n?word.getAttribute("aria-label")+". ":"")+(decode&&n?exp.getAttribute("aria-label")+". ":"")+get("bound").textContent;
+  }
+  function cancel(){
+    if(raf)cancelAnimationFrame(raf);
+    if(motion?.kind==="zoom")zoom=motion.to;
+    raf=0;motion=null;lastTime=null;hold=0;
+  }
+  function settle(){
+    cancel();draw();controls();announce();
+  }
+  function tick(ms){
+    if(!motion)return;
+    const dt=lastTime===null?0:clamp(ms-lastTime,0,95);
+    lastTime=ms;
+    const m=motion;
+    if(m.kind==="auto"){
+      if(hold>0){hold-=dt;raf=requestAnimationFrame(tick);return}
+      const limit=min(stopAt(),floor(pos)+1),first=limit<=2,arithmetic=limit>ray.N;
+      const msPerStep=arithmetic?(limit===stopAt()&&ray.ref?2050:830):first?1550:limit<=5?1190:980;
+      if(reduced())pos=limit;
+      else pos=min(limit,pos+dt/msPerStep);
+      if(pos>=limit-1e-8){
+        pos=limit;
+        hold=(first?1050:arithmetic?820:limit===ray.N?1410:limit<=5?850:630)+(reduced()?msPerStep:0);
+        if(pos>=stopAt()||limit===ray.N&&ray.finite&&ray.N>13){settle();return}
+        controls();announce();
+      }
+    }else{
+      m.t+=dt;
+      const p=clamp(m.t/m.ms);
+      if(m.kind==="zoom")zoom=m.from+(m.to-m.from)*ease(p);
+      else pos=m.from+(m.to-m.from)*p;
+      if(p===1){settle();return}
+    }
+    draw();raf=requestAnimationFrame(tick);
+  }
+  function step(to){
+    cancel();to=clamp(to,0,stopAt());
+    if(reduced()||abs(to-pos)<1e-5){pos=to;settle();return}
+    const span=abs(to-pos);
+    const ms=span>1.01?clamp(550*span,920,2100):to>pos?(to>ray.N?(to===stopAt()?(ray.ref?2050:830):400):850):540;
+    motion={kind:"step",from:pos,to,t:0,ms};
+    controls();raf=requestAnimationFrame(tick);
+  }
+  function advance(d){
+    if(motion?.kind==="step")pos=motion.to;
+    step(d===1?floor(pos+1e-8)+1:ceil(pos-1e-8)-1);
+  }
+  play.addEventListener("click",()=>{
+    if(motion?.kind==="auto"){settle();return}
+    cancel();
+    if(pos>=stopAt()-1e-8){pos=0;answer=false}
+    motion={kind:"auto"};draw();controls();raf=requestAnimationFrame(tick);
+  });
+  back.addEventListener("click",()=>advance(-1));
+  next.addEventListener("click",()=>advance(1));
+  get("reset").addEventListener("click",()=>{pos=0;answer=false;choice="";settle()});
+  function writeInput(){
+    const val=ray.finite?rat(ray.num):"";
+    if(entry.value!==val)entry.value=val;
+    get("error").hidden=true;entry.setAttribute("aria-invalid","false");
+  }
+  function selectRay(kind,num){
+    const chosen=kind==="custom"?build(kind,num):model(kind);
+    cancel();key=kind;ray=chosen;
+    choice="";answer=false;pos=0;
+    writeInput();
+    draw();step(1);
+  }
+  presets.forEach(b=>b.addEventListener("click",()=>selectRay(b.dataset.ray)));
+  function submit(){
+    try{
+      const num=parseNumber(entry.value);
+      const preset=Object.keys(target).find(k=>Array.isArray(target[k])&&rat(target[k])===rat(num));
+      selectRay(preset||"custom",num);
+    }catch(err){
+      entry.setAttribute("aria-invalid","true");
+      get("error").textContent=err.message;get("error").hidden=false;
+    }
+  }
+  get("go").addEventListener("click",submit);
+  entry.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();submit()}
+    if(e.key==="Escape")writeInput();
+  });
+  entry.addEventListener("focus",()=>{if(motion)settle()});
+  entry.addEventListener("input",()=>{get("error").hidden=true;entry.setAttribute("aria-invalid","false")});
+  seek.addEventListener("input",()=>{
+    const v=seek.valueAsNumber;
+    if(!Number.isFinite(v))return;
+    cancel();pos=clamp(round(v),0,ray.N);draw();controls();
+  });
+  seek.addEventListener("change",settle);
+  get("run").addEventListener("click",()=>{
+    const s=letters(ray.N),n=motion?.kind==="step"?motion.to:scene().count;
+    if(n>=ray.N)return;
+    let j=n+1;
+    while(j<s.length&&s[j]===s[n])j++;
+    if(j-n>9){pos=j;settle()}else step(j);
+  });
+  get("zoom").addEventListener("change",e=>{
+    const to=Number(e.target.checked);
+    cancel();
+    if(reduced()||pos<=1||Math.abs(to-zoom)<1e-6){zoom=to;settle();return}
+    motion={kind:"zoom",t:0,from:zoom,to,ms:clamp(420+pos*82,570,1600)};
+    controls();raf=requestAnimationFrame(tick);
+  });
+  get("decode").addEventListener("change",e=>{
+    decode=e.target.checked;pos=min(ray.N,pos);
+    settle();showGrouping();
+  });
+  lasts.forEach(b=>b.addEventListener("click",()=>{
+    const done=pos===stopAt()&&decode;
+    choice=b.dataset.last;pos=done?stopAt():ray.N;settle();
+  }));
+  get("reveal").addEventListener("click",()=>{answer=!answer;settle()});
+  document.addEventListener("visibilitychange",()=>{lastTime=null});
+
+  let width=root.clientWidth,boardWidth=board.parentElement.clientWidth;
+  controls();draw();
+  const resizeObserver=new ResizeObserver(()=>{
+    if(width!==root.clientWidth||boardWidth!==board.parentElement.clientWidth){
+      boardWidth=board.parentElement.clientWidth;
+      width=root.clientWidth;resized=true;draw();
+    }
+  });
+  resizeObserver.observe(root);resizeObserver.observe(board.parentElement);
+})();
+</script>
+</div>
+</main>
+</body>
+</html>

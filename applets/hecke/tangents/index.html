@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit tangent vectors | Teaching resources</title>
+<link rel="stylesheet" href="../../style.css">
+<style>
+:root{--viz-series-6:#8b49ae;--destructive:#a22b1d}
+@media(prefers-color-scheme:dark){:root{--viz-series-6:#ce90fa;--destructive:#ff9f92}}
+.form-control{color:var(--foreground);background:var(--background)}
+.form-range{padding-inline:0}
+.form-check{margin:0}
+.viz-controls .form-check,.form-switch{gap:6px}
+.fq-entry{max-width:100%}
+#fq-ray .fq-input{flex-shrink:1}
+.activity .btn-ghost{border-color:transparent;background:none}
+@media(max-height:860px) and (min-width:700px){
+  body{padding-bottom:9px}
+  header{padding:7px 0}
+  .intro{padding:8px 0 10px}
+  .intro h1{font-size:1.65rem}
+  .intro p{font-size:14px}
+  .activity #fq-ray .fq-layout{grid-template-columns:49% 51%;margin-block:4px}
+  .activity #fq-ray .fq-disk{width:min(100%,max(322px,calc(100svh - 312px)));justify-self:center}
+  .activity #fq-ray .fq-foot{padding-top:6px}
+  .activity #fq-ray .fq-rail{margin-block:5px}
+}
+</style>
+</head>
+<body>
+<header><nav aria-label="Breadcrumb"><a href="../../../">Teaching resources</a> <span aria-hidden="true">/</span> <a href="../../">Applets</a></nav></header>
+<main>
+<div class="intro"><h1>Unit tangent vectors</h1><p>Drag the starting point or the tip of its arrow. Switch off <strong>Neighbour directions</strong> to see the projection to the modular surface.</p></div>
+<div class="activity">
+<div id="hecke-t1-2" dir="ltr">
+  <style>
+    #hecke-t1-2{--ha:color-mix(in srgb,var(--viz-series-1) 83%,var(--foreground));--hb:color-mix(in srgb,var(--viz-series-2) 83%,var(--foreground));--hc:color-mix(in srgb,var(--viz-series-3) 83%,var(--foreground));--dim:color-mix(in srgb,var(--foreground) 21%,var(--background));--line:color-mix(in srgb,var(--foreground) 52%,var(--background));--sub:color-mix(in srgb,var(--foreground) 77%,var(--background));--area:color-mix(in srgb,var(--foreground) 3.7%,var(--background));--rule:color-mix(in srgb,var(--foreground) 12%,var(--background));font-variant-numeric:tabular-nums}
+    #hecke-t1-2 .ht-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+    #hecke-t1-2 .ht-board{display:grid;direction:ltr;grid-template-columns:27% 46% 27%;grid-template-areas:"src fiber dst";margin-block:10px;align-items:center}
+    #hecke-t1-2 .ht-board>svg{display:block;width:100%;min-width:0;direction:ltr}
+    #hecke-t1-2 [data-domain="src"]{grid-area:src;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;pointer-events:all}
+    #hecke-t1-2 [data-domain="src"]>*{pointer-events:none}
+    #hecke-t1-2 [data-domain="src"][data-grab="1"]{cursor:grab}
+    #hecke-t1-2 [data-domain="src"][data-grab="2"]{cursor:grabbing}
+    #hecke-t1-2 [data-domain="dst"]{grid-area:dst}
+    #hecke-t1-2 [data-domain="fiber"]{grid-area:fiber}
+    #hecke-t1-2[data-layout="small"] .ht-board{grid-template-columns:1fr 1fr;grid-template-areas:"src dst" "fiber fiber";row-gap:10px}
+    #hecke-t1-2 .ht-fields{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;direction:ltr;border-top:1px solid var(--rule);padding-top:10px}
+    #hecke-t1-2 .ht-fields .ht-xy{display:flex;align-items:center;gap:12px}
+    #hecke-t1-2 .ht-fields .ht-num{display:flex;align-items:center;gap:5px;min-width:0}
+    #hecke-t1-2 .ht-width{width:81px}
+    #hecke-t1-2 .ht-turn{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:10px}
+    #hecke-t1-2 .ht-turn output{min-width:3.1em;text-align:right}
+    #hecke-t1-2 .ht-turn .ht-slider{flex:1;min-width:75px;display:flex}
+    #hecke-t1-2 .ht-math{font:italic 17px Georgia,"Times New Roman",serif}
+    #hecke-t1-2 .ht-key{display:inline-block;font-size:.9em;margin-inline-end:4px}
+    #hecke-t1-2[data-layout="small"] .ht-fields{justify-content:center}
+    #hecke-t1-2[data-layout="small"] .ht-width{width:72px}
+  </style>
+  <div class="ht-controls">
+    <div class="viz-controls" role="group" aria-label="Choose a lift over the starting point">
+      <button type="button" class="btn" data-lift="0" aria-pressed="true">Uniform lift</button>
+      <button type="button" class="btn" data-lift="1" aria-pressed="false"><span class="ht-key" aria-hidden="true" style="color:var(--ha)">●</span>Rows</button>
+      <button type="button" class="btn" data-lift="2" aria-pressed="false"><span class="ht-key" aria-hidden="true" style="color:var(--hb)">■</span>Columns</button>
+      <button type="button" class="btn" data-lift="3" aria-pressed="false"><span class="ht-key" aria-hidden="true" style="color:var(--hc)">◆</span>Checkerboard</button>
+    </div>
+    <label class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" id="ht-directions" checked>
+      <span class="form-check-label">Neighbour directions</span>
+    </label>
+  </div>
+  <div class="ht-board">
+    <svg data-domain="src" role="img" aria-label="Drag the point or the tip of the arrow, or edit the fields below."></svg>
+    <svg data-domain="fiber" role="img" aria-label="The lattice, its three index-two sublattices and the normalized neighbours"></svg>
+    <svg data-domain="dst" role="img" aria-label="Hecke neighbours in the modular fundamental domain"></svg>
+  </div>
+  <div class="ht-fields">
+    <div class="ht-xy">
+      <label class="ht-num"><span class="ht-math">x</span><span class="ht-width"><input id="ht-x" type="number" class="form-control" min="-0.5" max="0.5" step="0.001" value="0" aria-label="Real part"></span></label>
+      <label class="ht-num"><span class="ht-math">y</span><span class="ht-width"><input id="ht-y" type="number" class="form-control" min="0.866" max="3" step="0.001" value="1" aria-label="Height"></span></label>
+    </div>
+    <div class="viz-controls" role="group" aria-label="Special points">
+      <button class="btn" type="button" id="ht-square" aria-label="Square lattice at i"><span class="ht-math">i</span></button>
+      <button class="btn" type="button" id="ht-hex" aria-label="Hexagonal lattice"><span class="ht-math">e<sup>iπ/3</sup></span></button>
+    </div>
+    <label class="ht-turn">
+      <span class="ht-math">θ</span>
+      <span class="ht-slider"><input type="range" class="form-range" min="0" max="360" value="90" step="1" id="ht-angle" aria-label="Angle from the positive real axis in degrees"></span>
+      <output for="ht-angle" dir="ltr" id="ht-deg">90°</output>
+    </label>
+  </div>
+  <div class="sr-only" aria-live="polite" id="ht-live"></div>
+</div>
+<script>
+(()=>{
+  "use strict";
+  const root=document.getElementById("hecke-t1-2"), find=s=>root.querySelector(s);
+  const src=find('[data-domain="src"]'), dst=find('[data-domain="dst"]'), fiber=find('[data-domain="fiber"]');
+  const ix=find("#ht-x"),iy=find("#ht-y"),angle=find("#ht-angle"),deg=find("#ht-deg"),dir=find("#ht-directions");
+  const buttons=Array.from(root.querySelectorAll("[data-lift]")),live=find("#ht-live");
+  const F="var(--foreground)",B="var(--background)",faint="var(--dim)",line="var(--line)",sub="var(--sub)";
+  const colors=["var(--ha)","var(--hb)","var(--hc)"],math="Georgia,'Times New Roman',serif";
+  const {PI,sqrt,sin,cos,abs,atan2,round,min,max,hypot}=Math,rad=PI/180, low=sqrt(3)/2,eps=1e-9;
+  const lim=(v,l,h)=>max(l,min(h,v)),mod=a=>((a%360)+360)%360, short=v=>+v.toFixed(3);
+  const xhalf=v=>Math.ceil(v-.5-eps);
+  let state={x:0,y:1,t:90,k:0,show:true},geo=null,drag=null;
+  function keepInDomain(x,y){
+    state.x=lim(x,-.5,.5);
+    state.y=lim(y,sqrt(1-state.x*state.x),3);
+  }
+  // In the inverse model gΓ -> Γg⁻¹, a tangent at i starts out vertical.
+  // Translate to the strip, then apply S to the base AND its derivative to the direction.
+  function reduce(x,y,t){
+    for(let n=0;n<16;n++){
+      x-=xhalf(x);
+      const d=x*x+y*y;
+      if(d<1-eps || (abs(d-1)<eps && x < -eps)){
+        t-=2*atan2(y,x)/rad;
+        x=-x/d;
+        y=y/d;
+      }else break;
+    }
+    return {x:abs(x)<eps?0:x,y,t:mod(t)};
+  }
+  function neighbors({x,y,t}){
+    return [reduce(2*x,2*y,t),reduce(x/2,y/2,t),reduce((x+1)/2,y/2,t)];
+  }
+  function enabled(k){return !state.k||k+1===state.k}
+  function groups(arr){
+    const out=[];
+    arr.forEach((p,k)=>{
+      let g=out.find(o=>hypot(p.x-o.x,p.y-o.y)<1e-7);
+      if(!g){g={x:p.x,y:p.y,ids:[]};out.push(g)}
+      g.ids.push(k);
+    });
+    return out;
+  }
+  const num=v=>String(+v.toFixed(3)).replace("-","−");
+  function zn(p){
+    const im=abs(p.y-sqrt(3))<eps?"√3i":short(p.y)===1?"i":num(p.y)+"i";
+    if(abs(abs(p.x)-.5)<eps&&abs(p.y-low)<eps)return p.x>0?"½ + √3i/2":"−½ + √3i/2";
+    return (short(p.x)===0?"":num(p.x)+" + ")+im;
+  }
+  const heading=t=>mod(round(t))+"°";
+  function el(host,tag,attrs,txt){
+    const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+    if(txt!=null)e.textContent=txt;
+    host.appendChild(e);return e;
+  }
+  const path=(g,d,c,w=1,fill="none",a={})=>el(g,"path",{d,stroke:c,"stroke-width":w,"stroke-linejoin":"round","stroke-linecap":"round",fill,...a});
+  const circ=(g,x,y,r,c,a={})=>el(g,"circle",{cx:x,cy:y,r,fill:c,...a});
+  function text(g,x,y,s,sz=14,c=F,attrs={}){
+    return el(g,"text",{x,y,fill:c,"text-anchor":"middle","font-size":sz,...attrs},s);
+  }
+  const serif=(g,x,y,s,sz=17,c=F)=>text(g,x,y,s,sz,c,{"font-family":math,"font-style":"italic"});
+  const caption=(g,x,y,s,sz=13,c=F)=>text(g,x,y,s,sz,c,{direction:"ltr"});
+  function shape(g,k,x,y,r,c,edge=B){
+    if(k===0)return circ(g,x,y,r,c,{stroke:edge,"stroke-width":1.1});
+    const v=k===1?r*.9:r*1.18;
+    const p=k===1?"M"+(x-v)+" "+(y-v)+"h"+2*v+"v"+2*v+"h"+(-2*v)+"Z":"M"+x+" "+(y-v)+"l"+v+" "+v+" "+(-v)+" "+v+" "+(-v)+" "+(-v)+"Z";
+    return path(g,p,edge,1.1,c);
+  }
+  function init(g,w,h){
+    g.replaceChildren();g.setAttribute("height",h);g.setAttribute("viewBox","0 0 "+w+" "+h);
+  }
+  function arrow(g,x0,y0,x1,y1,c,s=5,th=1.25){
+    const a=atan2(y1-y0,x1-x0), dx=cos(a)*s,dy=sin(a)*s;
+    path(g,"M"+x0+" "+y0+"L"+x1+" "+y1+"M"+(x1-dx+.63*dy)+" "+(y1-dy-.63*dx)+"L"+x1+" "+y1+"L"+(x1-dx-.63*dy)+" "+(y1-dy+.63*dx),c,th);
+  }
+  // g = R((θ−π/2)/2) a(y)⁻¹ n(−x). The three highlighted subsets have index 2.
+  function grid(g,cx,cy,size,k,normalize,color){
+    const a=(state.t-90)*rad/2,C=cos(a),D=sin(a),h=sqrt(state.y),scale=size/(7.6*(normalize?Math.SQRT2:1));
+    function xy(m,n){
+      const u=(m-state.x*n)/h,v=h*n;
+      return [cx+scale*(C*u-D*v),cy-scale*(D*u+C*v)];
+    }
+    const [v,w]=[[[1,0],[0,2]],[[2,0],[0,1]],[[1,1],[-1,1]],[[1,0],[0,1]]][k<0?3:k];
+    const corners=[[0,0],v,[v[0]+w[0],v[1]+w[1]],w].map(a=>xy(...a).join(","));
+    path(g,"M"+corners.join(" L")+"Z",color,1.2,"color-mix(in srgb,"+color+" 14%,"+B+")");
+    let keep="",skip="";
+    const nmax=Math.ceil(size*.72/(scale*h)),mmax=Math.ceil(size*.72*h/scale+abs(state.x)*nmax);
+    for(let n=-nmax;n<=nmax;n++)for(let m=-mmax;m<=mmax;m++){
+      const used=k<0||(k===0?n:k===1?m:m+n)%2===0;
+      if(!used&&normalize)continue;
+      const [x,y]=xy(m,n);
+      if(max(abs(x-cx),abs(y-cy))>.5*size)continue;
+      const mark="M"+x.toFixed(2)+" "+y.toFixed(2)+"h.01";
+      if(used)keep+=mark;else skip+=mark;
+    }
+    if(skip)path(g,skip,faint,max(1.65,size*.023));
+    path(g,keep,color,max(2.75,size*.041));
+  }
+  function correspondence(w,h,arr,compact){
+    init(fiber,w,h);
+    const W=min(w,436),left=(w-W)/2,sz=min((h-52)/3-35,.253*W);
+    const p=left+W*.141,b=left+W*.51,q=left+W*.858,gap=(h-52)/3;
+    const size=w<340?12:13;
+    const h1=compact?6:0;
+    if(compact)path(fiber,"M3 1H"+(w-3),"var(--rule)");
+    [p,b,q].forEach((x,j)=>{
+      serif(fiber,x,21+h1,["X","Xᵣ","X"][j],19);
+      caption(fiber,x,41+h1,["Lattice","Sublattice","Neighbour"][j],size,sub);
+    });
+    arrow(fiber,b-19,17+h1,p+17,17+h1,line);
+    arrow(fiber,b+19,17+h1,q-17,17+h1,line);
+    serif(fiber,(b+p)/2,12+h1,"pᵣ",15);
+    serif(fiber,(b+q)/2,12+h1,"qᵣ",15);
+    const mid=52+gap*1.5-10+h1;
+    grid(fiber,p,mid,sz,-1,false,F);
+    serif(fiber,p,mid+sz/2+20,abs(state.x)<eps&&abs(state.y-1)<eps&&abs(mod(state.t-90)%180)<eps?"ℤ²":"Λ",17);
+    for(let k=0;k<3;k++){
+      const y=mid+(k-1)*gap, on=enabled(k),c=on?colors[k]:faint;
+      grid(fiber,b,y,sz,k,false,c);grid(fiber,q,y,sz,k,true,c);
+      const x1=b-sz/2-8,x2=p+sz/2+8,cy=mid+(k-1)*sz*.36,xm=(x1+x2)/2;
+      path(fiber,"M"+x1+" "+y+"C"+xm+" "+y+" "+xm+" "+cy+" "+x2+" "+cy,c,1.35);
+      path(fiber,"M"+(x2+4.5)+" "+(cy-3)+"L"+x2+" "+cy+"l4.5 3",c,1.35);
+      arrow(fiber,b+sz/2+7,y,q-sz/2-7,y,c,5,1.5);
+      text(fiber,(b+q)/2,y-8,!state.k?"⅓":on?"1":"0",14,on?F:line,{"font-family":math});
+      const tx=(b+q)/2,ty=y+sz/2+18,limit=q-b+sz;
+      const details=zn(arr[k])+(state.show?"   ·   "+heading(arr[k].t):"");
+      const fs=lim((limit-19)/(details.length*.52),11.5,15);
+      shape(fiber,k,tx-limit/2+7,ty-4,4.8,c);
+      text(fiber,tx+7,ty,details,fs,on?F:sub,{"font-family":math});
+    }
+  }
+  function chart(svg,w,h,start,arr,clusters){
+    init(svg,w,h);
+    const narrow=w<183,L=lim(w*.184,28,40),top=51,foot=h-32;
+    const cap=start?3:max(3,...arr.map(p=>p.y));
+    const u=min(w-2*(L+10),(foot-top-2*(L+7))/(cap-low));
+    const cx=w/2,mid=(top+foot)/2,px=x=>cx+x*u,py=y=>mid+((cap+low)*.5-y)*u;
+    const l=px(-.5),r=px(.5),bottom=py(low),up=py(cap)-L+9;
+    const show=start||state.show;
+    serif(svg,cx,21,show?"T¹M":"M",19);
+    caption(svg,cx,41,start?"Source":"Hecke neighbours",narrow?12:13,sub);
+    const outline="M"+l+" "+up+"V"+bottom+"A"+u+" "+u+" 0 0 1 "+r+" "+bottom+"V"+up;
+    path(svg,outline,line,1.25,"var(--area)");
+    [l,r].forEach(x=>path(svg,"M"+x+" "+up+"v-12",line,1,"none",{"stroke-dasharray":"2 4"}));
+    path(svg,"M"+cx+" "+up+"V"+py(1),"var(--rule)",1,"none",{"stroke-dasharray":"2 5"});
+    const activePoints=start?[state]:arr.filter((p,k)=>enabled(k));
+    for(let j=1;j<=Math.floor(cap+eps);j++){
+      const y=py(j);
+      if(j>1)path(svg,"M"+l+" "+y+"H"+r,"var(--rule)",1);
+      const free=side=>activePoints.every(p=>{
+        const sx=px(p.x),sy=py(p.y),tx=sx+L*cos(p.t*rad),ty=sy-L*sin(p.t*rad);
+        const t=lim(((side-sx)*(tx-sx)+(y-sy)*(ty-sy))/(L*L),0,1);
+        return hypot(sx+t*(tx-sx)-side,sy+t*(ty-sy)-y)>20;
+      });
+      const pos=free(l-17)?l-17:free(r+17)?r+17:null;
+      if(pos!==null)serif(svg,pos,y+4,j===1?"i":j+"i",13,sub);
+    }
+    if(start){
+      const x=px(state.x),y=py(state.y),dx=L*cos(state.t*rad),dy=-L*sin(state.t*rad);
+      geo={px,py,u,w,h,cx,x,y,dx,dy,L,cap};
+      if(drag?.kind==="rotate")circ(svg,x,y,L,"none",{stroke:line,"stroke-dasharray":"3 5"});
+      circ(svg,x,y,13,"color-mix(in srgb,var(--foreground) 9%,transparent)");
+      vector(svg,x,y,dx,dy,F,true);
+      circ(svg,x,y,7,F,{stroke:B,"stroke-width":2});
+      circ(svg,x+dx,y+dy,10,"none",{stroke:line,"stroke-width":1.05,"stroke-dasharray":"2 3"});
+      text(svg,cx,h-10,"z = "+zn(state),narrow?14:16,F,{"font-family":math});
+    }else{
+      if(show){
+        const ids=[0,1,2].sort((a,b)=>Number(enabled(a))-Number(enabled(b)));
+        for(const k of ids){
+          const p=arr[k],c=enabled(k)?colors[k]:faint;
+          vector(svg,px(p.x),py(p.y),L*cos(p.t*rad),-L*sin(p.t*rad),c,false);
+        }
+      }
+      let bases=0;
+      for(const g of clusters){
+        const at=g.ids.filter(enabled),x=px(g.x),y=py(g.y);
+        if(at.length)bases++;
+        if(!at.length){circ(svg,x,y,3.5,faint);continue}
+        if(at.length===1)shape(svg,at[0],x,y,5.5,colors[at[0]]);
+        else{
+          circ(svg,x,y,7.2,B);
+          at.forEach((id,j)=>{
+            const a=2*PI*j/at.length-PI/2,b=a+2*PI/at.length;
+            path(svg,"M"+x+" "+y+"L"+(x+6*cos(a))+" "+(y+6*sin(a))+"A6 6 0 0 1 "+(x+6*cos(b))+" "+(y+6*sin(b))+"Z","none",0,colors[id]);
+          });
+        }
+        if(!show){
+          const label=state.k||at.length===3?"1":at.length===2?"⅔":"⅓";
+          const offset=arr.some(a=>px(a.x)>x&&px(a.x)-x<31&&abs(py(a.y)-y)<18)?-17:17;
+          text(svg,x+offset,y+5,label,15,F,{"font-family":math});
+        }
+      }
+      const baseLabel=bases===1?"1 point":bases+" points";
+      const count=state.k?"1 vector":"3 vectors";
+      const lineText=show?baseLabel+" · "+count:baseLabel;
+      caption(svg,cx,h-11,lineText,narrow?11.5:12.5,sub);
+    }
+  }
+  function vector(g,x,y,dx,dy,color,input){
+    const X=x+dx,Y=y+dy,f=1/hypot(dx,dy),a=dx*f,b=dy*f,tip=input?10:9;
+    const baseX=X-a*tip,baseY=Y-b*tip;
+    const shaft="M"+x+" "+y+"L"+(X-5*a)+" "+(Y-5*b);
+    const head="M"+X+" "+Y+"L"+(baseX+4.6*b)+" "+(baseY-4.6*a)+"L"+(baseX-4.6*b)+" "+(baseY+4.6*a)+"Z";
+    path(g,shaft,B,5.5);path(g,head,B,3,B);
+    path(g,shaft,color,input?3:3.15);path(g,head,color,1.15,color);
+  }
+  function draw(){
+    const w=root.clientWidth;if(w<100)return;
+    const compact=w<660;
+    root.dataset.layout=compact?"small":"wide";
+    const dw=compact?w/2:w*.27,cw=compact?w:w*.46;
+    const h=round(lim(dw*1.96+32,339,474)),fh=compact?round(lim(cw*.92+95,379,470)):h;
+    const arr=neighbors(state),clusters=groups(arr);
+    chart(src,dw,h,true,arr,clusters);
+    chart(dst,dw,h,false,arr,clusters);
+    correspondence(cw,fh,arr,compact);
+    if(document.activeElement!==ix && ix.valueAsNumber!==short(state.x))ix.value=short(state.x);
+    if(document.activeElement!==iy && iy.valueAsNumber!==short(state.y))iy.value=short(state.y);
+    if(angle.valueAsNumber!==state.t)angle.value=state.t;
+    deg.textContent=state.t+"°";
+    dir.checked=state.show;
+    buttons.forEach((b,k)=>b.setAttribute("aria-pressed",String(state.k===k)));
+  }
+  function announce(){
+    const selected=neighbors(state).filter((_,k)=>enabled(k));
+    live.textContent="Source "+zn(state)+" at "+state.t+"°. Neighbours "+selected.map(p=>zn(p)+(state.show?" at "+heading(p.t):"")).join(", ");
+  }
+  function locationOf(ev){
+    const b=src.getBoundingClientRect();
+    return [(ev.clientX-b.left)*geo.w/b.width,(ev.clientY-b.top)*geo.h/b.height];
+  }
+  function nearHandle(s,t,hit){
+    const a=hypot(s-geo.x,t-geo.y),b=hypot(s-geo.x-geo.dx,t-geo.y-geo.dy);
+    if(b<a&&b<=hit)return "rotate";
+    if(a<=hit)return "move";
+    return "";
+  }
+  function move(ev){
+    if(!drag||drag.id!==ev.pointerId)return;
+    let [p,q]=locationOf(ev);
+    if(drag.kind==="rotate"){
+      if(hypot(p-geo.x,q-geo.y)>5)state.t=mod(round(atan2(geo.y-q,p-geo.x)/rad+drag.diff));
+    }else{
+      let x=(p-drag.dx-geo.cx)/geo.u,y=1+(geo.py(1)-q+drag.dy)/geo.u;
+      if(abs(x)*geo.u<1.5 && abs(p-drag.dx-geo.cx)>eps && abs(p-drag.initX)>1.5)x=0;
+      keepInDomain(x,y);
+    }
+    draw();
+  }
+  src.addEventListener("pointerdown",ev=>{
+    if(!geo||ev.button!==0||drag)return;
+    const [p,q]=locationOf(ev);
+    const hit=nearHandle(p,q,ev.pointerType==="touch"?22:15);
+    if(!hit&&(abs(p-geo.cx)>geo.u/2+4||q<geo.py(3)-6||q>geo.py(low)+6))return;
+    ev.preventDefault();
+    if(document.activeElement===ix||document.activeElement===iy)document.activeElement.blur();
+    drag={id:ev.pointerId,kind:hit||"move",initX:p,dx:hit?p-geo.x:0,dy:hit?q-geo.y:0,diff:state.t-atan2(geo.y-q,p-geo.x)/rad};
+    try{src.setPointerCapture(ev.pointerId)}catch{}
+    src.dataset.grab="2";move(ev);
+  });
+  src.addEventListener("pointermove",ev=>{
+    if(!geo)return;
+    if(drag)move(ev);
+    else src.dataset.grab=nearHandle(...locationOf(ev),16)?"1":"0";
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(e.type==="pointerup")move(e);
+    drag=null;src.dataset.grab="0";draw();announce();
+  }
+  ["pointerup","pointercancel","lostpointercapture"].forEach(t=>src.addEventListener(t,endDrag));
+  window.addEventListener("pointermove",e=>{if(drag&&e.target!==src)move(e)});
+  window.addEventListener("pointerup",endDrag);
+  window.addEventListener("pointercancel",endDrag);
+  buttons.forEach((b,k)=>b.addEventListener("click",()=>{state.k=k;draw();announce()}));
+  dir.addEventListener("change",()=>{state.show=dir.checked;draw();announce()});
+  angle.addEventListener("input",()=>{state.t=angle.valueAsNumber;draw()});
+  angle.addEventListener("change",announce);
+  for(const e of [ix,iy]){
+    function commit(){
+      const v=e.valueAsNumber;
+      if(Number.isFinite(v))keepInDomain(e===ix?v:state.x,e===iy?v:state.y);
+      const result=short(e===ix?state.x:state.y);
+      if(e.valueAsNumber!==result)e.value=result;
+      draw();announce();
+    }
+    e.addEventListener("change",commit);
+    e.addEventListener("keydown",ev=>{if(ev.key==="Enter")e.blur()});
+  }
+  function preset(x,y){keepInDomain(x,y);state.t=90;draw();announce()}
+  find("#ht-square").addEventListener("click",()=>preset(0,1));
+  find("#ht-hex").addEventListener("click",()=>preset(.5,low));
+  draw();
+  let oldWidth=root.clientWidth;
+  new ResizeObserver(()=>{if(root.clientWidth!==oldWidth){oldWidth=root.clientWidth;draw()}}).observe(root);
+})();
+</script>
+</div>
+</main>
+</body>
+</html>
