@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building the Farey disk | Teaching resources</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#fff;--ink:#172f42;--muted:#536b7b;--edge:#426479;--faint:#a3b7c3;--line:#d9e3e8;
+  --sea:#006d70;--fresh:#108987;--wash:#edf7f6;--soft:#f5f8fa;--disk:#fbfdfe;
+  --orange:#bb500b;--hot:#df691b;--light:#fff0df;--on:#fff;--sky:#255d9b;
+  --math:"Times New Roman",Times,serif;
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color:var(--ink);background:var(--bg);accent-color:var(--sea)
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#131d26;--ink:#eaf2f7;--muted:#acc1ce;--edge:#a1bece;--faint:#647e90;--line:#354b5a;
+    --sea:#76d9d1;--fresh:#43b9b1;--wash:#193639;--soft:#1b2a36;--disk:#162530;
+    --orange:#ffaf68;--hot:#ff9d4e;--light:#462e1f;--on:#0a2225;--sky:#90bff4;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:0 clamp(16px,3.5vw,52px);max-width:1290px}
+header,footer,.row,.tools,.switch,.control,.nav,.crumb,.steps{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:10px}
+header{padding:13px 0;border-bottom:1px solid var(--line);font-size:.89rem}
+a{color:var(--sea);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+button,select,input{font:inherit;color:inherit;accent-color:var(--sea);margin:0}
+button,input,select,label.switch{cursor:pointer;touch-action:manipulation}
+button{border:1px solid var(--line);border-radius:8px;min-height:42px;padding:7px 14px;font-weight:550;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--bg);line-height:1.25}
+button:hover:enabled,select:hover{color:var(--sea);border-color:var(--sea);background:var(--wash)}
+button[aria-pressed=true]{background:var(--wash);color:var(--sea);border-color:var(--sea)}
+button.main{background:var(--sea);border-color:var(--sea);color:var(--on)}
+button.main:hover:enabled{background:color-mix(in srgb,var(--sea) 85%,var(--ink));color:var(--on)}
+button:disabled{opacity:.38;cursor:default}
+select{border-radius:7px;border:1px solid var(--line);padding:6px 12px;background:var(--bg);min-height:40px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.crumb{gap:10px;color:var(--faint)}
+.tools{gap:6px}
+.tools button{border-color:transparent;min-height:32px;padding:5px 9px;font-weight:500;color:var(--muted)}
+.ico{width:19px;height:19px;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.023em;line-height:1.14;font-weight:500;text-wrap:balance}
+h1{font-size:clamp(32px,3.4vw,45px);margin:24px 0 13px}
+h2{font-size:clamp(28px,2.4vw,34px)}
+.nav{gap:clamp(18px,3vw,42px);border-bottom:1px solid var(--line)}
+.nav button{border:none;border-radius:0;font-weight:500;color:var(--muted);background:none;
+  padding:12px 0;margin-bottom:-1px;border-bottom:3px solid transparent}
+.nav button[aria-pressed=true]{border-bottom-color:var(--sea);color:var(--sea);font-weight:650}
+.nav button:hover:enabled{background:none;border-bottom-color:var(--fresh)}
+.nav .ico{width:21px;height:21px}
+.workspace{display:grid;grid-template-columns:55% 1fr;gap:clamp(20px,3.2vw,52px);align-items:center;padding:18px 0 24px}
+.workspace>*{min-width:0}
+.graph{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px}
+#board{width:min(100%,max(410px,calc(100svh - 346px)));aspect-ratio:1;display:block;overflow:visible;
+  direction:ltr;font-family:var(--math);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#board text{text-anchor:middle;font-variant-numeric:lining-nums tabular-nums}
+#board .selectable{cursor:pointer;outline:none}
+#board .selectable:hover .halo,#board .selectable:focus-visible .halo{fill:var(--fresh);opacity:.2}
+#board .selectable:focus-visible .halo{stroke:var(--ink);stroke-width:3}
+#board .tile:hover{fill:var(--sea);fill-opacity:.15}
+#board .tile:focus-visible{fill:var(--fresh);fill-opacity:.23;stroke:var(--ink);stroke-width:2}
+#board .piece{pointer-events:none}
+.help{font-size:.91rem;text-align:center;color:var(--muted);max-width:56ch;min-height:1.45em}
+.lesson{padding-inline-end:clamp(0px,1vw,16px);font-size:clamp(16px,1.28vw,18px);line-height:1.52}
+#text{display:grid;gap:14px}
+#text p{max-width:48ch;text-wrap:pretty}
+.math,.frac{font-family:var(--math);font-variant-numeric:lining-nums tabular-nums;direction:ltr;unicode-bidi:isolate}
+.math{display:inline-block;white-space:nowrap}
+.frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;line-height:1.05;min-width:.72em;
+  text-align:center;align-items:center;font-weight:400;margin-inline:.03em}
+.frac>span{padding:0 .11em .085em}
+.frac>span+span{border-top:.057em solid currentColor;padding:.085em .11em 0}
+.sum{display:flex;align-items:center;justify-content:center;gap:.31em;
+  font-size:clamp(25px,2.1vw,32px);line-height:1.15;white-space:nowrap;padding:0 2px}
+.sum .frac{font-size:.89em}
+.sum .op{font-size:.86em}
+.formula{background:var(--soft);padding:20px 8px;display:grid;justify-items:center;gap:17px;
+  border-radius:11px;container-type:inline-size}
+.formula .sum{font-size:clamp(21px,7.45cqw,33px)}
+.formula .general{font-size:clamp(21px,6.15cqw,26px);color:var(--muted)}
+.formula .long{font-size:clamp(17px,5.5cqw,26px)}
+.formula .wide{font-size:clamp(16px,5cqw,24px)}
+.formula .actual{font-size:clamp(19px,6.6cqw,31px)}
+.formula .extended{font-size:clamp(16px,5.65cqw,28px)}
+.tone{color:var(--sea)}
+.other{color:var(--sky)}
+.identities{text-align:center;font-size:1.16rem;line-height:1.55;margin-top:8px;color:var(--ink)}
+.result{color:var(--orange)}
+.note{color:var(--muted);font-size:.93em}
+.control,.examples,.steps{gap:9px;flex-wrap:wrap}
+.control{font-size:.92rem;gap:12px 21px}
+.switch{gap:8px;min-height:32px}
+.switch input{width:17px;height:17px}
+#options{margin-top:10px}
+#playback{margin-top:21px;border-top:1px solid var(--line);padding-top:16px}
+.count{font-size:.9rem;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500}
+#position{color:var(--ink)}
+input[type=range]{display:block;width:100%;margin:3px 0 10px;min-height:27px}
+.steps{direction:ltr;display:grid;grid-template-columns:44px 1fr 1.42fr 1fr;font-size:.96rem;gap:8px}
+.steps button{padding:9px 7px;min-height:44px}
+.steps.manual{grid-template-columns:44px 1fr 1.6fr;margin-top:10px}
+#board .gap:hover circle,#board .gap:focus-visible circle{fill:var(--sea);stroke:var(--ink)}
+#board .gap:hover path,#board .gap:focus-visible path{stroke:var(--on)}
+#board .gap{cursor:pointer;outline:none}
+#board .gap:focus-visible circle{stroke-width:3}
+.examples{display:flex;align-items:center}
+.examples button{min-width:54px;font-size:1.08rem;font-family:var(--math)}
+.pair{display:flex;align-items:center;gap:12px;justify-content:center;font:1.33rem var(--math);direction:ltr}
+.pair select{width:4.4em;text-align:center}
+#proof{font-size:.93rem;margin-top:4px;color:var(--muted)}
+summary{cursor:pointer;color:var(--sea);font-weight:550}
+details p{padding-top:8px}
+#sequence{display:flex;flex-wrap:wrap;gap:6px 2px;align-items:center;justify-content:center;
+  max-width:100%;font-size:clamp(17px,1.35vw,20px)}
+#sequence button{padding:5px;min-width:30px;border-color:transparent;border-radius:5px}
+#sequence button[aria-pressed=true]{border-color:var(--orange);background:var(--light);color:var(--orange)}
+#sequence button.new{color:var(--orange);font-weight:600}
+#sequence button:hover{border-color:var(--sea)}
+.graph[data-mode="series"] #board{width:100%;aspect-ratio:1.65}
+footer{border-top:1px solid var(--line);padding:16px 0 22px;font-size:.83rem;color:var(--muted);flex-wrap:wrap}
+footer a{color:inherit;text-decoration:underline}
+footer a:hover{color:var(--sea)}
+kbd{font-family:inherit;border:1px solid var(--line);padding:1px 5px;border-radius:4px}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:801px){
+  .graph:is([data-mode="build"],[data-mode="series"])+.lesson{
+    align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-block:14px 21px
+  }
+  .graph:is([data-mode="build"],[data-mode="series"])+.lesson #text{
+    margin-block:auto;min-height:min(340px,38svh);align-content:center
+  }
+  .graph[data-mode="series"]{min-height:min(560px,68svh);align-content:center}
+}
+:lang(he) h1,:lang(he) h2{font-family:"Arial Hebrew",Arial,sans-serif;font-weight:600;letter-spacing:-.025em}
+:lang(he) .lesson{line-height:1.5}
+@media(min-width:801px) and (max-height:855px){
+  header{padding:6px 0}
+  h1{margin:13px 0 6px;font-size:34px}
+  .nav button{padding-block:9px}
+  .workspace{padding:11px 0 14px}
+  #board{width:min(100%,max(380px,calc(100svh - 255px)))}
+  .lesson{font-size:16px}
+  #text{gap:11px}
+  .formula{padding:14px 6px;gap:12px}
+  #playback{margin-top:13px;padding-top:12px}
+  footer{padding:11px 0}
+}
+@media(min-width:801px) and (max-width:970px){
+  .workspace{grid-template-columns:51% 1fr;gap:19px}
+  .lesson{padding:0}
+  .steps{font-size:14px;gap:6px}
+  .steps .ico{width:15px}
+  h2{font-size:27px}
+  #board{width:100%}
+}
+@media(min-width:801px) and (max-height:750px){
+  .graph[data-mode="build"]+.lesson{padding-block:5px 10px}
+  #text{gap:9px}
+  .formula{padding-block:10px;gap:9px}
+  .formula .general{font-size:23px}
+  .formula .actual{font-size:clamp(19px,6.5cqw,28px)}
+  #playback{margin-top:9px;padding-top:9px}
+}
+@media(max-width:800px){
+  body{max-width:580px;padding:0 16px}
+  header{padding:6px 0;font-size:13px}
+  h1{font-size:clamp(28px,6vw,34px);margin:14px 0 7px}
+  h2{font-size:25px}
+  .crumb :is(a:first-child,span){display:none}
+  .crumb a:before{content:"‹ ";font-size:1.2em}
+  .nav{gap:0;justify-content:space-between}
+  .nav button{font-size:clamp(12px,3.55vw,15px);padding:7px 0}
+  .nav .ico{display:none}
+  .workspace{display:flex;flex-direction:column;gap:0;padding:10px 0 18px}
+  .graph{width:100%;gap:6px}
+  #board{width:min(100%,410px,48svh)}
+  .help{font-size:.82rem}
+  .lesson{display:contents}
+  #text,#playback,#options{width:100%}
+  #text{margin-top:14px;gap:10px}
+  #playback{margin-top:6px;border-top:none;padding-top:4px;order:0}
+  #text{order:1}
+  #options{order:2}
+  .steps{font-size:14px;gap:6px}
+  .steps .ico{width:16px}
+  .steps button{padding:9px 5px;gap:5px}
+  .formula{padding-block:12px;gap:10px}
+  input[type=range]{margin:0 0 4px}
+  #sequence button{min-width:29px}
+  footer{font-size:.78rem}
+  #keys{display:none}
+}
+@media(max-width:380px){
+  body{padding:0 12px}
+  .steps button .ico:not(:only-child){display:none}
+  .steps button{padding-inline:3px}
+  .count,.help{font-size:.8rem}
+  .nav button{font-size:12px}
+  .control{font-size:14px;gap:4px 14px}
+}
+@media(max-width:800px){
+  .examples{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .examples button{min-width:0;padding:5px}
+  .nav button{font-size:clamp(12px,3.35vw,15px)}
+  #options{gap:4px 12px;font-size:14px}
+  .switch{gap:5px}
+  .graph[data-mode="build"] .help{display:flex;align-items:center;justify-content:center;min-height:2.7em}
+  #board{width:min(100%,410px,max(258px,44svh))}
+  #sequence{gap:4px 2px}
+  #sequence button{padding:3px 4px}
+  .nav button{white-space:nowrap}
+  .nav .long-tab{display:none}
+}
+@media(min-width:801px){
+  .nav .short-tab{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .strokeIn{animation:draw .77s cubic-bezier(.3,0,.25,1) .12s backwards;stroke-dasharray:1}
+  .rise{animation:appear .38s ease-out backwards}
+  .fillIn{animation:appear .5s .45s ease-out backwards}
+  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes appear{from{opacity:0}}
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="crumb"><a href="../../index.html" id="home">Teaching resources</a><span aria-hidden="true">/</span><a href="../index.html" id="index">Applets</a></nav>
+  <div class="tools"><button id="language"></button><button id="full"></button></div>
+</header>
+<main>
+  <h1 id="title">Building the Farey disk</h1>
+  <nav class="nav" id="topics">
+    <button data-mode="build"></button><button data-mode="rim"></button>
+    <button data-mode="edges"></button><button data-mode="series"></button>
+  </nav>
+  <div class="workspace">
+    <div class="graph" id="graph">
+      <svg id="board" xmlns="http://www.w3.org/2000/svg" role="group" dir="ltr"></svg>
+      <div id="sequence" dir="ltr" hidden></div>
+      <div class="help" id="help"></div>
+    </div>
+    <section class="lesson" aria-labelledby="heading">
+      <div id="text"></div>
+      <div id="options" class="control"></div>
+      <div id="playback">
+        <div class="row count"><label id="position" for="seek"></label><span id="count"></span></div>
+        <input type="range" min="0" max="11" step="1" id="seek" dir="ltr" value="0">
+        <div class="steps">
+          <button id="restart"></button><button id="back"></button><button id="next" class="main"></button><button id="play"></button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="announce" class="sr" aria-live="polite" aria-atomic="true"></div>
+</main>
+<footer><span id="source"></span><span id="keys"></span></footer>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const board=$('board'), seek=$('seek'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const {abs,hypot,min,max,sign}=Math;
+const params=new URLSearchParams(location.search);
+let he=params.get('lang')==='he', mode='build', timer=null;
+const t=(en,heb)=>he?heb:en;
+const state={step:0,selected:null,angles:false,quiz:false,revealed:false,manual:false,hand:[],
+  rim:[1,2], pair:[[1,2],[2,3]], pick:0,twos:false, n:5,chosen:[2,5]};
+const icons={
+  build:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M2.5 12A9.5 9.5 0 0 0 12 2.5 9.5 9.5 0 0 0 21.5 12M2.5 12a9.5 9.5 0 0 1 9.5 9.5 9.5 9.5 0 0 1 9.5-9.5"/>',
+  rim:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12H18V4.6L12 12"/><circle cx="18" cy="4.6" r="1.7" fill="currentColor"/>',
+  edges:'<path d="M4 5A15 15 0 0 0 19 20M4 5v15h15"/><circle cx="4" cy="5" r="2.25" fill="currentColor"/><circle cx="19" cy="20" r="2.25" fill="currentColor"/>',
+  series:'<path d="M2 18h20M2 18a10 10 0 0 1 20 0M2 18a5 5 0 0 1 10 0 5 5 0 0 1 10 0"/>',
+  play:'<path d="M6 4L20 12 6 20Z" fill="currentColor"/>',
+  pause:'<path d="M7 5v14m10-14v14" stroke-width="4"/>',
+  back:'<path d="M20 12H4m7-7-7 7 7 7"/>',next:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  restart:'<path d="M3 4v6h6M3.5 10A9 9 0 1 1 5 18"/>',
+  full:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+  exit:'<path d="M9 4v5H4m11-5v5h5m0 6h-5v5M9 20v-5H4"/>',
+  globe:'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/>'
+};
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
+const num=n=>String(n).replace(/-/g,'−');
+const key=f=>f[1]?f.join('/'):'inf';
+const name=f=>f[1]===0?'∞':f[1]===1?num(f[0]):num(f[0])+'/'+f[1];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const det=(a,b)=>a[0]*b[1]-a[1]*b[0];
+const equal=(a,b)=>key(a)===key(b);
+const gcd=(a,b)=>b?gcd(b,a%b):abs(a);
+const math=s=>'<span class="math" dir="ltr">'+s+'</span>';
+const frac=([a,b],color='')=>'<span class="frac '+color+'"><span>'+num(a)+'</span><span>'+num(b)+'</span></span>';
+const op=s=>'<span class="op">'+s+'</span>';
+const row=(s,cls='')=>'<div dir="ltr" class="math sum '+cls+'">'+s+'</div>';
+const box=s=>'<div class="formula">'+s+'</div>';
+const heading=s=>'<h2 id="heading">'+s+'</h2>';
+const par=(s,cls='')=>'<p class="'+cls+'">'+s+'</p>';
+const emph=s=>'<strong class="tone">'+s+'</strong>';
+const orange=s=>'<span class="result">'+s+'</span>';
+const plus=(a,b)=>num(a)+(b<0?' − '+abs(b):' + '+b);
+function example(a,b,hidden=false){
+  return row(frac(a,'tone')+op('⊕')+frac(b,'tone')+op('=')+
+    frac([plus(a[0],b[0]),plus(a[1],b[1])])+op('=')+
+    (hidden?orange('?'):frac(add(a,b),'result')),key(a).length+key(b).length>8?'extended':'actual');
+}
+function check(id,label,checked){
+  return '<label class="switch"><input type="checkbox" id="'+id+'" '+(checked?'checked':'')+'>'+label+'</label>';
+}
+function labelButton(id,title,svg){
+  $(id).title=title;$(id).setAttribute('aria-label',title);$(id).innerHTML=icon(svg);
+}
+const zero=[0,1],inf=[1,0],one=[1,1];
+// Each child inherits an ordered edge. Keep −1/0 on the lower half until labelling.
+const layers=[[]], byKey=new Map();
+let bases=[[zero,inf],[zero,[-1,0]]];
+for(let depth=1;depth<=8;depth++){
+  const next=[];
+  layers.push(bases.map(([a,b])=>{
+    const m=add(a,b),face={a,b,m,depth};
+    byKey.set(key(m),face);next.push([a,m],[m,b]);return face;
+  }));
+  bases=next;
+}
+const batches=[[],[layers[1][0]],[layers[1][1]],[layers[2][0]],[layers[2][1]],
+  layers[2].slice(2), ...layers.slice(3)];
+const frames=batches.map((_,i)=>batches.slice(0,i+1).flat());
+const last=frames.length-1;
+const all3=layers.slice(1,4).flat();
+const neighbours=[zero,inf,...all3.map(f=>f.m)].sort((a,b)=>!a[1]?1:!b[1]?-1:det(a,b));
+const slopePoints=[[1,4],[1,3],[1,2],[2,3],[3,4],[2,5],[3,5],[2,1],[3,2],[-1,2],[-2,3],[-3,2],[-2,1],[-1,3]];
+
+
+// Exact SVG arcs in a Poincaré disk. The boundary argument is twice the slope angle.
+const C=Object.fromEntries(['ink','muted','edge','faint','sea','fresh','light','wash','orange','hot','sky','line','bg','disk']
+  .map(c=>[c,'var(--'+c+')']));
+const ns='http://www.w3.org/2000/svg';
+let W,H,R,O,compact,occupied,animate,markers;
+function draw(tag,attrs={},parent=board){
+  const el=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  parent.appendChild(el);return el;
+}
+function canvas(label,anim=false){
+  const rect=board.getBoundingClientRect();
+  W=rect.width;H=rect.height;O=[W/2,H/2];compact=W<415;
+  R=max(1,min(W,H)/2-(compact?34:46));
+  animate=anim&&!reduced.matches;occupied=[];markers=new Set();
+  board.setAttribute('viewBox','0 0 '+W+' '+H);
+  board.setAttribute('aria-label',label);
+  board.replaceChildren();
+}
+const shift=(p,dx,dy)=>[p[0]+dx,p[1]+dy];
+const scale=(p,k)=>[p[0]*k,p[1]*k];
+const along=(a,b,t)=>[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t];
+const xy=p=>p.map(v=>Number(v.toFixed(4))).join(' ');
+const loc=([p,q])=>[(q*q-p*p)/(p*p+q*q),-2*p*q/(p*p+q*q)];
+const point=(f,r=R)=>shift(O,...scale(loc(f),r));
+function arc(a,b){
+  const u=loc(a),v=loc(b),dot=a[0]*b[0]+a[1]*b[1];
+  if(!dot)return 'L'+xy(point(b));
+  const radius=R*abs(det(a,b)/dot);
+  const sweep=det(u,v)<0?1:0;
+  return 'A'+radius+' '+radius+' 0 0 '+sweep+' '+xy(point(b));
+}
+const edge=(a,b)=>'M'+xy(point(a))+arc(a,b);
+const facePath=({a,b,m})=>edge(a,m)+arc(m,b)+arc(b,a)+'Z';
+const dist=(a,b)=>hypot(...a.map((x,i)=>x-b[i]));
+const dpath=(d,stroke,width,fill='none',attrs={},g)=>draw('path',{d,stroke,'stroke-width':width,
+  'stroke-linecap':'round','stroke-linejoin':'round',fill,...attrs},g);
+const line=(p,q,c,w,attrs,g)=>dpath('M'+xy(p)+'L'+xy(q),c,w,'none',attrs,g);
+const dot=([cx,cy],r,fill,extra={},g)=>draw('circle',{cx,cy,r,fill,...extra},g);
+function txt(p,s,size,fill,attrs={},g){
+  const e=draw('text',{x:p[0],y:p[1]+size*.33,'font-size':size,fill,...attrs},g);
+  e.textContent=s;return e;
+}
+const border=()=>dot(O,R,'none',{stroke:C.ink,'stroke-width':compact?1.65:2.05,'pointer-events':'none'});
+function base(){
+  dot(O,R,C.disk);
+  line(point(zero),point(inf),C.edge,compact?1.6:1.9);
+}
+function role(g,k,title,tab=true){
+  g.classList.add('selectable');g.dataset.fraction=k;g.setAttribute('role','button');
+  g.setAttribute('aria-label',title);
+  if(tab)g.setAttribute('tabindex','0');
+  draw('title',{},g).textContent=title;
+}
+// Try highlighted vertices first. Cull labels, never move the actual number on the rim.
+function pin(f,settings={}){
+  const {col=C.ink,strong=false,action='',subtitle='',unknown=false,fresh=false,outline=false}=settings;
+  const id=key(f);
+  if(markers.has(id))return;
+  markers.add(id);
+  const at=point(f),normal=loc(f),value=unknown?'?':name(f);
+  const size=compact?(strong?17.5:14.5):(strong?22:17.5);
+  const stack=!unknown&&f[1]>1,fs=stack?size*.86:size*(value==='∞'?1.23:1);
+  const bw=stack?max(num(f[0]).length,num(f[1]).length)*fs*.55+5:fs*(value==='∞'?1.05:.54*value.length)+4;
+  const bh=stack?fs*2.02:fs*1.17;
+  let label;
+  const step=compact?17:25;
+  for(const j of (strong?[0,1,-1,2,-2,3,-3]:[0])){
+    const rad=strong?(compact?20:26):(compact?17:22);
+    const p=point(f,R+rad);
+    const x=max(bw/2+1,min(W-bw/2-1,p[0]-normal[1]*j*step));
+    const y=max(bh/2+1,min(H-bh/2-1,p[1]+normal[0]*j*step));
+    if(occupied.some(([a,b,w,h])=>abs(a-x)<(w+bw)*.5+3&&abs(b-y)<(h+bh)*.5+3))continue;
+    occupied.push([x,y,bw,bh]);label=[x,y];break;
+  }
+  if(!label&&!strong&&settings.skip)return;
+  const g=draw('g',{class:fresh&&animate?'rise':''});
+  if(action&&label){
+    role(g,id,action+' '+value);
+    dot(label,max(15,bh/2+1),C.sea,{class:'halo',opacity:0},g);
+    dot(at,10,'transparent',{},g);
+  }
+  if(strong)dot(at,compact?8.3:10,col,{opacity:.14},g);
+  dot(at,strong?(compact?4.3:5.2):(label?2.85:1.5),outline?C.bg:col,
+    {stroke:outline?col:C.bg,'stroke-width':outline?1.7:strong?1.5:.85},g);
+  if(!label)return;
+  const [x,y]=label;
+  if(strong&&dist(at,label)>step*1.44){
+    line(along(at,label,.2),along(at,label,.53),col,.95,{opacity:.65},g);
+  }
+  if(stack){
+    txt([x,y-fs*.59],num(f[0]),fs,col,{},g);
+    line([x-bw*.43,y],[x+bw*.43,y],col,1.05,{},g);
+    txt([x,y+fs*.59],num(f[1]),fs,col,{},g);
+  }else txt(label,value,fs,col,{'font-weight':strong?600:400},g);
+  if(subtitle)draw('title',{},g).textContent=subtitle;
+}
+function net(faces,active=null,recent=[],light=false){
+  const fresh=new Set(recent);
+  for(const f of faces){
+    if(f===active)continue;
+    const {a,b,m,depth}=f,span=dist(point(a),point(b));
+    if(span<1.6)continue;
+    const added=fresh.has(f),thin=span<30;
+    const color=light?C.faint:added?C.fresh:C.edge;
+    const opts={opacity:light?.57:thin?.72:.9,'pointer-events':'none'};
+    const d=edge(a,m)+arc(m,b);
+    if(added&&animate){opts.class='strokeIn';opts.pathLength=1}
+    dpath(d,color,max(.54,(added?2.05:1.68)-depth*.16),'none',opts);
+  }
+}
+function triplet(f,isNew){
+  dpath(facePath(f),'none',0,C.wash,{class:isNew&&animate?'fillIn':''});
+  dpath(edge(f.a,f.b),C.sea,compact?2.15:2.8);
+  for(const p of [f.a,f.b])dpath(edge(p,f.m),C.sea,compact?2.25:2.95,'none',
+    isNew&&animate?{class:'strokeIn',pathLength:1}:{});
+}
+function rightAngle(f){
+  const p=point(f),[nx,ny]=loc(f),u=[-nx,-ny],v=[-ny,nx];
+  const len=compact?10:14, q=(a,b)=>shift(p,u[0]*a+v[0]*b,u[1]*a+v[1]*b);
+  const g=draw('g',{'pointer-events':'none'});
+  line(q(0,-len*2.3),q(0,len*2.3),C.orange,1.6,{},g);
+  line(p,q(len*3,0),C.orange,1.45,{'stroke-dasharray':'3 3'},g);
+  dpath('M'+xy(q(len,0))+'L'+xy(q(len,len))+'L'+xy(q(0,len)),C.orange,1.6,'none',{},g);
+  txt(q(len*2.5,len*1.9),'90°',compact?14:17,C.orange,{stroke:C.bg,'stroke-width':4,'paint-order':'stroke'},g);
+}
+// A separate history lets the lecturer branch off without losing the guided step.
+function construction(){
+  const {manual,hand,step}=state;
+  const faces=manual?hand:frames[step],group=manual?hand.slice(-1):batches[step];
+  return {faces,group,chosen:state.selected||focusOf(group)};
+}
+function openEdges(){
+  const present=new Set([key(zero),key(inf),...state.hand.map(f=>key(f.m))]);
+  const list=[];
+  for(const f of byKey.values()){
+    if(present.has(key(f.m))||!present.has(key(f.a))||!present.has(key(f.b)))continue;
+    const room=min(dist(point(f.m),point(f.a)),dist(point(f.m),point(f.b)));
+    if(room>=(compact?16:20))list.push({f,room});
+  }
+  return list.sort((x,y)=>y.room-x.room).map(x=>x.f);
+}
+function drawGaps(){
+  if(!state.manual||hiddenAnswer())return;
+  for(const f of openEdges()){
+    const r=compact?10:12,[x,y]=point(f.m);
+    const title=t('Build on the edge ','בניית משולש על הצלע ')+name(f.a)+' ↔ '+(f.b[1]?name(f.b):num(f.b[0])+'/0');
+    const g=draw('g',{transform:'translate('+x+' '+y+')',class:'gap',role:'button',tabindex:0,'aria-label':title,'data-gap':key(f.m)});
+    draw('title',{},g).textContent=title;
+    dot([0,0],r,C.bg,{stroke:C.sea,'stroke-width':1.55},g);
+    dpath('M-4.5 0H4.5M0 -4.5V4.5',C.sea,1.75,'none',{},g);
+  }
+}
+function viewBuild(motion){
+  const {angles,manual}=state,{faces,group,chosen}=construction();
+  const hide=hiddenAnswer();
+  canvas(t('The Farey disk with '+faces.length+' triangles','דיסקת פאריי עם '+faces.length+' משולשים'),motion);
+  base();
+  if(!faces.length){
+    dpath('M'+xy(point(inf))+'A'+R+' '+R+' 0 0 1 '+xy(point(zero))+'Z','none',0,C.wash,{opacity:.63});
+    line(point(zero),point(inf),C.sea,2.8);
+    border();
+    pin(zero,{strong:true,col:C.sea});pin(inf,{strong:true,col:C.sea});
+    if(!manual)pin(one,{strong:true,col:C.orange,unknown:true,outline:true});
+    drawGaps();
+    if(angles)rightAngle(zero);
+    return;
+  }
+  net(faces,chosen,state.selected?[]:group);
+  triplet(chosen,group.includes(chosen));
+  for(const f of faces){
+    if(dist(point(f.a),point(f.b))<9)continue;
+    const hit=dpath(facePath(f),'none',0,'transparent',{class:'tile'});
+    if(!hide)role(hit,key(f.m),t('Triangle at ','משולש בקודקוד ')+name(f.m),false);
+    else hit.setAttribute('pointer-events','none');
+  }
+  border();
+  if(angles)rightAngle(chosen.m);
+  const action=hide?'':t('Inspect','הצגה של');
+  pin(chosen.m,{col:C.orange,strong:true,unknown:hide,action,fresh:true});
+  for(const f of [chosen.a,chosen.b])pin(f,{col:C.sea,strong:true,action:f[0]&&f[1]?action:''});
+  pin(zero);pin(inf);
+  for(const f of faces){
+    if(dist(point(f.a),point(f.b))<8)continue;
+    pin(f.m,{action,skip:true,col:group.includes(f)&&!state.selected?C.sea:C.ink});
+  }
+  drawGaps();
+}
+function focusOf(group){
+  if(group.length===1)return group[0];
+  const preferred=['-1/2','2/3','2/5','3/8','1/6','1/7','1/8'];
+  return group.find(f=>preferred.includes(key(f.m)))||group[0];
+}
+const hiddenAnswer=()=>!!(state.manual?state.hand.length:state.step)&&state.quiz&&!state.revealed;
+function buildLesson(){
+  const {step,selected,angles,quiz,manual}=state;
+  const {faces,group,chosen}=construction();
+  const {a,b,m}=chosen||{a:zero,b:inf,m:one};
+  const hide=hiddenAnswer(),N=faces.length;
+  const formula=()=>row(frac(['a','b'])+op('⊕')+frac(['c','d'])+op('=')+frac(['a + c','b + d']),'general');
+  let title,intro,detail;
+  if(manual&&!N){
+    title=t('Choose a side','בוחרים צד');
+    intro=t('Start with the diameter. Press a + on the rim to build a triangle on that side.',
+      'מתחילים בקוטר. לחיצה על סימן פלוס בהיקף בונה משולש בצד שבחרתם.');
+    detail=t('The left endpoint is 1/0 above the diameter and −1/0 below it. Both labels stand for the same point at infinity.',
+      'משתמשים ב־'+math('1/0')+' מעל הקוטר וב־'+math('−1/0')+' מתחתיו. שני הסימונים מתארים את אותה נקודה באינסוף.');
+  }else if(!step&&!manual){
+    title=t('A first-grader’s sum','חיבור של כיתה א׳');
+    intro=t('Add the numerators. Add the denominators. This gives the '+emph('mediant')+' of two fractions.',
+      'מחברים מונה עם מונה ומכנה עם מכנה. לשבר שמתקבל קוראים '+emph('מדיאנט')+'.');
+    detail=t('Start with a diameter from 0 to ∞. We write '+math('0 = 0/1')+' and use '+math('1/0')+' as a label for infinity. What goes at the top?',
+      'מתחילים בקוטר מ־0 עד ∞. כותבים '+math('0 = 0/1')+' ומסמנים את אינסוף ב־'+math('1/0')+'. מה נכתוב למעלה?');
+  }else if(selected||manual){
+    title=t('One triangle, three fractions','משולש אחד, שלושה שברים');
+    intro=t('The long side was already there. Its two endpoints give the orange vertex by the mediant rule.',
+      'הצלע הארוכה כבר הייתה שם. המדיאנט של שני קצותיה נותן את הקודקוד הכתום.');
+    detail=manual?t('Press another + to keep building, or select an existing triangle to see its mediant.',
+      'לחצו על סימן פלוס נוסף כדי להמשיך לבנות, או בחרו משולש קיים כדי לראות את המדיאנט שלו.'):
+      t('This triangle appeared in round '+chosen.depth+'. Select another triangle to compare.',
+        'המשולש הזה נוסף בסבב '+chosen.depth+'. אפשר לבחור משולש אחר ולהשוות.');
+  }else if(step===1){
+    title=t('The first triangle','המשולש הראשון');
+    intro=t('Put the new fraction at the top. Join it to both ends of the diameter by geodesics.',
+      'מסמנים את השבר החדש בראש המעגל ומחברים אותו לשני קצות הקוטר בקווים גאודזיים.');
+    detail=t('Each arc meets the outer circle at 90°. The diameter does too. In the disk, these are the straight lines of hyperbolic geometry.',
+      'כל קשת פוגשת את המעגל החיצוני בזווית של 90°, וכך גם הקוטר. אלה הישרים של הגאומטריה ההיפרבולית בדיסקה.');
+  }else if(step===2){
+    title=t('Reflect across the diameter','משקפים ביחס לקוטר');
+    intro=t('Below the diameter, use '+math('−1/0')+' for the very same point at infinity. Now apply the rule again.',
+      'בחצי התחתון מסמנים את אותה נקודת אינסוף ב־'+math('−1/0')+'. עכשיו מפעילים שוב את הכלל.');
+    detail=t('Reflection in the horizontal diameter changes the sign of every finite label.',
+      'שיקוף ביחס לקוטר האופקי מחליף את הסימן של כל מספר סופי.');
+  }else if(step===3){
+    title=t('Between zero and one','בין אפס לאחת');
+    intro=t('Use the edge from 0 to 1 as a base. Add a vertex in the gap and draw two new arcs.',
+      'לוקחים את הצלע שבין 0 ל־1 כבסיס. מוסיפים קודקוד ברווח שעל ההיקף ומציירים שתי קשתות חדשות.');
+    detail=t('Ordinary addition gives 0 + 1 = 1. Here the mediant is 1/2, strictly between the two numbers.',
+      'בחיבור רגיל מקבלים '+math('0 + 1 = 1')+'. כאן המדיאנט הוא '+math('1/2')+', והוא נמצא ממש בין שני המספרים.');
+  }else if(step===4){
+    title=t('From one towards infinity','מאחת לכיוון אינסוף');
+    intro=t('Use the other edge of the top triangle. What happens to the denominator when one endpoint is ∞?',
+      'עוברים לצלע השנייה של המשולש העליון. מה קורה למכנה כשאחד הקצוות הוא ∞?');
+    detail=t('Reflecting across the vertical diameter exchanges numerator and denominator. It takes a nonzero number to its reciprocal.',
+      'שיקוף ביחס לקוטר האנכי מחליף בין המונה למכנה. כל מספר שונה מאפס עובר למספר ההופכי שלו.');
+  }else if(step===5){
+    title=t('Complete the second round','משלימים את הסבב השני');
+    intro=t('Mirror the two smaller triangles below the diameter. Each free edge now bounds another gap on the rim.',
+      'משקפים את שני המשולשים הקטנים אל מתחת לקוטר. מול כל צלע חיצונית נותר רווח על ההיקף.');
+    detail=t('We began with two triangles, then added four. How many will the next round add?',
+      'התחלנו בשני משולשים והוספנו ארבעה. כמה משולשים יתווספו בסבב הבא?');
+  }else{
+    title=step===last?t('Every rational gets a place','לכל מספר רציונלי יש מקום'):
+      t('Round '+chosen.depth+' · '+group.length+' new triangles','סבב '+chosen.depth+' · '+group.length+' משולשים חדשים');
+    intro=t('Apply the same rule to every exposed edge. Each triangle creates two new edges for the next round.',
+      'מפעילים את אותו הכלל על כל צלע חיצונית. כל משולש יוצר שתי צלעות חדשות לסבב הבא.');
+    const observations=[
+      t('Each integer connects directly to ∞. Look at the fan of edges on the left.','כל מספר שלם מחובר ישירות ל־∞. הסתכלו במניפת הצלעות משמאל.'),
+      t('Both 1/4 and 2/5 appear in this round. A round groups triangles by when they are built, so their denominators can differ.',
+        'גם '+math('1/4')+' וגם '+math('2/5')+' הופיעו בסבב הזה. באותו סבב יכולים להופיע מכנים שונים.'),
+      t('All these new fractions are already in lowest terms. The neighbours test explains why.',
+        'כל השברים החדשים כבר מצומצמים. מבחן השכנות מסביר מדוע.'),
+      t('Look near zero. The fractions 1/2, 1/3, 1/4, … all share an edge with 0.',
+        'ליד אפס רואים שכל אחד מהשברים '+math('1/2, 1/3, 1/4, …')+' מחובר אל 0 בצלע.'),
+      t('The triangles shrink near the rim. Every single edge still meets it at a right angle.',
+        'המשולשים הולכים וקטנים ליד ההיקף. כל צלע עדיין פוגשת אותו בזווית ישרה.'),
+      t('The picture stops here after eight rounds. Continuing forever gives every reduced fraction exactly once.',
+        'הציור נעצר אחרי שמונה סבבים. אם ממשיכים ללא סוף, כל שבר מצומצם יופיע פעם אחת בדיוק.')
+    ];
+    detail=observations[step-6];
+  }
+  if(hide)detail=t('What is the missing fraction? Use the two ends of the highlighted edge.',
+    'מהו השבר החסר? השתמשו בשני הקצוות של הצלע המודגשת.');
+  if(angles&&(step!==1||manual)&&!hide)detail=t('At the marked point, the geodesic points along a radius. The tangent to the outer circle is perpendicular to that radius.',
+    'בנקודה המסומנת כיוון הקו הגאודזי הוא כיוון הרדיוס. המשיק למעגל החיצוני מאונך לרדיוס הזה.');
+  $('text').innerHTML=heading(title)+par(intro)+box((!N?formula():'')+(manual&&!N?'':example(a,b,!N||hide)))+par(detail,'note');
+  $('options').innerHTML=check('angles',t('Show 90°','סימון 90°'),angles)+check('quiz',t('Guess first','מצב ניחוש'),quiz)+check('manual',t('Build by hand','בנייה ידנית'),manual);
+  $('help').innerHTML=manual&&!hide?t('Press + to add a triangle. Untick “Build by hand” to resume the tour.',
+    'לחצו על פלוס כדי לבנות משולש. בטלו את הסימון ״בנייה ידנית״ כדי לחזור להדגמה.'):
+    !N?t('Which fraction belongs at the orange point?','איזה שבר שייך לנקודה הכתומה?'):
+    hide?t('Reveal the fraction to inspect other triangles.','אחרי החשיפה אפשר לבחור משולש אחר.'):
+    t('Select a triangle or its new fraction to see the sum.','לחצו על משולש או על השבר החדש שלו כדי לראות את החיבור.');
+  $('position').textContent=manual?t('Build by hand','בנייה ידנית'):t('Step '+step+' of '+last,'צעד '+step+' מתוך '+last);
+  $('count').textContent=N===1?t('1 triangle','משולש אחד'):t(N+' triangles',N+' משולשים');
+  $('announce').textContent=title+' · '+name(a)+' ⊕ '+name(b)+' = '+(!N||hide?'?':name(m));
+}
+
+
+// A line through (−1,0) of slope p/q gives a rational point on the unit circle.
+function triple([p,q]){
+  const x=q*q-p*p,y=2*p*q,z=q*q+p*p,h=gcd(x,y);
+  return [x/h,y/h,z/h];
+}
+function viewRim(motion){
+  const {rim}=state,[x,y,c]=triple(rim),[u,v]=loc(rim);
+  canvas(t('The fraction and its right triangle','השבר והמשולש ישר הזווית שלו'),motion);
+  const p=point(rim),foot=[p[0],O[1]],start=point(inf);
+  dot(O,R,C.disk);
+  net(all3,null,[],true);
+  line(point(zero),start,C.faint,1.3);
+  line(point(one),point([-1,1]),C.faint,1.2,{'stroke-dasharray':'5 5'});
+  dpath('M'+xy(O)+'L'+xy(foot)+'L'+xy(p)+'Z',C.sea,2.25,C.wash,{class:animate?'rise':''});
+  const len=min(compact?9:13,abs(p[0]-O[0])*.38,abs(p[1]-O[1])*.38);
+  dpath('M'+xy(shift(foot,-sign(u)*len,0))+'v'+sign(v)*len+'h'+sign(u)*len,C.sea,1.4);
+  line(start,p,C.orange,2.1,animate?{class:'strokeIn',pathLength:1}:{});
+  const theta=Math.atan2(p[1]-start[1],p[0]-start[0]),radius=R*.26;
+  const other=shift(start,Math.cos(theta)*radius,Math.sin(theta)*radius);
+  dpath('M'+xy(shift(start,radius,0))+'A'+radius+' '+radius+' 0 0 '+(v<0?0:1)+' '+xy(other),C.orange,1.5);
+  const style={stroke:C.disk,'stroke-width':4,'paint-order':'stroke','font-weight':550};
+  const size=compact?15:19;
+  const mid=(a,b,dx,dy,n)=>txt(shift(along(a,b,.5),dx,dy),n,size,C.sea,style);
+  mid(O,foot,0,-sign(v)*size*.92,abs(x));
+  mid(foot,p,sign(u)*size*.92,0,abs(y));
+  mid(O,p,-sign(u)*size*.94,sign(v)*size*.66,c);
+  dot(O,3.5,C.ink);border();
+  pin(inf,{strong:true});pin(zero);pin(one);pin([-1,1]);
+  pin(rim,{col:C.orange,strong:true,fresh:true});
+  for(const s of slopePoints)pin(s,{action:t('Use slope','שיפוע'),skip:true});
+}
+function rimLesson(){
+  const f=state.rim,[x,y,c]=triple(f),s=name(f);
+  const formula=row('P = ('+frac([x,c])+', '+frac([y,c])+')','tone')+
+   row(math(abs(x)+'² + '+abs(y)+'² = '+c+'²'),'actual');
+  $('text').innerHTML=heading(t('Where does a fraction go?','איפה מסמנים את השבר?'))+
+    par(t('From '+math('(−1, 0)')+', draw a line of slope '+orange(math(s))+'. Its second intersection with the unit circle is the point labelled '+math(s)+'.',
+      'מהנקודה '+math('(−1, 0)')+' מעבירים ישר ששיפועו '+orange(math(s))+'. נקודת החיתוך השנייה שלו עם מעגל היחידה היא המקום של '+math(s)+'.'))+
+    box(formula)+par(t('Scale the right triangle by '+c+'. Its three side lengths are integers, a Pythagorean triple.',
+      'מגדילים את המשולש ישר הזווית פי '+c+'. אורכי שלוש הצלעות הם מספרים שלמים שיוצרים שלשה פיתגורית.'),'note')+
+    '<div class="examples" dir="ltr">'+[[1,2],[1,3],[2,3],[2,5],[2,1],[-1,2]].map(a=>
+      '<button data-slope="'+key(a)+'" aria-pressed="'+equal(f,a)+'">'+name(a)+'</button>').join('')+'</div>'+
+    '<details id="proof"><summary>'+t('Coordinates for any slope','נוסחת הקואורדינטות לכל שיפוע')+'</summary>'+
+    par(t('For slope '+math('p/q')+', intersect '+math('y = (p/q)(x + 1)')+' with '+math('x² + y² = 1')+'. The second point is',
+      'עבור שיפוע '+math('p/q')+' מציבים '+math('y = (p/q)(x + 1)')+' במשוואת המעגל '+math('x² + y² = 1')+'. נקודת החיתוך השנייה היא'))+
+    row('('+frac(['q² − p²','q² + p²'])+', '+frac(['2pq','q² + p²'])+')','general')+'</details>';
+  $('help').textContent=t('Choose a fraction on the rim to change the slope.','לחצו על שבר על ההיקף כדי לשנות את השיפוע.');
+  $('announce').textContent=s+' · '+[abs(x),abs(y),c].join(', ');
+}
+// Use the same finite vertex set for both determinant tests.
+function viewEdges(motion){
+  const {pair:[a,b],twos}=state;
+  const d=abs(det(a,b)),color=d===1?C.sea:twos&&d!==2?C.sky:C.orange;
+  canvas(t('Pairs of fractions on the Farey disk','זוגות שברים על דיסקת פאריי'),motion);
+  dot(O,R,C.disk);
+  for(let i=0;i<neighbours.length;i++)for(const f of neighbours.slice(i+1)){
+    const g=neighbours[i],v=abs(det(f,g));
+    if(v===1)dpath(edge(f,g),C.edge,1.45,'none',{opacity:.72});
+    if(twos&&v===2)dpath(edge(f,g),C.orange,1.6,'none',{'stroke-dasharray':'4 5',opacity:.86});
+  }
+  if(d>0)dpath(edge(a,b),color,3.2,'none',d===1?(animate?{class:'strokeIn',pathLength:1}:{}):{'stroke-dasharray':'7 6'});
+  border();
+  for(const f of [...state.pair,...neighbours]){
+    const active=equal(a,f)||equal(b,f);
+    pin(f,{col:active?color:C.ink,strong:active,action:t('Select','בחירה')});
+  }
+}
+const factor=x=>x<0?'('+num(x)+')':x;
+function edgeLesson(){
+  const {pair:[a,b],twos}=state;
+  const d=abs(det(a,b)),adj=d===1;
+  const select=(f,j)=>'<select id="f'+j+'" aria-label="'+(j?t('Second fraction','שבר שני'):t('First fraction','שבר ראשון'))+'">'+
+    neighbours.map(g=>'<option value="'+key(g)+'" '+(equal(f,g)?'selected':'')+'>'+name(g)+'</option>').join('')+'</select>';
+  const criterion=row(frac(['a','b'])+op('↔')+frac(['c','d'])+op('⇔')+'|ad − bc| = 1','general');
+  const test=row('|'+factor(a[0])+' · '+b[1]+' − '+a[1]+' · '+factor(b[0])+'| = '+d,adj?'tone actual':twos&&d!==2?'other actual':'result actual');
+  const title=adj?t('These are neighbours','השברים שכנים'):d?t('No edge joins these points','אין צלע בין הנקודות'):t('The same point twice','אותה נקודה פעמיים');
+  const descr=adj?t('A common divisor of a numerator and its denominator would also divide the difference of the cross products. It must divide 1. That is why every new fraction is already reduced.',
+      'מחלק משותף למונה ולמכנה מחלק גם את ההפרש בין מכפלות ההצלבה. לכן עליו לחלק את 1. זו הסיבה שכל שבר חדש כבר מצומצם.'):
+    d?t('The dashed arc fails the test. Try pairing 1/3 with 2/3. Their mediant 3/6 even needs reducing.',
+      'הקשת המקווקוות אינה עומדת בתנאי. נסו את '+math('1/3')+' עם '+math('2/3')+'. את המדיאנט שלהם, '+math('3/6')+', אפילו צריך לצמצם.'):
+    t('Choose two different points to test for an edge.','בחרו שתי נקודות שונות כדי לבדוק אם יש ביניהן צלע.');
+  $('text').innerHTML=heading(title)+
+    par(t('Two reduced fractions share an edge exactly when their cross products differ by one.',
+      'שני שברים מצומצמים מחוברים בצלע בדיוק כאשר ההפרש בין מכפלות ההצלבה הוא 1 בערך מוחלט.'))+
+    '<div class="pair">'+select(a,0)+'<span> , </span>'+select(b,1)+'</div>'+
+    box(criterion+test)+par(twos?t('The dashed orange arcs join displayed pairs with '+math('|ad − bc| = 2')+'. Three of them cross inside the top triangle. Edges with determinant ±1 never cross.',
+      'הקשתות הכתומות המקווקוות מחברות זוגות שעבורם '+math('|ad − bc| = 2')+'. שלוש מהן נחתכות בתוך המשולש העליון. צלעות עם דטרמיננטה '+math('±1')+' אינן חוצות זו את זו.'):descr,'note');
+  $('options').innerHTML=check('twos',t('Also draw pairs with','להוסיף גם זוגות עם')+' '+math('|ad − bc| = 2'),twos)+
+    '<details id="proof"><summary>'+t('Why does the mediant preserve the test?','למה המדיאנט שומר על התנאי?')+'</summary>'+
+    par(t('The diameter has determinant ±1. On both new edges the extra terms cancel, leaving the same determinant.',
+      'לקוטר יש דטרמיננטה '+math('±1')+'. בכל אחת משתי הצלעות החדשות האיברים הנוספים מתבטלים, ונשארת הדטרמיננטה המקורית.'))+
+    '<div class="identities" dir="ltr">'+math('a(b + d) − b(a + c) = ad − bc')+'<br>'+math('(a + c)d − (b + d)c = ad − bc')+'</div></details>';
+  $('help').innerHTML=t('Pick two labels on the rim, one after the other.','בחרו שני מספרים על ההיקף בזה אחר זה.');
+  $('announce').textContent=name(a)+', '+name(b)+' · '+title;
+}
+
+
+// On [0,1], truncate by denominator instead of tree depth.
+function seriesData(n){
+  const values=[zero],faces=[];
+  function fill(a,b){
+    const m=add(a,b);
+    if(m[1]>n)return;
+    faces.push({a,b,m});
+    fill(a,m);values.push(m);fill(m,b);
+  }
+  fill(zero,one);values.push(one);return {values,faces};
+}
+function viewSeries(motion){
+  const {n,chosen}=state,{faces,values}=seriesData(n);
+  canvas(t('The Farey sequence of order ','סדרת פאריי מסדר ')+n,motion);
+  const pad=compact?18:26,span=W-2*pad,axis=H-(compact?26:37);
+  const pos=([p,q])=>[pad+span*p/q,axis];
+  const half=(a,b)=>{
+    const from=pos(a),to=pos(b),r=abs(to[0]-from[0])/2;
+    return 'A'+r+' '+r+' 0 0 '+(to[0]>from[0]?1:0)+' '+xy(to);
+  };
+  const curve=(a,b)=>'M'+xy(pos(a))+half(a,b);
+  const selected=faces.find(f=>equal(f.m,chosen));
+  if(selected){
+    const {a,b,m}=selected;
+    dpath(curve(a,m)+half(m,b)+half(b,a)+'Z','none',0,C.wash);
+  }
+  line([pad-11,axis],[W-pad+11,axis],C.muted,1.2);
+  dpath(curve(zero,one),n<=2?C.sea:C.edge,1.9);
+  for(const {a,b,m} of faces){
+    const isNew=m[1]===n;
+    dpath(curve(a,m)+half(m,b),isNew?C.hot:C.edge,isNew?1.8:1.35,'none',
+      isNew&&animate?{class:'strokeIn',pathLength:1}:{});
+  }
+  if(selected){
+    const {a,b,m}=selected;
+    dpath(curve(a,b),C.sea,2.8);
+    dpath(curve(a,m)+half(m,b),C.sea,2.55);
+  }
+  const drawn=[];
+  for(const f of [chosen,...(selected?[selected.a,selected.b]:[]),zero,one,...values]){
+    if(markers.has(key(f)))continue;
+    markers.add(key(f));
+    const p=pos(f),chosenHere=equal(f,chosen),parent=selected&&(equal(f,selected.a)||equal(f,selected.b));
+    const col=chosenHere?C.orange:parent?C.sea:f[1]===n&&n>1?C.orange:C.ink;
+    const g=draw('g');
+    const label=drawn.every(x=>abs(x-p[0])>(compact?26:32));
+    if(f[1]>1){
+      role(g,key(f),t('Show parents of ','הצגת ההורים של ')+name(f),false);
+      dot(p,8,C.sea,{class:'halo',opacity:0},g);
+    }
+    dot(p,chosenHere?5:parent?4:2.8,col,{stroke:C.bg,'stroke-width':1},g);
+    if(label){
+      drawn.push(p[0]);
+      txt(shift(p,0,compact?16:21),name(f),compact?13:16,col,{'font-weight':chosenHere||parent?650:400},g);
+    }
+  }
+}
+function seriesLesson(){
+  const {n,chosen}=state,{faces,values}=seriesData(n),chosenFace=faces.find(f=>equal(f.m,chosen));
+  const count=values.length,added=values.filter(f=>f[1]===n);
+  $('sequence').innerHTML=values.map(f=>'<button data-term="'+key(f)+'" aria-label="'+name(f)+
+    '" class="'+(f[1]===n&&n>1?'new':'')+'" aria-pressed="'+equal(f,chosen)+'">'+frac(f)+'</button>').join('');
+  const intro=t('Straighten the rim from 0 to 1. '+math('F<sub>'+n+'</sub>')+' lists every reduced fraction in this interval with denominator at most '+n+'.',
+    'פורשים את הקשת שבין 0 ל־1 על ישר. '+math('F<sub>'+n+'</sub>')+' כוללת את כל השברים המצומצמים בקטע הזה שמכנם לכל היותר '+n+'.');
+  let detail,formula;
+  if(chosenFace){
+    const {a,b,m}=chosenFace;
+    formula=example(a,b);
+    detail=t('In '+math('F<sub>'+(m[1]-1)+'</sub>')+', '+math(name(a))+' and '+math(name(b))+' were consecutive. Their mediant first appears when the bound reaches '+m[1]+'.',
+      'בסדרה '+math('F<sub>'+(m[1]-1)+'</sub>')+' השברים '+math(name(a))+' ו־'+math(name(b))+' היו סמוכים. המדיאנט שלהם מופיע לראשונה כשהחסם מגיע ל־'+m[1]+'.');
+  }else{
+    formula=row(frac(zero)+op('⊕')+frac(one)+op('=')+frac([1,2],'result'));
+    detail=t('The two endpoints are already in '+math('F₁')+'. The first fraction inserted between them is 1/2, in '+math('F₂')+'.',
+      'שני הקצוות מופיעים כבר ב־'+math('F₁')+'. השבר הראשון שנכנס ביניהם הוא '+math('1/2')+' בסדרה '+math('F₂')+'.');
+  }
+  $('text').innerHTML=heading(t('The Farey sequence','סדרת פאריי'))+par(intro)+box(formula)+par(detail,'note')+
+    par(t('A construction round can add both 1/4 and 2/5. Here they enter at different orders, 4 and 5.',
+      'בסבב בנייה אחד הופיעו גם '+math('1/4')+' וגם '+math('2/5')+'. כאן הם נכנסים בנפרד, בסדרים 4 ו־5.'),'note');
+  $('help').textContent=n===1?t('Raise the bound to insert the first fraction.','הגדילו את החסם כדי להכניס את השבר הראשון.'):
+    t('Fractions with denominator '+n+' appear in orange. Pick one to see its parents.','שברים שהמכנה שלהם הוא '+n+' מופיעים בכתום. בחרו שבר כדי לגלות מי יצר אותו.');
+  $('position').innerHTML=t('Denominator','מכנה')+' '+math('≤ '+n);
+  $('count').textContent=t(count+' fractions',count+' שברים');
+  $('announce').textContent='F'+n+' · '+added.map(name).join(', ');
+}
+
+
+const topics={build:[viewBuild,buildLesson],rim:[viewRim,rimLesson],edges:[viewEdges,edgeLesson],series:[viewSeries,seriesLesson]};
+const isSeries=()=>mode==='series';
+const playable=()=>mode==='build'||isSeries();
+const byHand=()=>mode==='build'&&state.manual;
+const now=()=>isSeries()?state.n:byHand()?state.hand.length:state.step;
+const first=()=>isSeries()?1:0;
+const limit=()=>isSeries()?9:last;
+const showResult=()=>mode==='build'&&hiddenAnswer();
+function fullIcon(){
+  const on=document.fullscreenElement;
+  $('full').hidden=!document.fullscreenEnabled;
+  labelButton('full',on?t('Exit full screen','יציאה ממסך מלא'):t('Full screen','מסך מלא'),on?'exit':'full');
+}
+function language(){
+  const html=document.documentElement;
+  html.lang=t('en','he');html.dir=t('ltr','rtl');
+  $('home').textContent=t('Teaching resources','חומרי הוראה');
+  $('index').textContent=t('Applets','אפלטים');
+  $('language').innerHTML=icon('globe')+t('עברית','English');
+  $('language').lang=t('he','en');
+  $('title').textContent=t('Building the Farey disk','בונים את דיסקת פאריי');
+  document.title=$('title').textContent+' | '+$('home').textContent;
+  const responsive=(long,short)=>'<span class="long-tab">'+long+'</span><span class="short-tab">'+short+'</span>';
+  const labels={build:t(responsive('Construction','Build'),'הבנייה'),rim:t(responsive('Pythagorean triples','Triples'),responsive('שלשות פיתגוריות','שלשות')),edges:t('Neighbours','שכנים'),series:t(responsive('Farey sequences','Sequences'),'סדרות פאריי')};
+  $('topics').setAttribute('aria-label',t('Topics','נושאים'));
+  for(const btn of $('topics').children)btn.innerHTML=icon(btn.dataset.mode)+labels[btn.dataset.mode];
+  $('source').innerHTML=t('Based on ','על פי ')+
+    '<a dir="ltr" href="https://pi.math.cornell.edu/~hatcher/TN/TNch1rev.pdf" target="_blank" rel="noopener">Allen Hatcher, <i>Topology of Numbers</i>, '+t('Chapter 1','פרק 1')+'</a>';
+  $('keys').innerHTML='<span dir="ltr"><kbd>←</kbd> <kbd>→</kbd></span> '+t('Step','מעבר בין צעדים')+' &nbsp; <kbd>'+t('Space','רווח')+'</kbd> '+t('Play / pause','הפעלה והשהיה');
+  fullIcon();
+}
+function controls(){
+  const reveal=showResult(),manual=byHand(),end=(manual?!openEdges().length:now()===limit())&&!reveal;
+  seek.hidden=$('play').hidden=manual;
+  $('keys').hidden=manual;
+  $('play').parentElement.classList.toggle('manual',manual);
+  if(manual&&end)$('help').textContent=t('All visible gaps are filled. Undo a step or restart.','כל הרווחים הגדולים התמלאו. אפשר לחזור צעד אחורה או להתחיל מחדש.');
+  seek.min=first();seek.max=limit();seek.value=now();
+  seek.setAttribute('aria-valuetext',$('position').textContent);
+  labelButton('restart',t('Restart','מההתחלה'),'restart');
+  $('back').innerHTML=icon('back')+(manual?t('Undo','ביטול'):t('Back','אחורה'));
+  $('back').disabled=now()===first();
+  $('next').innerHTML=(reveal?t('Reveal','חשיפה'):manual?t('Fill largest gap','מילוי הרווח הגדול'):t('Next','הבא'))+icon('next');
+  $('next').disabled=end;
+  $('play').innerHTML=timer?icon('pause')+t('Pause','עצירה'):icon('play')+t('Play','ניגון');
+  $('play').setAttribute('aria-pressed',String(!!timer));
+}
+function render(motion=false){
+  const focus=document.activeElement;
+  const restore=focus.id?'#'+focus.id:focus.dataset.slope?'[data-slope="'+focus.dataset.slope+'"]':
+    focus.dataset.term?'[data-term="'+focus.dataset.term+'"]':
+    focus.dataset.fraction?'g[data-fraction="'+focus.dataset.fraction+'"]':null;
+  const open=$('proof')?.open&&$('proof')?.dataset.owner===mode;
+  $('graph').dataset.mode=mode;
+  $('playback').hidden=$('keys').hidden=!playable();
+  $('sequence').hidden=!isSeries();
+  $('options').innerHTML='';
+  for(const b of $('topics').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  const [view,lesson]=topics[mode];
+  lesson();
+  if($('proof')){$('proof').dataset.owner=mode;if(open)$('proof').open=true}
+  $('options').hidden=!$('options').childElementCount;
+  view(motion);
+  if(playable())controls();
+  if(restore&&!focus.isConnected)document.querySelector(restore)?.focus({preventScroll:true});
+}
+function stop(){
+  if(timer)clearTimeout(timer);
+  timer=null;
+}
+function go(k,motion=true){
+  const v=max(first(),min(limit(),k));
+  if(byHand()){
+    state.hand.length=min(max(0,k),state.hand.length);
+    state.selected=null;state.revealed=false;
+  }else if(isSeries()){
+    state.n=v;
+    const inserted=seriesData(v).values.filter(f=>f[1]===v);
+    state.chosen=inserted[Math.floor((inserted.length-1)/2)]||zero;
+  }else{
+    state.step=v;state.selected=null;state.revealed=false;
+  }
+  render(motion);
+}
+function insert(f){
+  if(!byHand()||!f||!openEdges().includes(f)||showResult())return;
+  state.hand.push(f);state.selected=null;state.revealed=false;render(true);
+}
+function forward(){
+  if(showResult()){state.revealed=true;render()}
+  else if(byHand())insert(openEdges()[0]);
+  else if(now()<limit())go(now()+1);
+  else controls();
+}
+function auto(){
+  if(now()===limit()&&!showResult()){stop();controls();return}
+  timer=setTimeout(()=>{forward();auto()},isSeries()?2300:showResult()?3500:now()<=5?3350:2550);
+  controls();
+}
+function play(){
+  if(byHand())return;
+  if(timer){stop();controls();return}
+  if(now()===limit()&&!showResult())go(first(),false);
+  else forward();
+  auto();
+}
+function select(id){
+  stop();
+  const f=id==='inf'?inf:id.split('/').map(Number);
+  if(mode==='build'){
+    state.selected=byKey.get(id);
+  }else if(mode==='rim')state.rim=f;
+  else if(isSeries())state.chosen=f;
+  else{
+    state.pair[state.pick]=f;
+    state.pick=1-state.pick;
+  }
+  render(!isSeries());
+}
+$('topics').onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  stop();mode=btn.dataset.mode;render();
+};
+$('language').onclick=()=>{he=!he;language();render()};
+$('full').onclick=async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{$('full').hidden=true}
+};
+document.addEventListener('fullscreenchange',fullIcon);
+$('restart').onclick=()=>{stop();go(first(),false)};
+$('back').onclick=()=>{stop();go(now()-1,false)};
+$('next').onclick=()=>{stop();forward()};
+$('play').onclick=play;
+seek.oninput=()=>{stop();go(+seek.value,false)};
+$('options').onchange=e=>{
+  const {id,checked}=e.target;stop();
+  state[id]=checked;
+  if(id==='quiz'||id==='manual'){state.revealed=false;state.selected=null}
+  render();
+};
+$('text').onchange=e=>{
+  if(!e.target.matches('select'))return;
+  state.pick=Number(e.target.id[1]);select(e.target.value);
+};
+$('text').onclick=e=>{
+  const target=e.target.closest('[data-slope]');if(target)select(target.dataset.slope);
+};
+$('sequence').onclick=e=>{
+  const target=e.target.closest('[data-term]');if(target)select(target.dataset.term);
+};
+board.onclick=e=>{
+  const gap=e.target.closest('[data-gap]');
+  if(gap){insert(byKey.get(gap.dataset.gap));return}
+  const target=e.target.closest('[data-fraction]');if(target)select(target.dataset.fraction);
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  const el=e.target;
+  if(el.closest('[data-gap]')&&['Enter',' '].includes(e.key)){
+    e.preventDefault();insert(byKey.get(el.closest('[data-gap]').dataset.gap));
+    board.querySelector('[data-gap]')?.focus({preventScroll:true});return;
+  }
+  if(el.closest('[data-fraction]')&&['Enter',' '].includes(e.key)){
+    e.preventDefault();select(el.closest('[data-fraction]').dataset.fraction);return;
+  }
+  if(!playable()||el.closest('input,select,summary'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();stop();if(e.key==='ArrowRight')forward();else go(now()-1,false);
+  }else if(e.key===' '&&!el.closest('button,a')){
+    e.preventDefault();if(!e.repeat)play();
+  }
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();controls()}});
+new ResizeObserver(()=>{
+  const bounds=board.getBoundingClientRect();
+  if(abs(bounds.width-W)>.05||abs(bounds.height-H)>.05){
+    topics[mode][0](false);
+    if(byHand()){buildLesson();controls()}
+  }
+}).observe(board);
+language();render();
+})();
+</script>
+</body>
+</html>

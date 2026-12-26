@@ -29,6 +29,31 @@ h3{font-size:1.12rem;line-height:1.24;color:var(--link);font-weight:600;margin:0
 <div class="heading"><h1>Applets</h1></div>
 <div class="groups">
 <section><h2>Seminar applets</h2>
+<a class="entry" href="farey-construction/">
+<div class="preview">
+<svg viewBox="0 0 140 88" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="var(--thin)" stroke-width="1.05">
+  <g id="farey-sector">
+    <path d="M99 44A14.5 14.5 0 0 1 87.4 20.8A9.6667 9.6667 0 0 1 70 15"/>
+    <path d="M99 44A9.6667 9.6667 0 0 1 93.2 26.6A4.1429 4.1429 0 0 1 87.4 20.8A3.625 3.625 0 0 1 81.1538 17.2308A5.8 5.8 0 0 1 70 15"/>
+  </g>
+  <use href="#farey-sector" transform="translate(140 0) scale(-1 1)"/>
+  <use href="#farey-sector" transform="translate(0 88) scale(1 -1)"/>
+  <use href="#farey-sector" transform="rotate(180 70 44)"/>
+  <path d="M41 44A29 29 0 0 1 70 73A29 29 0 0 1 99 44" stroke-width="1.25"/>
+</g>
+<circle cx="70" cy="44" r="29" stroke="var(--foreground)" stroke-width="1.5"/>
+<path d="M99 44H41A29 29 0 0 0 70 15A29 29 0 0 0 99 44Z" stroke="var(--viz-series-1)" stroke-width="1.8" fill="var(--selection)"/>
+<g fill="var(--viz-series-1)"><circle cx="41" cy="44" r="2.3"/><circle cx="99" cy="44" r="2.3"/></g>
+<circle cx="70" cy="15" r="2.6" fill="var(--viz-series-2)"/>
+<g fill="var(--foreground)" text-anchor="middle" font-family="Georgia,serif" font-size="12">
+  <text x="30" y="48" font-size="16">∞</text><text x="109" y="48">0</text>
+  <text x="70" y="10">1</text><text x="70" y="85">−1</text>
+</g>
+</svg>
+</div>
+<div><h3>Building the Farey disk</h3><p>Add numerators and denominators to build the disk one triangle at a time.</p></div>
+</a>
 <a class="entry" href="cutting-sequences/">
 <div class="preview"><svg viewBox="0 0 140 88" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M33 44H107" stroke="var(--thin)" stroke-width="1.2"/><path d="M107.00 44.00A37.00 37.00 0 0 1 70.00 7.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M107.00 44.00A18.50 18.50 0 0 1 92.20 14.40" stroke="var(--thin)" stroke-width="1.05"/><path d="M107.00 44.00A12.33 12.33 0 0 1 99.60 21.80" stroke="var(--thin)" stroke-width="1.05"/><path d="M99.60 21.80A5.29 5.29 0 0 1 92.20 14.40" stroke="var(--thin)" stroke-width="1.05"/><path d="M92.20 14.40A12.33 12.33 0 0 1 70.00 7.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M92.20 14.40A4.62 4.62 0 0 1 84.23 9.85" stroke="var(--thin)" stroke-width="1.05"/><path d="M84.23 9.85A7.40 7.40 0 0 1 70.00 7.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M70.00 7.00A37.00 37.00 0 0 1 33.00 44.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M70.00 7.00A12.33 12.33 0 0 1 47.80 14.40" stroke="var(--thin)" stroke-width="1.05"/><path d="M70.00 7.00A7.40 7.40 0 0 1 55.77 9.85" stroke="var(--thin)" stroke-width="1.05"/><path d="M55.77 9.85A4.62 4.62 0 0 1 47.80 14.40" stroke="var(--thin)" stroke-width="1.05"/><path d="M47.80 14.40A18.50 18.50 0 0 1 33.00 44.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M47.80 14.40A5.29 5.29 0 0 1 40.40 21.80" stroke="var(--thin)" stroke-width="1.05"/><path d="M40.40 21.80A12.33 12.33 0 0 1 33.00 44.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M107.00 44.00A37.00 37.00 0 0 0 70.00 81.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M107.00 44.00A18.50 18.50 0 0 0 92.20 73.60" stroke="var(--thin)" stroke-width="1.05"/><path d="M107.00 44.00A12.33 12.33 0 0 0 99.60 66.20" stroke="var(--thin)" stroke-width="1.05"/><path d="M99.60 66.20A5.29 5.29 0 0 0 92.20 73.60" stroke="var(--thin)" stroke-width="1.05"/><path d="M92.20 73.60A12.33 12.33 0 0 0 70.00 81.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M92.20 73.60A4.62 4.62 0 0 0 84.23 78.15" stroke="var(--thin)" stroke-width="1.05"/><path d="M84.23 78.15A7.40 7.40 0 0 0 70.00 81.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M70.00 81.00A37.00 37.00 0 0 0 33.00 44.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M70.00 81.00A12.33 12.33 0 0 0 47.80 73.60" stroke="var(--thin)" stroke-width="1.05"/><path d="M70.00 81.00A7.40 7.40 0 0 0 55.77 78.15" stroke="var(--thin)" stroke-width="1.05"/><path d="M55.77 78.15A4.62 4.62 0 0 0 47.80 73.60" stroke="var(--thin)" stroke-width="1.05"/><path d="M47.80 73.60A18.50 18.50 0 0 0 33.00 44.00" stroke="var(--thin)" stroke-width="1.05"/><path d="M47.80 73.60A5.29 5.29 0 0 0 40.40 66.20" stroke="var(--thin)" stroke-width="1.05"/><path d="M40.40 66.20A12.33 12.33 0 0 0 33.00 44.00" stroke="var(--thin)" stroke-width="1.05"/><circle cx="70" cy="44" r="37" stroke="var(--foreground)" stroke-width="1.5"/><path d="M66 58 A48 48 0 0 1 91.8 14.1" stroke="var(--viz-series-1)" stroke-width="2.5"/><circle cx="91.8" cy="14.1" r="3" fill="var(--viz-series-1)"/></svg></div>
 <div><h3>Cutting sequences</h3><p>Enter a fraction and read its digits from the left and right turns.</p></div>
