@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>When do horocycles meet? | Teaching resources</title>
+<style>
+:root{
+ color-scheme:light dark;--bg:white;--ink:#162e44;--muted:#51677c;--faint:#8b9eb0;--rule:#d5e1eb;
+ --wash:#f4f8fc;--blue:#165ca7;--line:#5889b2;--disk:#edf5fc;--active:#d0e6fa;
+ --orange:#c4490c;--fire:#e55f15;--button:#154b7c;--onbutton:white;
+ --serif:Georgia,"Times New Roman",serif;
+ font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#141c25;--ink:#f1f7ff;--muted:#b2c4d5;--faint:#839aab;--rule:#384c5e;
+ --wash:#1a2733;--blue:#7cbfff;--line:#6998c4;--disk:#1e3348;--active:#214b71;
+ --orange:#ff9a57;--fire:#ff914e;--button:#acd6ff;--onbutton:#102943}
+}
+*{box-sizing:border-box}
+body{max-width:1220px;padding:0 clamp(14px,3vw,36px) 50px;margin:auto}
+h1,h2,p{margin:0}
+a{color:var(--blue);text-underline-offset:3px}
+button,input{font:inherit;color:inherit;accent-color:var(--button)}
+button,summary,input[type=range]{cursor:pointer;touch-action:manipulation}
+button{background:transparent;display:inline-flex;justify-content:center;align-items:center;gap:7px;
+ border:1px solid var(--rule);padding:6px 12px;min-height:36px;border-radius:8px;font-size:.89rem;font-weight:550}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+button:hover:enabled{background:var(--wash);border-color:var(--faint)}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+header,nav,.legend,.tools,.transport,.controls,.stats,.subhead,#mapTools{display:flex;align-items:center}
+header,.subhead{justify-content:space-between}
+header{font-size:.88rem;border-bottom:1px solid var(--rule);padding:9px 0}
+nav{gap:9px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}nav span{color:var(--faint)}
+.tools{gap:3px}
+.plain{border-color:transparent;color:var(--blue);min-height:34px;font-size:.85rem;padding:5px 9px}
+.plain:hover:enabled{border-color:transparent}
+.intro{padding:19px 0 17px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+h1{font:500 clamp(27px,3.25vw,41px)/1.12 var(--serif);letter-spacing:-.024em}
+.intro p{color:var(--muted);margin-top:6px;font-size:.97rem}
+.legend{gap:19px;font-weight:540;font-size:.88rem;flex-shrink:0;padding-bottom:1px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:27px;height:23px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fixed{color:var(--blue)}.moving{color:var(--orange)}
+.exhibit{border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.views{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);
+ --height:clamp(432px,56svh,556px);height:var(--height)}
+.overview,.closeup,.pairs{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.overview{border-right:1px solid var(--rule)}
+.subhead{font-size:.91rem;font-weight:610;min-height:43px;padding:7px 17px 2px;gap:5px}
+.subhead h2{font:inherit}
+.note{color:var(--muted);font-size:.815rem;font-weight:450}
+.subhead .plain{padding:4px 5px;margin-right:-5px;min-height:31px}
+.diagram{position:relative;flex:1;min-height:0}
+canvas,#pairGraph{position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:pan-y}
+.right{display:grid;grid-template-rows:56% 44%;min-width:0;min-height:0}
+.closeup{border-bottom:1px solid var(--rule)}
+#focusLabel{font:normal 1.04rem var(--serif);margin-left:5px}
+#sceneText{min-height:48px;display:flex;align-items:center;line-height:1.35;font-size:.88rem;
+ padding:4px 16px 8px;color:var(--muted);justify-content:center;text-align:center}
+#grip{position:absolute;left:0;right:0;height:28px;touch-action:pan-x pinch-zoom;cursor:ns-resize}
+#pairGraph g[role=button]{cursor:pointer;outline:none}
+#pairGraph g[role=button]:focus-visible .hit{stroke:var(--blue);stroke-width:2;fill:var(--wash);fill-opacity:.38}
+.pairResult,#pairOutput{display:flex;justify-content:center;align-items:center;gap:clamp(12px,2vw,26px);
+ font:1.15rem/1.3 var(--serif);min-height:41px;margin-bottom:6px}
+#pairEquation{font-size:1.08rem}
+#pairOutput{gap:10px;font-weight:600;font-size:1.28rem;margin:0;min-height:0}
+.split{border-left:1px solid var(--rule);height:22px}
+#pairTip{font-size:.78rem;color:var(--muted);font-weight:450}
+#mapTools{gap:10px;padding:3px 15px 7px;min-height:44px}
+#mapTools input{min-width:40px;width:100%;flex:1}
+#mapStep{font-size:.82rem;min-width:86px;color:var(--blue);text-align:center}
+.transport{padding:14px 18px;gap:clamp(13px,2vw,28px);background:var(--wash);border-top:1px solid var(--rule)}
+.controls{gap:5px}
+.controls button{background:var(--bg);min-height:40px}
+.controls .primary{width:118px;min-width:118px;padding-inline:7px;white-space:nowrap;background:var(--button);border-color:var(--button);color:var(--onbutton)}
+.controls .primary:hover{background:var(--button);filter:brightness(1.1)}
+.icon{padding:6px;width:37px}
+.timeline{flex:1;min-width:0;position:relative;padding:0 6px 0 25px}
+.ticklabel{position:absolute;left:0;bottom:0;font:1rem/1.3 var(--serif);color:var(--muted)}
+.ticklabel sup{font-style:italic}
+#follow{gap:3px;margin-left:auto;margin-right:3px}
+.subhead .plain svg{width:15px}
+@media(max-width:930px){#follow svg,#make svg{display:none}.subhead .plain{font-size:.8rem}}
+@media(max-width:425px){#follow svg,#make svg{display:none}.subhead .plain{font-size:.77rem}.subhead{padding-inline:9px}}
+@media(max-width:355px){#follow{margin-right:0}.subhead .plain{padding-inline:2px;font-size:.72rem}#focusLabel{font-size:.9rem}}
+.scale{position:relative;margin:0 9px;height:23px}
+.scale button{position:absolute;transform:translateX(-50%);color:var(--muted);border:0;
+ min-height:0;padding:0;top:2px;border-radius:4px;width:clamp(21px,2.8vw,36px);font-size:.78rem;height:22px}
+.scale button:before{content:"";position:absolute;top:-6px;height:5px;width:1px;background:var(--faint)}
+.scale button[aria-current=true]{color:var(--blue);font-weight:750;background:var(--active)}
+.scale button:hover:enabled{background:var(--active)}
+#time{width:100%;margin:0;display:block;appearance:none;height:24px;background:transparent;touch-action:pan-y}
+#time::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--button) var(--amount),var(--rule) var(--amount));border-radius:3px}
+#time::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;box-shadow:0 0 0 1px var(--button);border:2px solid var(--bg);background:var(--button)}
+#time::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--button);border:2px solid var(--bg)}
+#time::-moz-range-track{height:4px;background:var(--rule)}
+#time::-moz-range-progress{height:4px;background:var(--button)}
+.stats{gap:18px;justify-content:space-between;min-width:260px}
+.stats span{display:block;font-size:.75rem;color:var(--muted);white-space:nowrap}
+.stats output{display:block;font:1.18rem/1.45 var(--serif);white-space:nowrap}
+.stats div:first-child{width:72px}.stats div:nth-child(2){width:70px}
+#readY{color:var(--orange)}#readCount{font-weight:bold}
+#explain{min-height:55px;padding:13px 5px 11px;font-size:.95rem}
+#explain strong{color:var(--blue);font-weight:610}
+details{border-top:1px solid var(--rule)}
+summary{font:1.23rem var(--serif);padding:16px 3px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:1.35rem system-ui;color:var(--blue)}
+details[open] summary::after{content:"−"}
+.text{max-width:780px;padding:2px 4px 22px;margin:auto}
+.text p{line-height:1.63;margin-bottom:10px}
+.math,.formula{font-family:var(--serif);font-size:1.13em}
+.formula{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin:16px auto;line-height:1.4;font-size:1.24rem}
+.mat{display:inline-grid;grid-template-columns:auto auto;column-gap:.65em;text-align:center;padding:1px .52em;border:solid currentColor;border-width:0 1.4px;border-radius:23%/50%;line-height:1.17;font-size:.94em;vertical-align:middle}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.28}
+.frac span:first-child{border-bottom:1px solid;padding-inline:4px}
+.text button{color:var(--blue)}sup,sub{line-height:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:810px) and (min-width:851px){
+ header{padding:4px 0}.intro{padding:11px 0 12px}h1{font-size:30px}.intro p{font-size:.91rem;margin-top:3px}
+ .views{--height:clamp(398px,calc(100svh - 272px),480px)}.transport{padding:10px 14px}
+ .subhead{min-height:36px;padding-top:3px}.pairResult{min-height:34px;margin-bottom:4px}
+ #sceneText{font-size:.825rem;min-height:43px}
+}
+@media(max-width:1040px){
+ .intro{display:block}.legend{margin-top:10px}.views{grid-template-columns:1.08fr 1fr}
+ .stats{min-width:220px;gap:10px}.stats div:first-child{width:60px}.stats div:nth-child(2){width:58px}
+ .subhead{padding-inline:13px}.controls{gap:4px}.transport{padding-inline:11px;gap:12px}
+ .subhead .note{font-size:.75rem}.pairResult{gap:12px}
+}
+@media(max-width:850px){
+ .views{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:clamp(345px,52vw,412px) 180px}
+ .right{display:contents}.pairs{grid-column:1/-1;border-top:1px solid var(--rule)}
+ .closeup{border:0}.subhead{min-height:39px}.subhead .note{display:none}
+ .transport{display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+ .timeline{grid-column:1/-1;grid-row:2}.stats{min-width:0;justify-content:flex-end;gap:20px}
+ .stats output{font-size:1.1rem}.stats div{width:auto!important}.intro{padding:13px 0}
+ #sceneText{font-size:.84rem;min-height:61px}.scale button{width:30px}
+}
+@media(max-width:640px){
+ body{padding-inline:11px}header{font-size:.79rem;padding:5px 0}
+ .tools .words{display:none}nav{gap:5px}
+ .legend{font-size:.8rem;gap:14px;margin-top:9px}.legend svg{width:21px;height:20px}
+ .intro p{font-size:.88rem;margin-top:5px}.intro{padding:13px 2px 11px}
+ .views,.exhibit{display:flex;flex-direction:column}
+ .views{display:contents}
+ .overview{height:clamp(284px,91vw,386px);border:0;order:1}
+ .transport{order:2;border-bottom:1px solid var(--rule);padding:9px 10px 10px;gap:4px}
+ .closeup{height:270px;order:3}.pairs{height:185px;order:4}
+ .stats{gap:13px;justify-content:space-around}.stats span{font-size:.68rem}
+ .stats output{font-size:1rem}.controls .primary{width:38px;min-width:38px;padding:6px 9px}
+ .controls .primary span{display:none}
+ .controls .icon{width:33px;min-height:37px}.controls button{min-height:37px}
+ #sceneText{font-size:.825rem;min-height:46px}
+ .scale button{width:7.8%;min-width:18px;height:24px}
+ .pairResult{min-height:37px;font-size:1rem}#pairEquation{font-size:.99rem}
+ #pairOutput{font-size:1.15rem}#pairTip{font-size:.73rem}
+ .subhead{min-height:35px}.subhead .note{display:inline}.note{font-size:.74rem}
+ #explain{font-size:.88rem}.text{font-size:.94rem}
+ summary{font-size:1.12rem}
+}
+@media(max-width:375px){
+ h1{font-size:24px}.stats{gap:6px}.stats output{font-size:.92rem}.stats span{font-size:.63rem}
+ .controls{gap:2px}.controls .icon{width:29px}.transport{padding-inline:6px}
+ #pairTip{display:none}.subhead{font-size:.84rem}.legend{font-size:.76rem}
+}
+@media(max-width:374px){
+ .overview .note{display:none}.overview .subhead{min-height:28px}
+ .closeup .subhead{padding-inline:8px}.closeup .plain{white-space:nowrap;font-size:.72rem;padding-inline:2px}
+ .closeup .subhead h2{font-size:0}#focusLabel{font-size:.95rem;margin-left:0}
+ 
+ .closeup:has(#mapTools:not([hidden])) h2{font-size:.8rem}
+ .pairs .subhead{padding-inline:9px}
+}
+@media(min-width:641px) and (max-width:770px){
+ .closeup .subhead .plain{font-size:.76rem;padding-inline:2px;white-space:nowrap}
+ .closeup .subhead h2{font-size:0}#focusLabel{font-size:.94rem;margin-left:0}
+ .closeup:has(#mapTools:not([hidden])) h2{font-size:.83rem}
+}
+</style>
+</head>
+<body>
+<header>
+ <nav aria-label="Breadcrumb"><a href="../../">Teaching resources</a><span aria-hidden="true">/</span><a href="../">Applets</a></nav>
+ <div class="tools">
+  <button class="plain" id="reset" title="Restore the opening example" aria-label="Reset example"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 2 8"/></svg><span class="words">Reset</span></button>
+  <button class="plain" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span class="words">Full screen</span></button>
+ </div>
+</header>
+<main>
+ <div class="intro">
+  <div><h1>When do horocycles meet?</h1>
+   <p>Move the line or choose a circle. A meeting needs the same point and the same arrow.</p>
+  </div>
+  <div class="legend"><span class="fixed"><svg viewBox="0 0 26 22"><path d="M1 19h24M13 19V3m-5 5 5-5 5 5"/></svg>Fixed horocycle</span>
+  <span class="moving"><svg viewBox="0 0 26 22"><path d="M1 3h24M13 3v16m-5-5 5 5 5-5"/></svg>Moving horocycle</span></div>
+ </div>
+ <noscript>Enable JavaScript to move the horocycles.</noscript>
+ <div class="exhibit">
+  <div class="views">
+   <section class="overview">
+    <div class="subhead"><h2>Ford circles</h2><span class="note">One period in the upper half-plane</span></div>
+    <div class="diagram"><canvas id="plane" role="img" aria-label="Ford circles and their inward normals. Choose the time and pair with the controls below."></canvas><div id="grip" aria-hidden="true"></div></div>
+   </section>
+   <div class="right">
+    <section class="closeup">
+     <div class="subhead"><h2><span id="focusTitle">Close-up</span> <span id="focusLabel"></span></h2>
+      <button class="plain" id="follow" title="Follow this downward arrow from height one"><svg viewBox="0 0 24 24"><path d="M12 3v17m-6-6 6 6 6-6"/></svg><span>Drop arrow</span></button>
+      <button class="plain" id="make"><svg viewBox="0 0 24 24"><path d="M4 17A8.5 8.5 0 1 1 20 12M15 10l5 3 2-6"/></svg><span>Form the circle</span></button>
+     </div>
+     <div class="diagram"><canvas id="detail" role="img" aria-label="Magnified view of the two directions"></canvas></div>
+     <div id="sceneText"></div>
+     <div id="mapTools" hidden>
+      <button id="mapPlay" class="plain">Pause</button>
+      <input id="angle" type="range" min="0" max="1000" value="0" aria-label="Bend the fixed line into the selected circle">
+      <span id="mapStep"></span>
+     </div>
+    </section>
+    <section class="pairs">
+     <div class="subhead"><h2 id="pairHeading">Inverse pairs</h2><span id="pairTip">Select either row</span></div>
+     <div class="diagram"><svg id="pairGraph" role="group" aria-label="Paired parameters on the two horocycles"></svg></div>
+     <div class="pairResult"><div id="pairOutput"></div><div class="split"></div><span id="pairEquation"></span></div>
+    </section>
+   </div>
+  </div>
+  <div class="transport">
+   <div class="controls">
+    <button id="play" class="primary" title="Play from time zero"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M6 3 21 12 6 21Z"/></svg><span>From start</span></button>
+    <button id="prev" class="icon" title="Previous meeting time" aria-label="Previous meeting time"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button id="next" class="icon" title="Next meeting time" aria-label="Next meeting time"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
+   <div class="timeline"><span class="ticklabel" title="The scale marks values of exp(t)"><i>e</i><sup>t</sup></span>
+    <input id="time" aria-label="Exponential of time, e to the t" type="range" min="1" max="13" step="0.001" value="7">
+    <div id="scale" class="scale" aria-label="Choose a denominator"></div>
+   </div>
+   <div class="stats">
+    <div><span>Time <i>t</i></span><output id="readT"></output></div>
+    <div><span>Height <i>e</i><sup>−2t</sup></span><output id="readY"></output></div>
+    <div><span>Meetings</span><output id="readCount"></output></div>
+   </div>
+  </div>
+ </div>
+ <p id="explain"></p>
+ <div id="announce" class="sr" aria-live="polite"></div>
+ <details>
+  <summary>Where do the circles and arrows come from?</summary>
+  <section class="text">
+   <p>Think of a point in the upper half-plane with a unit arrow attached to it. We identify arrows related by a modular transformation, carrying the direction along by its derivative. In particular, translating one unit to the right gives the same arrow on the modular surface.</p>
+   <p>Start with two copies of the line at height one. Give the <b class="fixed">fixed copy</b> upward normals and the <b class="moving">moving copy</b> downward normals. Follow the latter along vertical geodesics. In time <i>t</i> they travel hyperbolic distance <span class="math">2<i>t</i></span>, so their height becomes <span class="math"><i>e</i><sup>−2<i>t</i></sup></span>. The arrows in the picture show direction at a readable size.</p>
+   <p>Draw the images of the fixed line by all integer matrices of determinant one. Translations preserve it. For the other images choose the matrix sign so that <span class="math"><i>n</i> &gt; 0</span>. Then</p>
+   <div class="formula"><span>γ =</span><span class="mat"><i>m</i><i>b</i><i>n</i><i>r</i></span><span>with &nbsp;<i>mr</i> − <i>bn</i> = 1,</span></div>
+   <div class="formula"><span>γ(<i>z</i>) = </span><span class="frac"><span><i>m</i></span><span><i>n</i></span></span>−<span class="frac"><span>1</span><span><i>n</i>²(<i>z</i> + <i>r</i>/<i>n</i>)</span></span>.</div>
+   <p>As <span class="math"><i>z</i> = <i>x</i> + i</span> runs along the line, its image traces the Ford circle of diameter <span class="math">1/<i>n</i>²</span> tangent to the real axis at <span class="math"><i>m</i>/<i>n</i></span>, omitting the tangency point itself. Everything above the line goes inside the circle. That is why the blue arrows point inwards.</p>
+   <p>Choose <b>Drop arrow</b> to follow one moving point. Choose <b>Form the circle</b> to watch the inversion. In local coordinates <span class="math"><i>w</i> = <i>z</i> + <i>r</i>/<i>n</i></span> and <span class="math"><i>W</i> = <i>n</i>²(γ(<i>z</i>) − <i>m</i>/<i>n</i>)</span> the map is simply <span class="math"><i>W</i> = −1/<i>w</i></span>. The animation turns the arrow at i through half a turn by hyperbolic rotations. Intermediate frames illustrate the map while time stays fixed.</p>
+   <button data-demo="start">Watch from time zero</button>
+  </section>
+ </details>
+ <details>
+  <summary>Why does a crossing sometimes miss?</summary>
+  <section class="text">
+   <p>At height <span class="math">1/2</span>, the two largest circles touch at <span class="math"><i>x</i> = 1/2</span>. Their inward arrows point left and right. The moving arrow points down. Let it descend a little farther to height <span class="math">1/4</span>. It lands on the top of the circle over <span class="math">1/2</span>, where both arrows point down.</p>
+   <p>The top is the only place on a Ford circle with a downward normal. For a reduced fraction <span class="math"><i>m</i>/<i>n</i></span> its height is <span class="math">1/<i>n</i>²</span>. Equating heights gives all meeting times.</p>
+   <div class="formula"><span><i>e</i><sup>−2<i>t</i></sup> = 1/<i>n</i>²</span> ⇔ <span><i>t</i> = log <i>n</i>, &nbsp;<i>n</i> = 1, 2, 3, …</span></div>
+   <p>For a single downward arrow the starting coordinate determines its fate. A rational coordinate in lowest terms gives exactly one meeting. An irrational coordinate gives none.</p>
+   <button data-demo="miss">Height 1/2</button> <button data-demo="hit">Height 1/4</button>
+  </section>
+ </details>
+ <details>
+  <summary>Why are the two parameters inverses?</summary>
+  <section class="text">
+   <p>Write <span class="fixed math"><i>s</i></span> for the parameter along the fixed horocycle and <span class="moving math"><i>v</i></span> for the parameter along the moving one. Their horizontal coordinates are <span class="fixed math">−<i>s</i></span> and <span class="moving math"><i>v</i></span>, modulo one. The two rows in the pairing diagram list the parameters in increasing order. On a small screen they show just the numerators when space is tight.</p>
+   <p>For the selected circle, the transformation and the point it sends to the top are</p>
+   <div class="formula" id="mapExample"></div>
+   <p>The derivative <span class="math">γ′(<i>z</i>) = 1/(<i>nz</i> + <i>r</i>)²</span> turns up into down exactly when <span class="math"><i>nx</i> + <i>r</i> = 0</span>. Hence <span class="fixed math"><i>s</i> = <i>r</i>/<i>n</i></span>. The top lies at <span class="moving math"><i>v</i> = <i>m</i>/<i>n</i></span>. Since <span class="math"><i>mr</i> − <i>bn</i> = 1</span>, we get <span class="math"><i>m</i> = <i>r</i>*</span>, the multiplicative inverse of <i>r</i> modulo <i>n</i> for <i>n</i> ≥ 2. Conversely each inverse pair supplies an integer <i>b</i>.</p>
+   <p>There are <span class="math">φ(<i>n</i>)</span> choices per period. For prime <i>p</i> all <span class="math"><i>p</i> − 1</span> nonzero residues occur. Compare <button data-demo="seven">7</button> with <button data-demo="eight">8</button>.</p>
+   <p>The pairs are precisely the ones in a Kloosterman sum, whose terms are <span class="math">exp(2πi(<i>ar</i> + <i>br</i>*)/<i>n</i>)</span> for fixed integer frequencies <i>a</i> and <i>b</i>. See <a href="https://people.maths.bris.ac.uk/~majm/bib/oberwolfachreport.pdf#page=4">J. Marklof, equation (8) and the argument below it</a>.</p>
+  </section>
+ </details>
+ <details>
+  <summary>Matrix conventions</summary>
+  <section class="text">
+   <p>In <span class="math">SL₂(ℝ)/SL₂(ℤ)</span> represent <i>g</i>Γ by <span class="math"><i>g</i><sup>−1</sup>(i, ↑)</span> modulo Γ. Use</p>
+   <div class="formula">
+    <span class="fixed"><i>u</i>(<i>s</i>) = <span class="mat"><span>1</span><i>s</i><span>0</span><span>1</span></span></span>
+    <span class="moving"><i>l</i>(<i>v</i>) = <span class="mat"><span>1</span><span>0</span><i>v</i><span>1</span></span></span>
+    <span><i>a</i><sub><i>t</i></sub> = diag(<i>e</i><sup>−<i>t</i></sup>, <i>e</i><sup><i>t</i></sup>).</span>
+   </div>
+   <p>The inverse of <i>u</i>(<i>s</i>) takes (i, ↑) to <span class="fixed math">(−<i>s</i> + i, ↑)</span>. Apply the modular inversion <span class="math"><i>S</i>(<i>z</i>) = −1/<i>z</i></span> after the inverse of <i>a</i><sub><i>t</i></sub> <i>l</i>(<i>v</i>). This gives <span class="moving math">(<i>v</i> + i<i>e</i><sup>−2<i>t</i></sup>, ↓)</span>. Both parameters have period one.</p>
+  </section>
+ </details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const MAX=13, seq=k=>Array.from({length:k},(_,i)=>i+1), clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const PI=Math.PI, HALF=Math.SQRT2, gcd=(a,b)=>b ? gcd(b,a%b) : a;
+const sets=[[],[{r:0,m:0,b:-1}]];
+for(let n=2;n<=MAX;n++){
+ const units=seq(n-1).filter(k=>gcd(k,n)===1);
+ sets[n]=units.map(r=>{
+   const m=units.find(k=>r*k%n===1);
+   return {r,m,b:(r*m-1)/n};
+ });
+}
+const preferred=n=>sets[n].find(a=>a.m!==a.r && a.r+a.m!==n)||sets[n].find(a=>a.m!==a.r)||sets[n][Math.floor((sets[n].length-1)/2)];
+let q=7,n=7,pair=preferred(7),hover=null,mapping=false,phase=0,frame=0,mapFrame=0,paused=false;
+const frac=(k,d=n)=>d===1?'0':k+'/'+d, stamp=k=>k===1?'0':'log '+k;
+const active=()=>q===n, height=()=>1/(q*q);
+const base=()=>pair.m/n, source=()=>pair.r===0?0:1-pair.r/n;
+const dark=matchMedia('(prefers-color-scheme:dark)');
+let C;
+function colors(){
+ const css=getComputedStyle(document.documentElement);
+ C=Object.fromEntries('bg ink muted faint rule wash blue line disk active orange fire'.split(' ').map(k=>[k,css.getPropertyValue('--'+k).trim()]));
+}
+function view(canvas){
+ const W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(3,window.devicePixelRatio||1);
+ if(canvas.width!==Math.round(W*d)||canvas.height!==Math.round(H*d)){
+   canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);
+ }
+ const c=canvas.getContext('2d');
+ c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ c.lineCap='round';c.lineJoin='round';
+ return {c,W,H};
+}
+function line(c,x,y,X,Y,color,width=1,dash=[]){
+ c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.setLineDash([]);
+}
+function disk(c,x,y,r,fill,stroke,width=1){
+ c.beginPath();c.arc(x,y,r,0,2*PI);
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function label(c,str,x,y,color,size=15,align='center',bold=false,halo=true){
+ c.font=(bold?'bold ':'')+size+'px Georgia,serif';c.textAlign=align;c.textBaseline='middle';
+ if(halo){c.lineWidth=4;c.strokeStyle=C.bg;c.strokeText(str,x,y)}
+ c.fillStyle=color;c.fillText(str,x,y);
+}
+function arrow(c,x,y,dx,dy,len,color,w=2){
+ const a=Math.min(6.8,len*.36),b=a*.68,X=x+dx*len,Y=y+dy*len;
+ line(c,x,y,X,Y,color,w);
+ line(c,X,Y,X-a*dx-b*dy,Y-a*dy+b*dx,color,w);
+ line(c,X,Y,X-a*dx+b*dy,Y-a*dy-b*dx,color,w);
+}
+function shared(c,x,y,L){
+ arrow(c,x,y,0,1,L,C.bg,8);
+ arrow(c,x,y,0,1,L,C.blue,6);
+ arrow(c,x,y,0,1,L,C.fire,2.6);
+ disk(c,x,y,7.8,C.blue,C.bg,2);disk(c,x,y,4.4,C.fire,C.bg,1.5);
+}
+// One scale for both coordinates. The axis and the arrows use CSS pixels.
+let chart,dropFrame=0,dropPaused=false;
+function traceMap(c,X,Y,L){
+ // The affine changes to and from the two local frames are included here.
+ const a=phase*PI/2,s=Math.sin(a),u=Math.cos(a),K=L*Math.pow(n,-2*phase);
+ const center=source()+(base()-source())*phase;
+ const px=X(center),py=Y(K/L),dx=-2*u*s,dy=s*s-u*u;
+ c.save();c.beginPath();c.rect(0,0,c.canvas.clientWidth,Y(0));c.clip();
+ c.fillStyle=C.bg;c.globalAlpha=.75;c.fillRect(0,0,c.canvas.clientWidth,Y(0));c.globalAlpha=1;
+ const top=Y(1/(n*n));
+ line(c,12,top,c.canvas.clientWidth-12,top,C.orange,2);
+ arrow(c,X(base()),top,0,1,Math.min(22,L/(n*n)),C.orange,2.5);
+ if(s>.001){
+   const R=K/(2*s*s);
+   disk(c,px+dx*R,py+dy*R,R,null,C.blue,2.3);
+ }else line(c,0,py,c.canvas.clientWidth,py,C.blue,2.3);
+ for(let k=0;k<phase;k+=.035){
+   const x=X(source()+(base()-source())*k);
+   disk(c,x,Y(Math.pow(n,-2*k)),1.25,C.blue);
+ }
+ if(phase===1&&K>=22)shared(c,px,py,Math.min(24,K*.5));
+ else{
+   arrow(c,px,py,dx,dy,Math.min(27,K*.75),C.blue,2.8);
+   disk(c,px,py,5.4,phase===1?C.fire:C.blue,C.bg,1.5);
+ }
+ c.restore();
+}
+function overview(){
+ const {c,W,H}=view($('plane')),small=W<450;
+ const L=Math.min(W-(small?50:112),H-(small?63:77)),x0=(W-L)/2,y0=(H+L)/2+4;
+ const X=x=>x0+L*x,Y=y=>y0-L*y,top=Y(1),fall=Y(height()),at=base(),u=X(source()),v=X(at);
+ const margin=small?10:17,rad=Math.min(L*.003+2.4,4),objects=[];
+ chart={X,Y,L,y0,x0,fall,objects};
+ $('grip').style.top=(fall-14)+'px';
+ c.save();c.beginPath();c.rect(margin,0,W-2*margin,y0+.4);c.clip();
+ for(let d=1;d<=MAX;d++){
+   const R=L/(2*d*d);
+   for(let a=0;a<=d;a++){
+     if(gcd(d,a)!==1)continue;
+     const x=X(a/d),y=y0-R,sel=d===n&&pair.m===a,hot=hover&&hover.a===a&&hover.d===d;
+     const matched=d===q;
+     objects.push({a,d,x,y,R});
+     disk(c,x,y,R,sel||hot?C.active:C.disk,matched||hot||sel?C.blue:C.line,sel||hot?2.1:matched?1.6:R<5?.75:1.2);
+     if(R>14){
+       const count=R>90?16:R>40?8:R>26?6:4, len=clamp(R*.39,7,small?15:21);
+       for(let j=0;j<count;j++){
+         if(j===0&&matched)continue;
+         const a=j*2*PI/count,dx=Math.sin(a),dy=-Math.cos(a);
+         if(d>1&&R<25&&j!==0&&j!==count/2)continue;
+         if(q>2.7&&y+dy*R>fall-7&&d!==n)continue;
+         if(q<2.7&&Math.abs(y+dy*R-fall)<14)continue;
+         arrow(c,x+R*dx,y+R*dy,-dx,-dy,len,C.blue,R<22?1.25:1.7);
+       }
+     }
+   }
+ }
+ // The two copies at the cusp share y = 1 at t = 0.
+ line(c,margin,top,W-margin,top,C.blue,2.2);
+ const steps=small?7:10,right=u<W*.59;
+ for(let j=0;j<steps;j++){
+   const x=X((j+.5)/steps);
+   if(Math.abs(x-u)>19 && ((x-u)*(right?1:-1)<0 || Math.abs(x-u)>78))arrow(c,x,top,0,-1,small?14:17,C.blue,1.9);
+ }
+ if(n>1)line(c,v,top,v,fall,C.orange,1.3,[4,5]);
+ if(q===1)line(c,margin,top,W-margin,top,C.orange,2.4,[7,6]);
+ else line(c,margin,fall,W-margin,fall,C.fire,2.3);
+ const len=Math.min(small?15:19,fall===top?20:Math.max(0,y0-fall-2));
+ if(len>7)for(let j=0;j<steps;j++){
+   const x=X((j+.5)/steps);
+   if(Math.abs(x-v)>15 && (q<=2.7||Math.abs(x-W/2)>L*.29) && !objects.some(o=>o.d===q&&Math.abs(x-o.x)<14))arrow(c,x,fall,0,1,len,C.orange,1.9);
+ }
+ // At an ordinary crossing, the two normals differ.
+ for(const o of objects){
+   if(o.d>=q||o.R<16||q>2.7||dropFrame||dropPaused)continue;
+   const dy=(o.y-fall)/o.R,dx=Math.sqrt(Math.max(0,1-dy*dy));
+   for(const sign of [-1,1]){
+     const x=o.x+sign*dx*o.R;
+     if(x<X(0)-2||x>X(1)+2)continue;
+     disk(c,x,fall,2.2,C.ink,C.bg);
+     arrow(c,x,fall,-sign*dx,dy,Math.min(18,.61*o.R),C.blue,1.8);
+     if(len>7)arrow(c,x,fall,0,1,len,C.orange,1.8);
+   }
+ }
+ c.restore();
+ line(c,margin,y0,W-margin,y0,C.faint,1);
+ arrow(c,u,top,0,-1,small?21:25,C.blue,2.8);
+ disk(c,u,top,4.4,C.blue,C.bg,1.5);
+ label(c,'s = '+frac(pair.r),u+(right?11:-11),top-(small?18:22),C.blue,small?14:16,right?'left':'right',true);
+ if(!small&&x0>80){
+   label(c,'y = 1',margin+6,top-14,C.blue,15,'left');
+   if(q!==1&&fall-top>29)label(c,active()?'1/'+n*n:q===HALF?'1/2':height().toFixed(3),margin+6,fall-13,C.orange,14,'left');
+ }
+ for(const o of objects){
+   if(o.d!==q)continue;
+   const chosen=o.d===n&&o.a===pair.m;
+   if(chosen&&o.R>=12) shared(c,o.x,fall,Math.min(24,o.R*.9));
+   else{
+     disk(c,o.x,fall,chosen?rad+3.7:rad+1.4,chosen?C.blue:C.bg,chosen?C.bg:C.blue,chosen?2:1.4);
+     disk(c,o.x,fall,chosen?rad+.6:rad-.5,C.fire,chosen?C.bg:null,1.2);
+   }
+ }
+ if(!active()){
+   if(dropFrame||dropPaused){
+     line(c,v,top,v,fall,C.orange,2,[5,4]);
+     const xx=v>W*.56?v-11:v+11;
+     if(fall-top>44)label(c,'v = '+frac(pair.m),xx,fall-15,C.orange,16,v>W*.56?'right':'left',true);
+   }
+   disk(c,v,fall,4.2,C.orange,C.bg,1.5);
+   if(len>6)arrow(c,v,fall,0,1,len,C.orange,2.3);
+   disk(c,v,Y(1/(n*n)),4,null,C.blue,1.5);
+ }
+ // Use one set of ticks for the complete set of intersections in a period.
+ const ticks=n===1?[0,1]:[0,...sets[n].map(p=>p.r),n],space=L/n;
+ for(const k of ticks){
+   const chosen=k===pair.m,xx=X(k/n);
+   const text=k===0?'0':k===n?'1':frac(k);
+   if(space<29&&!chosen&&k!==0&&k!==n)continue;
+   if(!chosen&&Math.abs(xx-v)<27)continue;
+   line(c,xx,y0+1,xx,y0+5,chosen?C.orange:C.faint,chosen?2:1);
+   label(c,text,xx,y0+16,chosen?C.orange:C.muted,chosen?16:space<35?12:14,'center',chosen);
+ }
+ if(mapping)traceMap(c,X,Y,L);
+ if(hover&&!mapping&&hover.d>1){
+   const obj=objects.find(o=>o.d===hover.d&&o.a===hover.a);
+   if(obj){
+     const txt=hover.a+'/'+hover.d+'   ·   t = '+stamp(hover.d);
+     c.font='13px system-ui';const w=c.measureText(txt).width+18;
+     const x=clamp(obj.x,w/2+5,W-w/2-5),y=clamp(obj.y-obj.R-24,25,y0-52);
+     c.fillStyle=C.ink;c.beginPath();c.roundRect(x-w/2,y-13,w,26,6);c.fill();
+     c.textBaseline='middle';c.textAlign='center';c.fillStyle=C.bg;c.fillText(txt,x,y);
+   }
+ }
+}
+function closeup(){
+ const {c,W,H}=view($('detail'));
+ if(mapping){formation(c,W,H);return}
+ // Express the camera in units of a Ford diameter.
+ const h=height()*n*n,K=Math.min((H-17)/1.35,(H-44)/h),cx=W/2,axis=H-12;
+ const x=base(),top=axis-K,y=axis-h*K;
+ const X=a=>cx+(a-x)*n*n*K, radius=K/2;
+ const missed=n===2&&Math.abs(q-HALF)<1e-8;
+ // Include neighbouring circles so the lens can be located on the overview.
+ c.save();c.beginPath();c.rect(0,0,W,axis+.2);c.clip();
+ for(let d=1;d<=Math.max(MAX,n*6);d++){
+   const R=radius*(n/d)**2;
+   if(R<1.15)break;
+   const extent=(W/2+Math.sqrt(2*R*axis))/(n*n*K);
+   for(let a=Math.ceil((x-extent)*d);a<=Math.floor((x+extent)*d);a++){
+     if(gcd(Math.abs(a),d)!==1||d===n&&a===pair.m)continue;
+     const xx=X(a/d);
+     disk(c,xx,axis-R,R,C.disk,C.line,R<7?.65:1.05);
+   }
+ }
+ disk(c,cx,axis-radius,radius,C.active,C.blue,2.15);
+ const cy=axis-radius;
+ for(let j=1;j<12&&radius>8;j++){
+   if(radius<25&&j%3)continue;
+   const a=j*PI/6,dx=Math.sin(a),dy=-Math.cos(a);
+   if(h<1&&Math.abs(h-(1-dy)/2)<.095)continue;
+   arrow(c,cx+radius*dx,cy+radius*dy,-dx,-dy,Math.min(18,radius*.37),C.blue,1.8);
+ }
+ if(n===1){
+   line(c,0,top,W,top,C.blue,2.6);
+   for(let offset=-3;offset<=3;offset++)if(cx+offset*64>80)arrow(c,cx+offset*64,top,0,-1,17,C.blue,1.9);
+ }
+ line(c,cx,0,cx,axis,C.faint,1,[3,5]);
+ line(c,0,y,W,y,C.fire,2.35,n===1?[7,6]:[]);
+ const arrows=clamp(Math.floor(W/62),4,10);
+ for(let j=1;j<=arrows;j++){
+   for(const sign of [-1,1]){
+     const u=cx+sign*W*j/arrows;
+     if(u<12||u>W-12)continue;
+     if(h<1&&Math.abs(Math.abs(u-cx)-K*Math.sqrt(h*(1-h)))<25)continue;
+     arrow(c,u,y,0,1,Math.min(19,.6*(axis-y)),C.orange,2);
+   }
+ }
+ if(active())shared(c,cx,top,Math.min(32,K*.29));
+ else{
+   arrow(c,cx,top,0,1,Math.min(25,K*.32),C.blue,2.3);
+   disk(c,cx,top,4.4,C.blue,C.bg,1.5);
+   if(h<1){
+     for(const s of [1,-1]){
+       const dx=s*2*Math.sqrt(h*(1-h)),dy=2*h-1,u=cx+radius*dx;
+       arrow(c,u,y,-dx,dy,Math.min(29,.55*radius),C.blue,2.7);
+       arrow(c,u,y,0,1,Math.min(26,axis-y-2),C.orange,2.6);
+       disk(c,u,y,3.5,C.ink,C.bg,1.2);
+     }
+   }
+   if(missed){
+     for(const dx of [-1,1])arrow(c,cx,y,dx,0,35,C.blue,3);
+   }
+   if(h>1||h<.9){
+     arrow(c,cx,y,0,1,Math.min(24,(axis-y)*.8),C.orange,2.5);
+     disk(c,cx,y,3.8,C.fire,C.bg,1.4);
+   }
+ }
+ c.restore();
+ line(c,0,axis,W,axis,C.faint,1);
+ const tone=active()?C.ink:C.orange;
+ label(c,'y = '+(active()?(n===1?'1':'1/'+(n*n)):missed?'1/2':height().toFixed(4)),18,Math.max(11,y-15),tone,15,'left');
+ if(n>1&&h>1.6)label(c,'1/'+n*n,cx+radius+8,Math.min(top,axis-12),C.blue,14,'left');
+ if(n>1&&!active()&&h<.98)label(c,'1/'+n*n,cx+12,top-14,C.blue,14,'left');
+}
+// In source and target coordinates the map is w -> -1/w.
+// Interpolate in PSL(2,R) by rotations about i. Its unit normal is the
+// direction of i/(cos(a) - w sin(a))^2 at w = x + i.
+function formation(c,W,H){
+ const a=phase*PI/2,s=Math.sin(a),u=Math.cos(a),K=(H-14)*.69;
+ const X=W*.5,Y=(.58-.34*s*s)*H;
+ const image=x=>{
+   const d=u-s*x,D=d*d+s*s;
+   return [X+K*((u*x+s)*d-u*s)/D,Y+K*(1-1/D),-2*d*s/D,(s*s-d*d)/D];
+ };
+ if(s>.001){
+   const R=K/(2*s*s);
+   disk(c,X-2*u*s*R,Y+(s*s-u*u)*R,R,C.disk,C.blue,2.3);
+ }else{
+   c.fillStyle=C.disk;c.fillRect(0,0,W,Y);line(c,0,Y,W,Y,C.blue,2);
+ }
+ const xs=[-3,-2,-1.5,-1,-.65,-.32,.32,.65,1,1.5,2,3];
+ for(const x of xs){
+   const [px,py,dx,dy]=image(x);
+   if(px<2||px>W-2||py<2||py>H-2)continue;
+   const len=Math.min(19,K*.29/(Math.pow(u-s*x,2)+s*s));
+   if(len>5)arrow(c,px,py,dx,dy,len,C.blue,1.8);
+ }
+ if(phase===1){
+   line(c,0,Y+K,W,Y+K,C.faint);
+   line(c,0,Y,W,Y,C.orange,2,[6,5]);shared(c,X,Y,Math.min(31,K*.32));
+   label(c,'x = '+frac(pair.m),W-18,Y-14,C.orange,16,'right');
+ }else{
+   const [px,py,dx,dy]=image(0);
+   arrow(c,px,py,dx,dy,Math.min(33,K*.41),C.blue,3.2);disk(c,px,py,5,C.blue,C.bg,1.7);
+   if(phase<.05)label(c,'x = '+(pair.r?'−'+frac(pair.r):'0'),X,Y+21,C.blue,16);
+ }
+ $('mapStep').textContent=phase===0?'Line':phase===1?'Circle':Math.round(phase*180)+'° turn';
+}
+const NS='http://www.w3.org/2000/svg';
+function svg(parent,tag,attrs,txt){
+ const el=document.createElementNS(NS,tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(txt!=null)el.textContent=txt;
+ parent.append(el);return el;
+}
+let lastGraph='';
+function pairGraph(){
+ const g=$('pairGraph'),W=g.clientWidth,H=g.clientHeight,key=[W,H,n,pair.r,C.bg].join();
+ if(key===lastGraph)return;
+ lastGraph=key;
+ const keep=g.contains(document.activeElement)?document.activeElement.id:null;
+ g.replaceChildren();
+ const table=sets[n],small=W<385,lo=small?48:68,hi=W-(small?25:41);
+ const pitch=table.length<2?0:(hi-lo)/(n-2);
+ const pos=k=>table.length===1?W/2+10:lo+pitch*(k-1);
+ const y1=27,y2=H-27;
+ function text(x,y,txt,col,size=15,bold=false,parent=g){
+   svg(parent,'text',{x,y,fill:col,'text-anchor':'middle','dominant-baseline':'central',
+     'font-family':'Georgia,serif','font-size':size,'font-weight':bold?700:400},txt);
+ }
+ const fractionLabels=pitch>34||!pitch;
+ const topLabel=fractionLabels?'s':'r',bottomLabel=fractionLabels?'v':'r*';
+ text(small?17:24,y1,topLabel,C.blue,18,true);
+ text(small?17:24,y2,bottomLabel,C.orange,18,true);
+ if(table.length>1)for(const [y,color] of [[y1,C.blue],[y2,C.orange]]){
+   svg(g,'line',{x1:lo-10,x2:hi+10,y1:y,y2:y,stroke:color,'stroke-opacity':.45,'stroke-width':1.2});
+   for(let k=1;k<n;k++)if(gcd(k,n)>1)svg(g,'line',{x1:pos(k),x2:pos(k),y1:y-3,y2:y+3,stroke:C.faint,'stroke-width':1});
+ }
+ const mid=(y1+y2)*.5;
+ for(const p of [...table.filter(p=>p!==pair),pair]){
+   const a=pos(p.r),b=pos(p.m),sel=p===pair;
+   const d='M'+a+','+y1+' C'+a+','+mid+' '+b+','+mid+' '+b+','+y2;
+   if(sel)svg(g,'path',{d,fill:'none',stroke:C.bg,'stroke-width':6});
+   svg(g,'path',{d,fill:'none',stroke:sel?C.ink:C.faint,'stroke-width':sel?2.6:1.3,'stroke-opacity':sel?1:.72});
+ }
+ for(const row of [0,1]){
+   const y=row?y2:y1,col=row?C.orange:C.blue;
+   for(const el of table){
+     const p=row?table.find(a=>a.m===el.r):el;
+     const k=el.r,x=pos(k),sel=p===pair;
+     const b=svg(g,'g',{role:'button',id:'pick'+row+'-'+k,tabindex:0,'aria-pressed':String(sel),
+       'aria-label':(row?'Moving ':'Fixed ')+frac(k)+', paired with '+frac(row?p.r:p.m)});
+     const w=pitch?Math.min(51,pitch):51;
+     svg(b,'rect',{class:'hit',x:x-w/2,y:row?y-13:y-26,width:w,height:39,fill:'transparent',rx:5});
+     svg(b,'circle',{cx:x,cy:y,r:sel?6.5:4,fill:sel?col:C.bg,stroke:sel?C.bg:col,'stroke-width':1.7});
+     text(x,y+(row?17:-17),fractionLabels?frac(k):k,sel?col:C.muted,sel?16:14,sel,b);
+     const choose=()=>select(n,p);
+     b.onclick=choose;
+     b.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose()}};
+   }
+ }
+ if(keep)$(keep)?.focus({preventScroll:true});
+}
+function describe(){
+ const {r,m,b}=pair,exact=active(),count=Number.isInteger(q)?sets[q].length:0,miss=Math.abs(q-HALF)<1e-8;
+ const ht=Number.isInteger(q)?(q===1?'1':'1/'+q*q):miss?'1/2':height().toFixed(4);
+ const time=Number.isInteger(q)?stamp(q):Math.log(q).toFixed(4);
+ $('readCount').value=count;$('readT').value=time;$('readY').value=ht;
+ $('time').value=q;
+ $('time').style.setProperty('--amount',(q-1)*100/(MAX-1)+'%');
+ $('time').setAttribute('aria-valuetext','Time '+time+', '+count+' meetings');
+ for(const b of $('scale').children)b.setAttribute('aria-current',String(q===+b.textContent));
+ $('prev').disabled=q<=1;$('next').disabled=q>=MAX;
+ $('follow').hidden=mapping||n===1;
+ $('follow').querySelector('span').textContent=dropFrame?'Pause':dropPaused?'Resume':'Drop arrow';
+ $('focusTitle').textContent=mapping?'Change of coordinates':'Close-up';
+ $('focusLabel').textContent=mapping?'':'x = '+frac(m);
+ $('make').querySelector('span').textContent=mapping?'Back to time':'Form the circle';
+ $('make').setAttribute('aria-pressed',String(mapping));
+ $('mapTools').hidden=!mapping;$('sceneText').hidden=mapping;
+ $('sceneText').textContent=n===1?'The inversion at i flips the upward arrow. The endpoints 0 and 1 represent one meeting.':
+   exact?'At the top, both arrows point down. The two colours mark one direction.':
+   miss?'The blue arrows point left and right. The orange arrow points down.':
+   height()*n*n>1?'The line is still above this circle. Its highest point is at height 1/'+n*n+'.':
+   'The line crosses the circle twice. At both crossings the blue arrow tilts away from vertical.';
+ $('pairHeading').textContent=n===1?'The initial pair':(exact?'Inverse pairs':'Pairs at log '+n)+(exact?' modulo '+n:'');
+ $('pairTip').textContent=sets[n].length===1?'':exact?'Select either row':'Select a pair to meet';
+ $('pairOutput').innerHTML='<span class="fixed">'+frac(r)+'</span> ↔ <span class="moving">'+frac(m)+'</span>';
+ $('pairEquation').textContent=n===1?'t = 0':r+' × '+m+' ≡ 1 (mod '+n+')';
+ let caption;
+ if(mapping)caption='<strong>Follow the blue arrow.</strong> In local coordinates the map is a half-turn about i. It bends the fixed line into the Ford circle over '+frac(m)+'. Time is paused.';
+ else if(dropFrame||dropPaused)caption='<strong>Follow x = '+frac(m)+'.</strong> This arrow travels straight down. Its unique meeting is at t = log '+n+', when it reaches height 1/'+n*n+'.';
+ else if(q===1)caption='<strong>Time zero.</strong> The two lines coincide, but the arrows point in opposite directions. The blue circle over 0 gives one matching arrow per period.';
+ else if(miss)caption='<strong>A crossing without a meeting.</strong> Watch the downward arrow at x = 1/2. It has to travel farther, to the top of the smaller circle.';
+ else if(!exact)caption='<strong>Between meeting times.</strong> The orange line passes through blue circles, but no top is at this height. The next meeting is at t = log '+Math.ceil(q)+'.';
+ else if(n===2)caption='<strong>First positive meeting.</strong> The arrow over 1/2 reaches height 1/4. Here it agrees with the inward normal at the very top of the circle.';
+ else caption='<strong>'+frac(r)+' meets '+frac(m)+'.</strong> The fixed parameter s = '+frac(r)+' sits at x = −'+frac(r)+' ≡ '+frac(n-r)+' (mod 1). Its blue arrow maps to the top over '+frac(m)+'.';
+ $('explain').innerHTML=caption;
+ $('mapExample').innerHTML='<span>γ =</span><span class="mat"><span>'+m+'</span><span>'+b+'</span><span>'+n+'</span><span>'+r+'</span></span><span class="fixed">'+(r?'(−'+frac(r)+' + i, ↑)':'(i, ↑)')+'</span> ↦ <span class="moving">'+(m?'('+frac(m)+' + i/'+n*n+', ↓)':'(i, ↓)')+'</span>';
+ $('detail').setAttribute('aria-label',mapping?'A half-turn about i changes the fixed line into the Ford circle.':$('sceneText').textContent);
+ if(exact)$('announce').textContent='Time '+time+'. '+count+' meeting'+(count===1?'':'s')+'. Fixed '+frac(r)+' meets moving '+frac(m)+'.';
+}
+function render(){describe();overview();closeup();pairGraph()}
+function playLabel(){
+ const label=frame?'Pause':paused?'Resume':'From start';
+ $('play').querySelector('span').textContent=label;
+ $('play').querySelector('path').setAttribute('d',frame?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3 21 12 6 21Z');
+ $('play').title=frame?'Pause':paused?'Resume':'Play from time zero';
+ $('play').setAttribute('aria-label',$('play').title);
+}
+function stop(resume=false){
+ cancelAnimationFrame(frame);frame=0;paused=resume;playLabel();
+ cancelAnimationFrame(dropFrame);dropFrame=0;dropPaused=false;
+ cancelAnimationFrame(mapFrame);mapFrame=0;mapping=false;hover=null;
+}
+function setQ(value,p=null){
+ q=clamp(value,1,MAX);
+ const d=q>1?Math.max(2,Math.round(q)):1;
+ if(n!==d||p){n=d;pair=p||preferred(n)}
+ render();
+}
+function select(d,p){stop();setQ(d,p)}
+function sweep(){
+ const stops=[1,HALF,...seq(MAX).slice(1)];
+ let start=paused?q:1;
+ stop();
+ let seg=stops.findIndex(x=>x>start);
+ if(seg<0){start=1;seg=1}
+ let time=null,hold=stops.includes(start)?(start===1?2250:1200):0;
+ setQ(start);
+ function tick(now){
+   if(document.hidden){time=null;frame=requestAnimationFrame(tick);return}
+   if(time===null)time=now;
+   const dt=now-time-hold;
+   if(dt>=0){
+     const end=stops[seg],duration=end<=2?1950:end<=5?1650:1200;
+     if(dt>=duration){
+       setQ(end);seg++;
+       if(seg===stops.length){stop();return}
+       start=end;time=now;hold=end<=2?2800:end===5||end===7?2300:1400;
+     }else{
+       const f=dt/duration;
+       setQ(start+(end-start)*f);
+     }
+   }
+   frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);playLabel();
+}
+function rotate(){
+ if(phase===1)phase=0;
+ const from=phase;
+ let start=null;
+ $('mapPlay').textContent='Pause';
+ function tick(now){
+   if(start===null)start=now;
+   phase=clamp(from+(now-start-(from===0?750:0))/4400,0,1);
+   $('angle').value=Math.round(phase*1000);overview();closeup();
+   if(phase<1)mapFrame=requestAnimationFrame(tick);
+   else{mapFrame=0;$('mapPlay').textContent='Replay'}
+ }
+ mapFrame=requestAnimationFrame(tick);
+}
+$('follow').onclick=()=>{
+ if(dropFrame){cancelAnimationFrame(dropFrame);dropFrame=0;dropPaused=true;render();return}
+ const from=dropPaused?Math.log(q):0;
+ let start=null;
+ stop();
+ function step(now){
+   if(start===null)start=now;
+   const t=from+Math.max(0,now-start-(from===0?700:0))/3000*Math.log(n)/2;
+   if(t>=Math.log(n)){dropFrame=0;q=n;render();return}
+   q=Math.exp(t);
+   render();dropFrame=requestAnimationFrame(step);
+ }
+ dropFrame=requestAnimationFrame(step);
+};
+$('make').onclick=()=>{
+ const enable=!mapping;stop();
+ if(enable){
+   mapping=true;phase=0;$('angle').value=0;
+   q=n;render();rotate();
+ }else render();
+};
+$('mapPlay').onclick=()=>{
+ if(mapFrame){cancelAnimationFrame(mapFrame);mapFrame=0;$('mapPlay').textContent='Play'}
+ else rotate();
+};
+$('angle').oninput=()=>{
+ cancelAnimationFrame(mapFrame);mapFrame=0;
+ phase=+$('angle').value/1000;$('mapPlay').textContent=phase===1?'Replay':'Play';overview();closeup();
+};
+$('play').onclick=()=>{if(frame)stop(true);else sweep()};
+$('reset').onclick=()=>select(7,preferred(7));
+$('prev').onclick=()=>select(Math.ceil(q)-1);
+$('next').onclick=()=>select(Math.floor(q)+1);
+for(const k of seq(MAX)){
+ const b=document.createElement('button');b.textContent=k;
+ b.title='t = '+stamp(k)+' · '+sets[k].length+' meeting'+(sets[k].length===1?'':'s');
+ b.setAttribute('aria-label',b.title);b.style.left=(k-1)*100/(MAX-1)+'%';
+ b.onclick=()=>select(k);$('scale').append(b);
+}
+function scrub(v){
+ const closest=Math.round(v);
+ if(Math.abs(v-closest)<.037)return closest;
+ return Math.abs(v-HALF)<.022?HALF:v;
+}
+$('time').oninput=()=>{stop();setQ(scrub(+$('time').value))};
+$('time').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();
+ const f=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1;
+ stop();setQ(clamp(Math.round((q+.05*f)*1000)/1000,1,MAX));
+};
+function objectAt(x,y){
+ const {y0,objects}=chart;
+ if(y>y0+4){
+   const o=objects.find(o=>o.d===n&&Math.abs(o.x-x)<14);
+   return o||null;
+ }
+ let closest=null,dist=Infinity;
+ for(const o of objects){
+   const edge=Math.hypot(o.x-x,o.y-y)-o.R;
+   if(edge<=0)return o;
+   if(edge<dist&&edge<5&&o.R>1){dist=edge;closest=o}
+ }
+ return closest;
+}
+const plane=$('plane'), surface=plane.parentElement;
+let drag=null;
+function local(e){const b=plane.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+surface.onpointerdown=e=>{
+ if(e.button!==0)return;
+ const [x,y]=local(e);
+ drag={x,y,id:e.pointerId,moved:false,near:Math.abs(y-chart.fall)<14};
+ surface.setPointerCapture(e.pointerId);
+};
+surface.onpointermove=e=>{
+ const [x,y]=local(e);
+ if(drag){
+   if(drag.near&&Math.abs(drag.y-y)>3)drag.moved=true;
+   if(drag.moved){
+     stop();setQ(scrub(Math.sqrt(chart.L/Math.max(.1,chart.y0-y))));
+   }
+   return;
+ }
+ if(e.pointerType!=='mouse'||frame||dropFrame||mapping)return;
+ const o=objectAt(x,y);
+ plane.style.cursor=Math.abs(chart.fall-y)<11?'ns-resize':o?'pointer':'default';
+ if(hover?.a!==o?.a||hover?.d!==o?.d){hover=o;overview()}
+};
+surface.onpointerup=e=>{
+ if(!drag)return;
+ const [x,y]=local(e);
+ if(!drag.moved&&Math.hypot(drag.x-x,drag.y-y)<7){
+   const hit=chart.objects.find(a=>a.d===n&&Math.abs(x-a.x)<=Math.min(chart.L/n*.48,10)&&Math.abs(y-a.y+a.R)<8);
+   const o=hit||objectAt(x,y);
+   if(o)select(o.d,sets[o.d].find(a=>a.m===o.a%o.d));
+ }
+ drag=null;
+};
+surface.onlostpointercapture=()=>drag=null;
+surface.onpointerleave=()=>{hover=null;overview()};
+
+for(const b of document.querySelectorAll('[data-demo]')){
+ b.onclick=()=>{
+   const action=b.dataset.demo;
+   if(action==='start'){stop();sweep()}
+   else select(({miss:HALF,hit:2,seven:7,eight:8})[action]);
+   document.querySelector('.exhibit').scrollIntoView({block:'start'});
+ };
+}
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>{
+ const text=document.fullscreenElement?'Exit full screen':'Full screen';
+ $('full').title=text;$('full').setAttribute('aria-label',text);$('full').querySelector('span').textContent=text;
+});
+dark.addEventListener('change',()=>{colors();render()});
+colors();playLabel();render();
+const resize=new ResizeObserver(()=>{overview();closeup();pairGraph()});
+for(const d of document.querySelectorAll('.diagram'))resize.observe(d);
+</script>
+</body>
+</html>
