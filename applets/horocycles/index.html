@@ -183,6 +183,13 @@ details[open] summary::after{content:"−"}
  .closeup .subhead h2{font-size:0}#focusLabel{font-size:.94rem;margin-left:0}
  .closeup:has(#mapTools:not([hidden])) h2{font-size:.83rem}
 }
+/* Keep the camera in place when the caption changes to a scrubber. */
+.closeup{--under:51px}
+#sceneText,#mapTools{flex:0 0 var(--under);min-height:var(--under)}
+@media(max-height:810px) and (min-width:851px){.closeup{--under:48px}}
+@media(max-width:850px){.closeup{--under:61px}}
+@media(max-width:640px){.closeup{--under:49px}}
+@media(max-width:375px){.closeup{--under:61px}}
 </style>
 </head>
 <body>
@@ -354,8 +361,25 @@ function shared(c,x,y,L){
  arrow(c,x,y,0,1,L,C.fire,2.6);
  disk(c,x,y,7.8,C.blue,C.bg,2);disk(c,x,y,4.4,C.fire,C.bg,1.5);
 }
+function smooth(a,b,x){
+ const t=clamp((x-a)/(b-a),0,1);
+ return t*t*(3-2*t);
+}
+// A hollow dot records the location of a crossing.
+function crossing(c,x,y,opacity=1){
+ c.save();c.globalAlpha*=opacity;
+ disk(c,x,y,3,C.bg,C.ink,1.3);
+ c.restore();
+}
+function downward(c,x,y,len,w=1.9){
+ // Keep the line intact where the arrow starts.
+ c.save();c.beginPath();c.rect(x-10,y+1.2,20,len+3);c.clip();
+ arrow(c,x,y,0,1,len,C.bg,w+1.8);
+ c.restore();
+ arrow(c,x,y,0,1,len,C.orange,w);
+}
 // One scale for both coordinates. The axis and the arrows use CSS pixels.
-let chart,dropFrame=0,dropPaused=false;
+let chart,dropFrame=0,dropPaused=false,fadeFrame=0,restored=1;
 function traceMap(c,X,Y,L){
  // The affine changes to and from the two local frames are included here.
  const a=phase*PI/2,s=Math.sin(a),u=Math.cos(a),K=L*Math.pow(n,-2*phase);
@@ -385,6 +409,8 @@ function overview(){
  const {c,W,H}=view($('plane')),small=W<450;
  const L=Math.min(W-(small?50:112),H-(small?63:77)),x0=(W-L)/2,y0=(H+L)/2+4;
  const X=x=>x0+L*x,Y=y=>y0-L*y,top=Y(1),fall=Y(height()),at=base(),u=X(source()),v=X(at);
+ const following=!!dropFrame||dropPaused;
+ const focus=following||active();
  const margin=small?10:17,rad=Math.min(L*.003+2.4,4),objects=[];
  chart={X,Y,L,y0,x0,fall,objects};
  $('grip').style.top=(fall-14)+'px';
@@ -400,11 +426,11 @@ function overview(){
      if(R>14){
        const count=R>90?16:R>40?8:R>26?6:4, len=clamp(R*.39,7,small?15:21);
        for(let j=0;j<count;j++){
-         if(j===0&&matched)continue;
-         const a=j*2*PI/count,dx=Math.sin(a),dy=-Math.cos(a);
+         if(j===0&&matched&&sel)continue;
+         if(d===1&&j===(a===0?count/4:3*count/4))continue;
+         const theta=j*2*PI/count,dx=Math.sin(theta),dy=-Math.cos(theta);
          if(d>1&&R<25&&j!==0&&j!==count/2)continue;
-         if(q>2.7&&y+dy*R>fall-7&&d!==n)continue;
-         if(q<2.7&&Math.abs(y+dy*R-fall)<14)continue;
+         if(d>1&&R<=50&&dy>.5)continue;
          arrow(c,x+R*dx,y+R*dy,-dx,-dy,len,C.blue,R<22?1.25:1.7);
        }
      }
@@ -412,36 +438,46 @@ function overview(){
  }
  // The two copies at the cusp share y = 1 at t = 0.
  line(c,margin,top,W-margin,top,C.blue,2.2);
- const steps=small?7:10,right=u<W*.59;
+ const steps=small?7:10;
  for(let j=0;j<steps;j++){
    const x=X((j+.5)/steps);
-   if(Math.abs(x-u)>19 && ((x-u)*(right?1:-1)<0 || Math.abs(x-u)>78))arrow(c,x,top,0,-1,small?14:17,C.blue,1.9);
+   if(!focus||Math.abs(x-u)>7)arrow(c,x,top,0,-1,small?13:16,C.blue,1.9);
  }
- if(n>1)line(c,v,top,v,fall,C.orange,1.3,[4,5]);
+ if(n>1&&focus)line(c,v,top,v,fall,C.orange,following?2:1.3,[4,5]);
  if(q===1)line(c,margin,top,W-margin,top,C.orange,2.4,[7,6]);
  else line(c,margin,fall,W-margin,fall,C.fire,2.3);
- const len=Math.min(small?15:19,fall===top?20:Math.max(0,y0-fall-2));
- if(len>7)for(let j=0;j<steps;j++){
-   const x=X((j+.5)/steps);
-   if(Math.abs(x-v)>15 && (q<=2.7||Math.abs(x-W/2)>L*.29) && !objects.some(o=>o.d===q&&Math.abs(x-o.x)<14))arrow(c,x,fall,0,1,len,C.orange,1.9);
+ // Each sample labels one vertical geodesic. Neither crossing positions
+ // nor a change in the selected denominator can move an arrow sideways.
+ const room=y0-fall, len=Math.min(small?15:19,.70*room);
+ const spacing=L<300?2:1;
+ c.save();c.globalAlpha=smooth(6,22,room);
+ for(let j=1;j<10;j+=spacing){
+   const x=X(j/10);
+   if(following&&Math.abs(x-v)<.01)continue;
+   downward(c,x,fall,len,small?1.65:1.9);
  }
- // At an ordinary crossing, the two normals differ.
+ c.restore();
+ // Keep the horizontal normals visible when the line passes over them.
+ for(const dx of [-1,1])arrow(c,X(.5),Y(.5),dx,0,small?15:21,C.blue,2.2);
+ // Only the small hollow marks slide along circle boundaries. At a
+ // summit a two-colour mark will take their place.
  for(const o of objects){
-   if(o.d>=q||o.R<16||q>2.7||dropFrame||dropPaused)continue;
-   const dy=(o.y-fall)/o.R,dx=Math.sqrt(Math.max(0,1-dy*dy));
+   if(o.d>=q||o.R<14)continue;
+   const dy=(o.y-fall)/o.R,dx=o.R*Math.sqrt(Math.max(0,1-dy*dy));
+   const opacity=smooth(3,10,dx)*smooth(18,46,room);
+   if(!opacity)continue;
    for(const sign of [-1,1]){
-     const x=o.x+sign*dx*o.R;
-     if(x<X(0)-2||x>X(1)+2)continue;
-     disk(c,x,fall,2.2,C.ink,C.bg);
-     arrow(c,x,fall,-sign*dx,dy,Math.min(18,.61*o.R),C.blue,1.8);
-     if(len>7)arrow(c,x,fall,0,1,len,C.orange,1.8);
+     const x=o.x+sign*dx;
+     if(x>=X(0)-.1&&x<=X(1)+.1)crossing(c,x,fall,opacity);
    }
  }
  c.restore();
  line(c,margin,y0,W-margin,y0,C.faint,1);
- arrow(c,u,top,0,-1,small?21:25,C.blue,2.8);
- disk(c,u,top,4.4,C.blue,C.bg,1.5);
- label(c,'s = '+frac(pair.r),u+(right?11:-11),top-(small?18:22),C.blue,small?14:16,right?'left':'right',true);
+ if(focus){
+   arrow(c,u,top,0,-1,small?17:22,C.blue,2.8);
+   disk(c,u,top,4.4,C.blue,C.bg,1.5);
+   label(c,'s = '+frac(pair.r),clamp(u,37,W-37),top-(small?26:33),C.blue,small?14:16,'center',true);
+ }
  if(!small&&x0>80){
    label(c,'y = 1',margin+6,top-14,C.blue,15,'left');
    if(q!==1&&fall-top>29)label(c,active()?'1/'+n*n:q===HALF?'1/2':height().toFixed(3),margin+6,fall-13,C.orange,14,'left');
@@ -455,16 +491,15 @@ function overview(){
      disk(c,o.x,fall,chosen?rad+.6:rad-.5,C.fire,chosen?C.bg:null,1.2);
    }
  }
- if(!active()){
-   if(dropFrame||dropPaused){
-     line(c,v,top,v,fall,C.orange,2,[5,4]);
-     const xx=v>W*.56?v-11:v+11;
-     if(fall-top>44)label(c,'v = '+frac(pair.m),xx,fall-15,C.orange,16,v>W*.56?'right':'left',true);
-   }
+ if(following&&!active()){
+   const xx=v>W*.56?v-11:v+11;
+   if(fall-top>44)label(c,'v = '+frac(pair.m),xx,fall-15,C.orange,16,v>W*.56?'right':'left',true);
+   c.save();c.globalAlpha=smooth(3,10,room);
+   downward(c,v,fall,len,2.6);
+   c.restore();
    disk(c,v,fall,4.2,C.orange,C.bg,1.5);
-   if(len>6)arrow(c,v,fall,0,1,len,C.orange,2.3);
-   disk(c,v,Y(1/(n*n)),4,null,C.blue,1.5);
  }
+ if(!active())disk(c,v,Y(1/(n*n)),4,null,C.blue,1.5);
  // Use one set of ticks for the complete set of intersections in a period.
  const ticks=n===1?[0,1]:[0,...sets[n].map(p=>p.r),n],space=L/n;
  for(const k of ticks){
@@ -487,16 +522,18 @@ function overview(){
    }
  }
 }
-function closeup(){
- const {c,W,H}=view($('detail'));
- if(mapping){formation(c,W,H);return}
- // Express the camera in units of a Ford diameter.
- const h=height()*n*n,K=Math.min((H-17)/1.35,(H-44)/h),cx=W/2,axis=H-12;
- const x=base(),top=axis-K,y=axis-h*K;
- const X=a=>cx+(a-x)*n*n*K, radius=K/2;
- const missed=n===2&&Math.abs(q-HALF)<1e-8;
- // Include neighbouring circles so the lens can be located on the overview.
- c.save();c.beginPath();c.rect(0,0,W,axis+.2);c.clip();
+// A fixed local frame keeps all the normals still while the red line
+// passes the summit. Zoom out only when following a high starting point.
+function lens(H){
+ const axis=H-12,h=height()*n*n;
+ const limit=n>=3?(n/(n-.5))**2:1;
+ const full=Math.min((H-17)/1.35,(axis-30)/limit);
+ const K=Math.min(full,(axis-22-8/Math.sqrt(Math.max(1,h)))/h);
+ return {axis,h,K,top:axis-K,y:axis-h*K};
+}
+function neighbours(c,W,axis,K,opacity){
+ const radius=K/2,cx=W/2,X=a=>cx+(a-base())*n*n*K,x=base();
+ c.save();c.globalAlpha*=opacity;
  for(let d=1;d<=Math.max(MAX,n*6);d++){
    const R=radius*(n/d)**2;
    if(R<1.15)break;
@@ -507,47 +544,58 @@ function closeup(){
      disk(c,xx,axis-R,R,C.disk,C.line,R<7?.65:1.05);
    }
  }
- disk(c,cx,axis-radius,radius,C.active,C.blue,2.15);
- const cy=axis-radius;
- for(let j=1;j<12&&radius>8;j++){
-   if(radius<25&&j%3)continue;
+ c.restore();
+}
+function closeup(){
+ const {c,W,H}=view($('detail'));
+ const {axis,h,K,top,y}=lens(H),cx=W/2,radius=K/2,cy=axis-radius;
+ // Return to the same camera and drawing as in the regular close-up.
+ // Only the neighbouring circles stay paler after the construction.
+ if(mapping){
+   $('focusTitle').textContent=phase===1?'Close-up':'Change of coordinates';
+   $('focusLabel').textContent=phase===1?'x = '+frac(pair.m):'';
+ }
+ if(mapping&&phase<1){
+   formation(c,W,H,K,top);
+   return;
+ }
+ const reveal=mapping?restored:1;
+ if(reveal>0){
+   c.save();c.beginPath();c.rect(0,0,W,axis+.2);c.clip();
+   neighbours(c,W,axis,K,mapping ? .63*reveal : 1);
+   c.restore();
+ }
+ if(mapping)$('mapStep').textContent='Circle';
+ const missed=n===2&&Math.abs(q-HALF)<1e-8;
+ c.save();c.beginPath();c.rect(0,0,W,axis+.2);c.clip();
+ disk(c,cx,cy,radius,C.active,C.blue,2.15);
+ for(let j=1;j<12;j++){
    const a=j*PI/6,dx=Math.sin(a),dy=-Math.cos(a);
-   if(h<1&&Math.abs(h-(1-dy)/2)<.095)continue;
+   c.save();c.globalAlpha=smooth(5,14,radius)*(j%3?smooth(16,31,radius):1);
    arrow(c,cx+radius*dx,cy+radius*dy,-dx,-dy,Math.min(18,radius*.37),C.blue,1.8);
+   c.restore();
  }
  if(n===1){
    line(c,0,top,W,top,C.blue,2.6);
    for(let offset=-3;offset<=3;offset++)if(cx+offset*64>80)arrow(c,cx+offset*64,top,0,-1,17,C.blue,1.9);
  }
  line(c,cx,0,cx,axis,C.faint,1,[3,5]);
- line(c,0,y,W,y,C.fire,2.35,n===1?[7,6]:[]);
- const arrows=clamp(Math.floor(W/62),4,10);
- for(let j=1;j<=arrows;j++){
-   for(const sign of [-1,1]){
-     const u=cx+sign*W*j/arrows;
-     if(u<12||u>W-12)continue;
-     if(h<1&&Math.abs(Math.abs(u-cx)-K*Math.sqrt(h*(1-h)))<25)continue;
-     arrow(c,u,y,0,1,Math.min(19,.6*(axis-y)),C.orange,2);
-   }
+ if(!active()){
+   arrow(c,cx,top,0,1,Math.min(25,K*.32),C.blue,2.3);
+   disk(c,cx,top,4.4,C.blue,C.bg,1.5);
+ }
+ movingLine(c,W,axis,y);
+ // The two unit-diameter circles always meet at (1/2,1/2).
+ if(n===2&&axis-2*K>-5){
+   for(const dx of [-1,1])arrow(c,cx,axis-2*K,dx,0,35,C.blue,2.8);
  }
  if(active())shared(c,cx,top,Math.min(32,K*.29));
  else{
-   arrow(c,cx,top,0,1,Math.min(25,K*.32),C.blue,2.3);
-   disk(c,cx,top,4.4,C.blue,C.bg,1.5);
+   downward(c,cx,y,Math.min(24,(axis-y)*.8),2.5);
+   disk(c,cx,y,3.8,C.fire,C.bg,1.4);
    if(h<1){
-     for(const s of [1,-1]){
-       const dx=s*2*Math.sqrt(h*(1-h)),dy=2*h-1,u=cx+radius*dx;
-       arrow(c,u,y,-dx,dy,Math.min(29,.55*radius),C.blue,2.7);
-       arrow(c,u,y,0,1,Math.min(26,axis-y-2),C.orange,2.6);
-       disk(c,u,y,3.5,C.ink,C.bg,1.2);
-     }
-   }
-   if(missed){
-     for(const dx of [-1,1])arrow(c,cx,y,dx,0,35,C.blue,3);
-   }
-   if(h>1||h<.9){
-     arrow(c,cx,y,0,1,Math.min(24,(axis-y)*.8),C.orange,2.5);
-     disk(c,cx,y,3.8,C.fire,C.bg,1.4);
+     const dx=K*Math.sqrt(h*(1-h));
+     for(const sign of [-1,1])crossing(c,cx+sign*dx,y,smooth(4,10,dx));
    }
  }
  c.restore();
@@ -557,39 +605,51 @@ function closeup(){
  if(n>1&&h>1.6)label(c,'1/'+n*n,cx+radius+8,Math.min(top,axis-12),C.blue,14,'left');
  if(n>1&&!active()&&h<.98)label(c,'1/'+n*n,cx+12,top-14,C.blue,14,'left');
 }
+function movingLine(c,W,axis,y){
+ const cx=W/2,step=W/clamp(Math.floor(W/62),4,10);
+ line(c,0,y,W,y,C.fire,2.35,n===1?[7,6]:[]);
+ for(let j=1;j*step<cx-12;j++)
+   for(const sign of [-1,1])downward(c,cx+sign*step*j,y,Math.min(19,.6*(axis-y)),2);
+}
 // In source and target coordinates the map is w -> -1/w.
 // Interpolate in PSL(2,R) by rotations about i. Its unit normal is the
 // direction of i/(cos(a) - w sin(a))^2 at w = x + i.
-function formation(c,W,H){
- const a=phase*PI/2,s=Math.sin(a),u=Math.cos(a),K=(H-14)*.69;
- const X=W*.5,Y=(.58-.34*s*s)*H;
+function formation(c,W,H,K,top){
+ const a=phase*PI/2,s=Math.sin(a),u=Math.cos(a);
+ const X=W*.5,Y=top+(.58*H-top)*u*u;
  const image=x=>{
    const d=u-s*x,D=d*d+s*s;
    return [X+K*((u*x+s)*d-u*s)/D,Y+K*(1-1/D),-2*d*s/D,(s*s-d*d)/D];
  };
  if(s>.001){
    const R=K/(2*s*s);
-   disk(c,X-2*u*s*R,Y+(s*s-u*u)*R,R,C.disk,C.blue,2.3);
+   disk(c,X-2*u*s*R,Y+(s*s-u*u)*R,R,C.active,C.blue,2.15);
  }else{
    c.fillStyle=C.disk;c.fillRect(0,0,W,Y);line(c,0,Y,W,Y,C.blue,2);
  }
- const xs=[-3,-2,-1.5,-1,-.65,-.32,.32,.65,1,1.5,2,3];
- for(const x of xs){
+ // Equally spaced normals on the final circle pull back to tan(jπ/12)
+ // on the source line. The one at its base is the limit at infinity.
+ for(let j=1;j<12;j++){
+   if(j===6){
+     // The point at infinity maps to the base of the circle.
+     if(phase>.73){
+       c.save();c.globalAlpha=smooth(.73,.99,phase);
+       arrow(c,X-K*u/s,Y+K,0,-1,18,C.blue,1.8);c.restore();
+     }
+     continue;
+   }
+   const x=Math.tan(j*PI/12);
    const [px,py,dx,dy]=image(x);
    if(px<2||px>W-2||py<2||py>H-2)continue;
-   const len=Math.min(19,K*.29/(Math.pow(u-s*x,2)+s*s));
-   if(len>5)arrow(c,px,py,dx,dy,len,C.blue,1.8);
+   const scale=K/(Math.pow(u-s*x,2)+s*s);
+   const len=Math.min(18,scale*.28+18*smooth(.73,.99,phase));
+   c.save();c.globalAlpha=smooth(2,6,len);
+   arrow(c,px,py,dx,dy,len,C.blue,1.8);c.restore();
  }
- if(phase===1){
-   line(c,0,Y+K,W,Y+K,C.faint);
-   line(c,0,Y,W,Y,C.orange,2,[6,5]);shared(c,X,Y,Math.min(31,K*.32));
-   label(c,'x = '+frac(pair.m),W-18,Y-14,C.orange,16,'right');
- }else{
-   const [px,py,dx,dy]=image(0);
-   arrow(c,px,py,dx,dy,Math.min(33,K*.41),C.blue,3.2);disk(c,px,py,5,C.blue,C.bg,1.7);
-   if(phase<.05)label(c,'x = '+(pair.r?'−'+frac(pair.r):'0'),X,Y+21,C.blue,16);
- }
- $('mapStep').textContent=phase===0?'Line':phase===1?'Circle':Math.round(phase*180)+'° turn';
+ const [px,py,dx,dy]=image(0);
+ arrow(c,px,py,dx,dy,Math.min(32,K*.29),C.blue,3.2);disk(c,px,py,5,C.blue,C.bg,1.7);
+ if(phase<.05)label(c,'x = '+(pair.r?'−'+frac(pair.r):'0'),X,Y+21,C.blue,16);
+ $('mapStep').textContent=phase===0?'Line':Math.round(phase*180)+'° turn';
 }
 const NS='http://www.w3.org/2000/svg';
 function svg(parent,tag,attrs,txt){
@@ -667,7 +727,7 @@ function describe(){
    exact?'At the top, both arrows point down. The two colours mark one direction.':
    miss?'The blue arrows point left and right. The orange arrow points down.':
    height()*n*n>1?'The line is still above this circle. Its highest point is at height 1/'+n*n+'.':
-   'The line crosses the circle twice. At both crossings the blue arrow tilts away from vertical.';
+   'The hollow dots mark crossings. At each one the inward normal is tilted.';
  $('pairHeading').textContent=n===1?'The initial pair':(exact?'Inverse pairs':'Pairs at log '+n)+(exact?' modulo '+n:'');
  $('pairTip').textContent=sets[n].length===1?'':exact?'Select either row':'Select a pair to meet';
  $('pairOutput').innerHTML='<span class="fixed">'+frac(r)+'</span> ↔ <span class="moving">'+frac(m)+'</span>';
@@ -693,7 +753,20 @@ function playLabel(){
  $('play').title=frame?'Pause':paused?'Resume':'Play from time zero';
  $('play').setAttribute('aria-label',$('play').title);
 }
+function cancelFade(){
+ cancelAnimationFrame(fadeFrame);fadeFrame=0;restored=1;
+}
+function fadeBack(now){
+ // First finish the half-turn, then bring the surroundings back.
+ const start=now;
+ function step(time){
+   restored=smooth(0,540,time-start);closeup();
+   fadeFrame=restored<1?requestAnimationFrame(step):0;
+ }
+ step(now);
+}
 function stop(resume=false){
+ cancelFade();
  cancelAnimationFrame(frame);frame=0;paused=resume;playLabel();
  cancelAnimationFrame(dropFrame);dropFrame=0;dropPaused=false;
  cancelAnimationFrame(mapFrame);mapFrame=0;mapping=false;hover=null;
@@ -733,6 +806,7 @@ function sweep(){
  frame=requestAnimationFrame(tick);playLabel();
 }
 function rotate(){
+ cancelFade();
  if(phase===1)phase=0;
  const from=phase;
  let start=null;
@@ -740,9 +814,9 @@ function rotate(){
  function tick(now){
    if(start===null)start=now;
    phase=clamp(from+(now-start-(from===0?750:0))/4400,0,1);
-   $('angle').value=Math.round(phase*1000);overview();closeup();
-   if(phase<1)mapFrame=requestAnimationFrame(tick);
-   else{mapFrame=0;$('mapPlay').textContent='Replay'}
+   $('angle').value=Math.round(phase*1000);overview();
+   if(phase<1){closeup();mapFrame=requestAnimationFrame(tick)}
+   else{mapFrame=0;$('mapPlay').textContent='Replay';fadeBack(now)}
  }
  mapFrame=requestAnimationFrame(tick);
 }
@@ -772,7 +846,7 @@ $('mapPlay').onclick=()=>{
  else rotate();
 };
 $('angle').oninput=()=>{
- cancelAnimationFrame(mapFrame);mapFrame=0;
+ cancelFade();cancelAnimationFrame(mapFrame);mapFrame=0;
  phase=+$('angle').value/1000;$('mapPlay').textContent=phase===1?'Replay':'Play';overview();closeup();
 };
 $('play').onclick=()=>{if(frame)stop(true);else sweep()};
