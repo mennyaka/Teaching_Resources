@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Two tori · Horocycle intersections</title>
+<style>
+:root{
+ color-scheme:light dark;
+ --page:#fcfcfa;--bg:#fff;--ink:#162e44;--quiet:#51677b;--rule:#d4dfe5;--soft:#f2f6f8;
+ --blue:#14599f;--cyan:#008bb9;--orange:#b84412;--gold:#df8112;
+ --action:#174e7b;--on:#fff;--violet:#6b3b99;--tint:#f3edf9;--teal:#126753;
+ --serif:Georgia,"Times New Roman",serif;
+ font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+ background:var(--page);color:var(--ink);font-variant-numeric:tabular-nums;
+}
+@media(prefers-color-scheme:dark){
+ :root{--page:#121b24;--bg:#192532;--ink:#eff6ff;--quiet:#b1c1d0;--rule:#3c5267;--soft:#203040;
+ --blue:#88bffa;--cyan:#63d3fa;--orange:#ff9868;--gold:#ffc363;--action:#aed8fb;--on:#0d2537;
+ --violet:#d7a8ff;--tint:#352a45;--teal:#96e4cd}
+}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{max-width:1230px;margin:auto;padding:0 clamp(14px,3vw,34px) 48px}
+h1,h2,h3,p,figure{margin:0}
+h1{font:normal clamp(1.7rem,3vw,2.32rem)/1.14 var(--serif);letter-spacing:-.026em}
+h2,h3{font-weight:600;font-size:1rem}
+a{color:var(--action);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:inherit;accent-color:var(--action)}
+button,select,summary{cursor:pointer;touch-action:manipulation}
+button,select{background:var(--bg);border:1px solid var(--rule);border-radius:8px;min-height:39px;
+ display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;font-size:.88rem;
+ font-weight:550;gap:7px}
+button:hover:enabled,select:hover{border-color:var(--action);background:var(--soft)}
+button:disabled{opacity:.42;cursor:default}
+button.primary{color:var(--on);background:var(--action);border-color:var(--action)}
+button.primary:hover:enabled{color:var(--on);background:var(--action);filter:brightness(1.14)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button svg,header svg{height:18px;width:18px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--rule)}
+header a,header nav,.tools,.choices,.actions,.flow,.legend,.stepbar,.samples,.actions label{display:flex;align-items:center;gap:8px}
+header a{font-size:.88rem;justify-self:start}header nav{gap:4px}
+header button{background:transparent;border-color:transparent;color:var(--quiet);min-height:38px}
+header nav button{padding:6px 15px}
+header nav button[aria-pressed=true]:enabled,.switch button[aria-pressed=true]:enabled{background:var(--action);color:var(--on);border-color:transparent}
+.tools{justify-self:end;gap:0}.tools button{color:var(--action);padding:6px 9px}
+.heading,.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading{padding:20px 0 18px}
+.heading p{color:var(--quiet);font-size:.95rem;margin-top:5px}
+.choices{gap:16px;flex-shrink:0}
+.choices label,.inlinepick{display:flex;align-items:center;gap:7px;color:var(--quiet);font-size:.86rem}
+select{font:normal 1.12rem var(--serif);color:var(--ink);padding:6px 8px;min-width:63px;min-height:42px}
+#mark{color:var(--violet)}
+.math,.equation,.num,.mat,.point{font-family:var(--serif);font-weight:400}
+.math{font-size:1.08em}
+sub,sup{line-height:0;font-size:.72em}
+.violet{color:var(--violet)}.blue{color:var(--blue)}.orange{color:var(--orange)}
+.muted,small{color:var(--quiet)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(283px,26vw,328px);background:var(--bg);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.scene,aside,.plot,.rail{min-width:0}
+aside{border-left:1px solid var(--rule);padding:19px 22px;display:flex;flex-direction:column;gap:15px;justify-content:space-between}
+aside hr{border:none;border-top:1px solid var(--rule);width:100%;margin:0}
+aside p,.small,.foot,.legend{font-size:.89rem;color:var(--quiet)}
+aside h2{margin-bottom:5px}
+.rule{border-top:1px solid var(--rule)}
+.equation{font-size:1.23rem;line-height:1.52}
+.num{font-size:1.68rem}
+.eyebrow{font-size:.7rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase;color:var(--quiet)}
+.plots{display:grid;grid-template-columns:1fr 1fr;padding:15px 20px 11px;gap:20px}
+.plot{text-align:center;--hue:var(--blue);--bright:var(--cyan)}
+.plot + .plot{--hue:var(--orange);--bright:var(--gold)}
+.plot h2{font-size:.91rem;color:var(--hue);margin-bottom:1px}
+.plot .map{font:1.14rem/1.4 var(--serif);color:var(--hue)}
+.after{color:var(--bright)}
+.plot svg{display:block;margin:8px auto;width:100%;max-width:clamp(255px,38svh,388px);overflow:visible}
+.plot .readout{font:1.02rem/1.35 var(--serif);min-height:24px;color:var(--hue)}
+.plot .readout i{color:var(--quiet)}
+.hit{cursor:pointer;outline:none}.hit:focus-visible .halo,.hit:hover .halo{stroke:var(--violet);stroke-width:1.6;stroke-dasharray:3 3}
+.legend{justify-content:center;flex-wrap:wrap;gap:4px 20px;padding:5px 12px 11px;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sym{height:10px;width:10px;display:inline-block;border:2px solid var(--violet);transform:rotate(45deg);margin:2px}
+.sym.solid{background:var(--violet)}
+.flow{padding:12px 17px;gap:13px;background:var(--soft);border-top:1px solid var(--rule)}
+.flow button{min-width:120px}
+input[type=range]{min-width:0;flex:1;width:100%;max-width:100%;cursor:pointer;min-height:26px}
+output{min-width:46px;text-align:right;font-size:.85rem}
+.actions{flex-wrap:wrap;gap:10px}
+.rightnow{display:flex;align-items:center;gap:10px}
+.rightnow .num{display:flex;align-items:center;gap:14px;color:var(--violet);white-space:nowrap;font-size:clamp(1.17rem,2vw,1.6rem)}
+#advance{font-size:.85rem;color:var(--action);min-height:37px;padding:6px 10px}
+.matrices{display:grid;gap:12px;justify-items:start;margin-top:9px}
+.matrow{font:1.12rem var(--serif);display:flex;align-items:center;gap:10px}
+.mat{display:inline-grid;grid-template-columns:repeat(3,auto);align-items:center;text-align:center;
+ vertical-align:middle;column-gap:.56em;row-gap:.13em;padding:.16em .82em;position:relative;font-size:1rem;line-height:1.13}
+.mat:before,.mat:after{content:"";position:absolute;top:0;bottom:0;width:.5em;border:1.3px solid currentColor}
+.mat:before{left:0;border-right:none;border-radius:100% 0 0 100%}
+.mat:after{right:0;border-left:none;border-radius:0 100% 100% 0}
+.mat span{min-width:.61em}
+.liftChoice{cursor:pointer;display:flex;align-items:center;font-size:.84rem;color:var(--quiet);padding-top:7px;gap:6px}
+.liftChoice input{width:16px;height:16px;margin:0}
+.matrix-key{margin-top:9px;font:1.02rem var(--serif);color:var(--ink)}
+.link{color:var(--action);background:transparent;border:0;min-height:38px;padding:6px 0}
+.link:hover:enabled{text-decoration:underline;background:transparent}
+.cycles{padding:16px 0 14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.cycle{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.cycle .point{min-width:35px;font-size:1.04rem;min-height:35px;padding:4px 7px;gap:0;background:transparent;border-color:transparent}
+.point.start{border-color:var(--violet);color:var(--violet)}
+.point.finish{color:var(--bg);background:var(--violet)}
+.cycle .point.finish{background:var(--violet)}
+.cycle .point:hover{color:var(--violet);background:var(--tint)}
+.cycle i{color:var(--quiet);font-style:normal}
+.cycle+.cycle{border-left:1px solid var(--rule);padding-left:15px}
+#cycles{display:flex;flex-wrap:wrap;gap:6px 15px}
+.foot{padding-bottom:10px}
+details{border-top:1px solid var(--rule);padding:12px 0;margin-top:6px;line-height:1.58}
+summary{font-weight:550;color:var(--action);font-size:.95rem;padding:3px 0}
+details p{font-size:.94rem;max-width:83ch;margin-top:12px}
+details .actions{gap:20px 42px;margin-top:14px}
+.pad{padding:21px 24px}
+.choicebar,.stepbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.switch{display:flex;flex-wrap:wrap;gap:3px}
+.switch button{padding:5px 11px;font-size:.85rem}
+#lifts .scene{display:flex;flex-direction:column}
+.tablewrap{padding:12px 0 4px}
+table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:center}
+th{font-size:.8rem;color:var(--quiet);font-weight:550;padding:5px 2px}
+td{font:1.14rem var(--serif);padding:9px 2px;border-top:1px solid var(--rule)}
+th:first-child{width:24%}th:nth-child(2),th:nth-child(3){width:13%}
+td:nth-child(4),th:nth-child(4){color:var(--blue)}
+td:nth-child(5),th:nth-child(5){color:var(--orange)}
+tr[data-r]{cursor:pointer}
+tr[data-r]:hover{background:var(--soft)}tr.current{background:var(--tint)}
+td button{display:inline-block;font:1.12rem var(--serif);color:var(--violet);background:transparent;padding:4px;border:0;min-height:31px}
+tr.current button{font-weight:bold}
+#algebra{margin-top:auto;background:var(--soft);display:grid;gap:7px}
+#algebra .equation{font-size:1.16rem}
+.cancel{text-decoration:line-through;text-decoration-color:var(--teal);text-decoration-thickness:1.6px}
+.result{color:var(--teal);font-weight:600}
+.mathline{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;font-size:1.08rem;font-family:var(--serif)}
+.mathline+.mathline{margin-top:8px}
+aside .equation{font-size:1.11rem}
+aside .small,aside .equation,aside .num,aside .switch,aside .actions{margin-top:6px}
+#agreement .scene{display:flex;flex-direction:column}
+#steps{display:flex;gap:0;align-items:center;margin:16px auto 12px;max-width:100%;justify-content:center;flex-wrap:wrap}
+#steps button{background:var(--bg);border-radius:50%;width:clamp(36px,4.15vw,57px);height:clamp(36px,4.15vw,57px);min-height:36px;font:1.17rem var(--serif);display:inline-block;padding:1px 0}
+#steps .past{color:var(--violet);border-color:var(--violet)}
+#steps button[aria-current=true]{background:var(--violet);color:var(--bg);border-color:var(--violet)}
+#steps .join{width:clamp(12px,2.3vw,36px);height:1.5px;background:var(--rule);position:relative}
+.join:after{content:"";position:absolute;right:0;top:-3.2px;border:solid var(--rule);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);width:6px;height:6px}
+#steps .join.past{background:var(--violet)}#steps .join.past:after{border-color:var(--violet)}
+#work{padding:17px 20px;text-align:center;background:var(--soft);margin-top:auto;border-top:1px solid var(--rule)}
+#work p{margin:6px auto;font-size:.91rem;max-width:64ch}
+#work .equation{font-size:1.38rem;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px}
+#stepFormula{font-size:1.09rem;text-align:center;display:flex;justify-content:center;align-items:center;gap:3px 8px;flex-wrap:wrap;margin-top:4px}
+#stepFormula .math{white-space:nowrap}
+#miniPlots{display:flex;align-items:start;justify-content:center;gap:3%;padding:0 8px}
+#miniPlots figure{flex:1;max-width:246px}
+#miniPlots svg{margin:0 auto 4px}
+#miniPlots figcaption{color:var(--hue);font-size:.89rem;font-family:var(--serif)}
+#diagramSwitch{font-size:.82rem;padding:4px 6px;min-height:35px}
+#stepFormula .muted{font-size:.9rem}
+#stepFormula #moveLabel{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 9px}
+#stepFormula #moveLabel .math{font-size:1.09em}
+#motion .after{color:color-mix(in srgb,var(--bright) 72%,var(--ink))}
+#motion .map .muted{padding:0 2px}
+.matrow>span:first-child,#residues>span{white-space:nowrap}
+#steps button[aria-current=true]:hover{color:var(--bg);background:var(--violet)}
+#steps button:hover{border-color:var(--violet)}
+#motion .flow{margin-top:auto}
+#motion .scene{display:flex;flex-direction:column}
+#plots{flex:1;align-items:center}
+#steps{row-gap:6px}
+#work .equation .result{white-space:nowrap}
+#journey{display:block;width:100%;max-height:246px;margin:0 auto;overflow:visible}
+#panelHead{padding:17px 22px 2px}
+.stepbar{padding:12px 16px;border-top:1px solid var(--rule)}
+#advanceLabel,#stepCount{font-size:.89rem}
+.samples{margin-top:8px;flex-wrap:wrap}
+.samples button{font-size:.82rem;padding:5px 9px}
+#sideProof .equation{margin:7px 0}
+@media(max-width:1040px){
+ .layout{grid-template-columns:minmax(0,1fr) 263px}
+ aside{padding:15px;gap:13px}
+ header nav button{padding:6px 9px}
+ .choices{gap:9px}.plots{padding:14px;gap:14px}.heading{gap:15px}
+ .pad{padding:16px}td{padding:6px 2px}
+}
+@media(max-width:920px){
+ header{grid-template-columns:auto 1fr auto} header nav{justify-self:center}
+ .tools .word,nav button svg{display:none}
+ .layout{grid-template-columns:1fr}
+ aside{border-left:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;padding:18px}
+ aside hr{display:none}
+ aside .link{justify-self:start}
+ .matrices{display:flex;flex-wrap:wrap;gap:15px}
+ .heading{align-items:flex-start;flex-direction:column;padding:14px 0}
+ .plot svg{max-width:320px}.choices{gap:20px}
+ .heading p{font-size:.9rem}
+ .plot .readout{font-size:1.05rem}
+}
+@media(max-width:705px){
+ header{padding:6px 0 9px;grid-template-columns:1fr auto;gap:6px}
+ header nav{grid-row:2;grid-column:1/-1;width:100%}
+ nav button{flex:1;white-space:nowrap;min-height:39px}
+ .choices{width:100%;gap:7px;justify-content:space-between}
+ .choices label{gap:5px}
+ .plots{gap:10px;padding:10px}
+ .heading{gap:12px}
+ .plot h2{font-size:.82rem}.plot .map,.plot .readout{font-size:.96rem}
+ .legend{font-size:.78rem}
+ .pad{padding:13px}
+ td,td button{font-size:1rem}
+ aside{padding:14px;gap:12px;grid-template-columns:1fr}
+ .matrow{font-size:1rem;gap:6px}
+ #motion aside .matrices{justify-content:space-evenly}
+ .flow{gap:7px;padding:10px}
+ .flow button{min-width:96px;padding:5px 9px}
+ #panelHead{padding:13px}
+ #steps{row-gap:6px}
+ #work{padding:12px}
+ .actions{gap:6px}
+ .stepbar{padding:10px}
+ .stepbar button{padding:6px 9px}
+ #stepCount{width:100%;text-align:center}
+ #stepbarButtons{width:100%;justify-content:center}
+ .switch button{min-height:37px}
+ .cycle+.cycle{padding:0;border:0}
+}
+@media(max-width:510px){
+ .choices .long{display:none}
+ header nav button{font-size:.81rem;padding:5px 2px}
+ select{min-width:55px;padding:4px}
+ .plot .map,.plot .readout{font-size:.88rem}
+ .plot .readout{min-height:2.7em}
+ .plot .readout .reduced{display:block}
+ #work .equation{font-size:1.13rem}
+ #algebra .equation{font-size:1.04rem}
+ .plot h2{font-size:.76rem}
+ td,td button{font-size:.92rem}
+ .mat{font-size:.93rem}
+ #motion .legend{gap:6px 13px}
+ .plots{gap:8px;padding:10px 7px}
+ .plots.enlarged{grid-template-columns:1fr}
+ #plotsize{display:inline-flex}
+ .cycle .point{font-size:1rem}
+ #steps button{font-size:1rem;min-height:32px;width:32px;height:32px}
+ #steps .join{width:11px}
+ .flow output{min-width:38px}
+ .dense td{font-size:.8rem}
+ .dense td button{font-size:.9rem}
+}
+@media(min-width:511px){#plotsize{display:none}}
+@media(max-width:355px){
+ body{padding:0 10px 25px}
+ header nav button{font-size:.76rem}
+ .mat{column-gap:.4em;padding:3px 10px}
+ .pad{padding:10px}
+ .plot .map,.plot .readout{font-size:.79rem}
+ th{font-size:.72rem}
+ td button{padding:2px} #stepFormula #moveLabel .math{font-size:.93em} #miniPlots{gap:0;padding:0 3px}
+}
+</style>
+</head>
+<body>
+<header>
+ <a id="back" href="index.html#pairs?q=7&amp;r=1&amp;l=3"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Horocycles</a>
+ <nav aria-label="Explore the action">
+  <button id="motionTab" data-view="motion"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20"/><path d="M2 12h20M3 2l6 20m0-20 6 20m0-20 6 20"/></svg>Two tori</button>
+  <button id="liftsTab" data-view="lifts"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 18h18M12 8v8"/><path d="M8 6l4-4 4 4-4 4zm0 12 4-4 4 4-4 4z" fill="var(--bg)"/></svg>Marked lifts</button>
+  <button id="proofTab" data-view="agreement"><svg viewBox="0 0 24 24"><path d="M19 6a9 9 0 1 0 1.8 9M19 2v5h-5"/><circle cx="12" cy="12" r="2"/></svg>Iteration</button>
+ </nav>
+ <div class="tools">
+ <button id="reset" aria-label="Reset example" title="Restore p = 7, z = 2 and r = 1"><svg viewBox="0 0 24 24"><path d="M4 3v6h6M4 9a9 9 0 1 1 1 9"/></svg><span class="word">Reset</span></button>
+ <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+ </div>
+</header>
+<main>
+ <div class="heading">
+  <div><h1 id="title"></h1><p id="lead"></p></div>
+  <div class="choices">
+   <label><span><span class="long">Prime </span><i>p</i></span><select id="prime" aria-label="Prime p"></select></label>
+   <label><span><span class="long">Multiplier </span><i>z</i></span><select id="multiplier" aria-label="Multiplier z"></select></label>
+   <label id="markLabel"><span><span class="long">Point </span><i>r</i></span><select id="mark" aria-label="Intersection r"></select></label>
+  </div>
+ </div>
+ <section id="motion">
+  <div class="layout">
+   <div class="scene">
+    <div class="plots" id="plots">
+     <figure class="plot" id="leftPlot">
+      <h2>Fixed horocycle <span class="math">UΓ</span></h2>
+      <div id="mapU" class="map"></div>
+      <svg id="svgU" role="group" aria-label="Fixed horocycle and its image on the first torus"></svg>
+      <figcaption class="readout" id="readU"></figcaption>
+     </figure>
+     <figure class="plot" id="rightPlot">
+      <h2>Translated horocycle <span class="math">aVΓ</span></h2>
+      <div id="mapV" class="map"></div>
+      <svg id="svgV" role="group" aria-label="Translated horocycle and its image on the second torus"></svg>
+      <figcaption class="readout" id="readV"></figcaption>
+     </figure>
+    </div>
+    <div class="legend"><span><i class="sym"></i>Start</span><span><i class="sym solid"></i>Image</span><span>Opposite edges are identified.</span>
+    <button id="plotsize">Enlarge</button></div>
+    <div class="flow"><button class="primary" id="trace">Trace arcs</button><input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Progress along both arcs"><output id="progress" for="scrub">100%</output></div>
+   </div>
+   <aside aria-label="Current point and matrices">
+    <div>
+     <div class="eyebrow">One application</div>
+     <div class="split rightnow"><div class="num" id="movingPair" aria-live="polite"></div><button id="advance">Use image →</button></div>
+     <p id="movingText"></p>
+    </div>
+    <hr>
+    <div>
+     <div class="eyebrow">The two matrices</div>
+     <div id="matrices" class="matrices"></div>
+     <div id="matrixKey" class="matrix-key"></div>
+     <label class="liftChoice" id="liftChoice"><input type="checkbox" id="short">Use smaller representatives</label>
+    </div>
+    <hr>
+    <div>
+     <h2 id="heightTitle">Back on the horizontal circles</h2>
+     <p id="heightText"></p>
+     <button class="link" data-go="lifts">Follow the marked lifts →</button>
+    </div>
+   </aside>
+  </div>
+  <div class="cycles"><h2>Cycles</h2><div id="cycles"></div></div>
+  <p class="foot" id="cycleText"></p>
+  <details>
+   <summary>Why do these two lines meet at the same point?</summary>
+   <p>Take Γ = SL<sub>n</sub>(ℤ) in G = SL<sub>n</sub>(ℝ) with <i>n</i> ≥ 3. All matrices act on the first three coordinates and fix the others. Each square represents a torus ℝ²/ℤ² in G/Γ. The horizontal circles are the two original horocycles. Their origins are Γ and <i>a</i>Γ, with <i>a</i> = diag(1/<i>p</i>, <i>p</i>, 1). The two tori sit in the same space through the maps</p>
+   <div id="embeddings" class="actions"></div>
+   <p>Choose <i>z</i>′ to represent the inverse of <i>z</i> modulo <i>p</i> and put <i>w</i> = (<i>zz</i>′ − 1)/<i>p</i>. Both displayed matrices lie in Γ, so <i>f</i><sub>z</sub> fixes both origins. On the second torus the relevant matrix is <i>g</i><sub>z</sub> = <i>a</i>⁻¹<i>f</i><sub>z</sub><i>a</i>. The images of the two horizontal circles are again orbits of one-parameter unipotent groups.</p>
+   <p>For <i>I</i><sub>r</sub> the two starting coordinates are <i>r</i>/<i>p</i> and <i>r</i>⁻¹/<i>p</i>. Their images have integral heights −<i>r</i> and <i>w</i> <i>r</i>⁻¹. The new horizontal numerators <i>zr</i> and <i>z</i>′<i>r</i>⁻¹ are inverses modulo <i>p</i>. This identifies the same intersection on both tori.</p>
+   <p>Only labeled points are intersections of the two original horocycles. When |<i>w</i>| &gt; 1, the orange image also crosses its own horizontal circle at other points.</p>
+   <p>For a densely winding image, try changing the integer representatives of <i>z</i> and <i>z</i>′. This changes the curves but preserves the permutation. If <i>w</i> = 0, the orange image coincides with the horizontal circle.</p>
+   <p>The thick arcs start at each origin. Their endpoints correspond at the selected intersection. During the trace, the two arcs advance through the same fraction of their respective lengths.</p>
+  </details>
+ </section>
+ <section id="lifts" hidden>
+  <div class="layout">
+   <div class="scene">
+    <div class="pad">
+     <div class="choicebar">
+      <label class="inlinepick">Residue <span class="math"><i>d</i> mod <i>p</i></span><select id="residue" aria-label="Residue of d modulo p"></select></label>
+      <div class="switch" aria-label="Calculation stage"><button id="raw">Before reduction</button><button id="quotient">In Γ/N</button></div>
+     </div>
+     <div class="tablewrap" id="liftRows"></div>
+     <p id="tableNote" class="small"></p>
+    </div>
+    <div class="pad rule" id="algebra"></div>
+   </div>
+   <aside>
+    <div><div class="eyebrow">Marked lifts</div><div id="selectedLift" aria-live="polite"></div></div>
+    <hr>
+    <div><h2>Choosing the numerators</h2><p id="numerators" class="small"></p><div id="residues" class="equation"></div></div>
+    <hr>
+    <div><h2>Why the shifts are fixed</h2>
+     <p class="small">The deck group Γ/N has order <i>d</i>. For any integer <i>m</i>, the elementary matrix <span class="math">x<sub>ij</sub>(md) = x<sub>ij</sub>(1)<sup>md</sup></span> lies in <i>N</i>. By normality of <i>N</i>, both extra factors drop out in Γ/N.</p>
+     <button class="link" data-go="agreement">Iterate the action →</button>
+    </div>
+   </aside>
+  </div>
+  <details><summary>What do the columns mean?</summary>
+   <p>Work on a normal cover <i>G</i>/<i>N</i> → <i>G</i>/Γ with <i>p</i> ∤ <i>d</i> and origins <i>N</i>, <i>aN</i>. Write <i>x</i><sub>ij</sub>(<i>s</i>) for the identity matrix with an extra entry <i>s</i> in position (<i>i</i>, <i>j</i>). The table uses the residue of <i>d</i> as a formal parameter. It does not assume that every residue occurs for a given group.</p>
+   <p>The two marked lifts are <span class="math">U<sub>r,p</sub> = u(b/p)N</span> and <span class="math">V<sub>r,p</sub> = a v(c/p)N</span>. The periods in these parameters divide <i>d</i>. Choosing multiples of <i>d</i> makes both points have order <i>p</i> on their lifted circles.</p>
+   <p>The image has numerators <i>zb</i> and <i>z</i>′<i>c</i>. The residual deck transformations act on the right. Selecting a row shows which factors disappear.</p>
+   <div id="liftDetails"></div>
+  </details>
+ </section>
+ <section id="agreement" hidden>
+  <div class="layout">
+   <div class="scene">
+    <div id="panelHead">
+     <div class="choicebar">
+      <div class="switch"><button id="targetMode">Reach the target</button><button id="freeMode">Any start</button></div>
+      <label class="inlinepick" id="stepPicker" hidden>Steps<select id="stepsLimit"></select></label><div class="math violet" id="targetInfo"></div>
+     </div>
+     <div id="steps" aria-label="Successive intersections"></div>
+    </div>
+    <svg id="journey" role="group" aria-label="Orbit under repeated multiplication"></svg>
+    <div id="miniPlots" hidden>
+      <figure class="plot"><svg id="svgMU" aria-label="Move on the first torus" role="img"></svg><figcaption>UΓ</figcaption></figure>
+      <figure class="plot"><svg id="svgMV" aria-label="Move on the second torus" role="img"></svg><figcaption>aVΓ</figcaption></figure>
+    </div>
+    <div id="stepFormula"><div id="moveLabel"></div><button id="diagramSwitch" class="link">Show on tori</button></div>
+    <div class="stepbar"><div id="stepCount" aria-live="polite"></div>
+     <div class="actions" id="stepbarButtons"><button id="prevStep">← Back</button><button class="primary" id="nextStep">Next →</button><button id="lastStep">Last step</button></div>
+    </div>
+    <div id="work"></div>
+   </div>
+   <aside id="sideProof">
+    <div id="choice"></div>
+    <hr>
+    <div id="power"></div>
+    <hr>
+    <div><h2>Compare the signs</h2><div class="samples"><button id="square"></button><button id="nonSquare"></button></div>
+    <button class="link" data-go="motion">Return to the two tori →</button></div>
+   </aside>
+  </div>
+  <details><summary>What changes after one step?</summary>
+   <p>Write δ<sub>r,p</sub> for the unique deck transformation taking V<sub>r,p</sub> to U<sub>r,p</sub>. Left multiplication by <i>f</i><sub>z</sub> commutes with the right action of the deck group. Substituting the two shift formulas gives</p>
+   <p class="equation">V<sub>zr,p</sub> Q<sub>z</sub> δ<sub>r,p</sub> = U<sub>zr,p</sub> P<sub>z</sub>, &nbsp; hence &nbsp; δ<sub>zr,p</sub> = Q<sub>z</sub> δ<sub>r,p</sub> P<sub>z</sub><sup>−1</sup>.</p>
+   <p>Since the same two factors occur at each step, <i>j</i> steps insert Q<sub>z</sub><sup>j</sup> on the left and P<sub>z</sub><sup>−j</sup> on the right. We compute in Γ/N since the two factors may lie outside Γ₂/N₂. For two starting points the right factors cancel in their ratio, so the ratio changes by conjugation.</p>
+   <p class="equation">δ<sub>zr,p</sub> δ<sub>zs,p</sub><sup>−1</sup> = Q<sub>z</sub> (δ<sub>r,p</sub> δ<sub>s,p</sub><sup>−1</sup>) Q<sub>z</sub><sup>−1</sup>.</p>
+   <p>The diagrams show one application of <i>f</i><sub>z</sub> at a time. At each step we redraw the horizontal arcs to the new starting point. Only the intersection points are iterated.</p>
+   <p>In “Reach the target” assume <i>p</i> ≡ −1 (mod 2<i>d</i>). At the two possible starting points δ<sub>1,p</sub> = δ<sub>−1,p</sub> = (−Id)N₂. Here −Id denotes the negative two-dimensional identity in the upper left block, Γ₂ is the embedded SL₂(ℤ) and N₂ = N ∩ Γ₂. This choice of <i>p</i> ensures <i>d</i> divides (<i>p</i> + 1)/2. Hence every target has the same deck transformation.</p>
+  </details>
+ </section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const primes=[3,5,7,11,13], views=['motion','lifts','agreement'];
+const range=n=>Array.from({length:n},(_,i)=>i+1);
+const sub=n=>String(n).replace(/[0-9]/g,x=>'₀₁₂₃₄₅₆₇₈₉'[+x]);
+const I=i=>'I'+sub(i);
+const pow=(a,j)=>{let b=1;while(j-->0)b=b*a%p;return b};
+const inverse=a=>range(p-1).find(i=>i*a%p===1);
+const coeff=n=>n===1?'':n===-1?'−':String(n).replace('-','−');
+const m=n=>String(n).replace('-','−');
+const matrix=rows=>'<span class="mat">'+rows.flat().map(x=>'<span>'+m(x)+'</span>').join('')+'</span>';
+const fmat=(a,b,c,d)=>matrix([[1,0,0],[0,a,b],[0,c,d]]);
+const tab={motion:'motionTab',lifts:'liftsTab',agreement:'proofTab'};
+let useSmall=true,Z=2,p=7,z=2,r=1,invZ=4,w=1,ell=3,view='motion',fraction=1,frame=0;
+let mini=false,freeK=4,residue=1,reduce=true,j=0,targetMode=true;
+const pressed=(id,v)=>el(id).setAttribute('aria-pressed',String(v));
+function options(id,values,selected,label=String){
+ const control=el(id);
+ const opts=values.map(v=>'<option value="'+v+'">'+label(v)+'</option>').join('');
+ if(control.dataset.values!==opts){control.innerHTML=opts;control.dataset.values=opts}
+ control.value=selected;
+}
+function save(push=false){
+ const values={p,z,r,l:ell};if(!useSmall)values.lift="positive";
+ if(view==='lifts'){values.d=residue;values.reduce=+reduce}
+ if(view==='agreement'){values.mode=targetMode?'target':'free';values.step=j;if(mini)values.diagram='tori';if(!targetMode)values.k=freeK}
+ const hash='#'+view+'?'+new URLSearchParams(values);
+ if(location.hash!==hash)try{history[push?'pushState':'replaceState'](null,'',hash)}catch(e){}
+}
+function loadHash(){
+ const [screen,query]=location.hash.slice(1).split('?'),v=new URLSearchParams(query);
+ const get=(key,max,fallback)=>{const a=+v.get(key);return Number.isInteger(a)&&a>0&&a<=max?a:fallback};
+ p=primes.includes(+v.get('p'))?+v.get('p'):7;
+ view=views.includes(screen)?screen:'motion';z=get('z',p-1,2);r=get('r',p-1,1);
+ residue=get('d',p-1,1);reduce=v.get('reduce')!=='0';targetMode=v.get('mode')!=='free';
+ useSmall=v.get('lift')!=='positive';ell=get('l',6,3);if(ell%p===0)ell=2;
+ mini=v.get('diagram')==='tori';freeK=get('k',16,(p+1)/2);j=get('step',targetMode?(p+1)/2:freeK,0);fraction=1;
+ render();
+}
+function setView(name){
+ if(name===view)return;
+ view=name;fraction=1;render(true);window.scrollTo(0,0);
+}
+function render(push=false){
+ stopTrace();
+ // Keep the printed representatives in the basic example. For dense
+ // windings we can instead use balanced integer lifts of both residues.
+ invZ=inverse(z);Z=z;
+ const dense=z*invZ>2*p+1;
+ el('liftChoice').hidden=!dense;el('short').checked=useSmall;
+ if(dense&&useSmall){if(Z>p/2)Z-=p;if(invZ>p/2)invZ-=p}
+ w=(Z*invZ-1)/p;
+ for(const v of views){el(v).hidden=v!==view;pressed(tab[v],v===view)}
+ const numbers=range(p-1);
+ options('prime',primes,p);options('multiplier',numbers,z);
+ options('mark',numbers,r,I);options('residue',numbers,residue);
+ el('markLabel').hidden=view==='agreement'&&targetMode;
+ el('back').href='index.html#pairs?q='+p+'&r='+r+'&l='+ell;
+ const text={
+  motion:['How do the intersections move?','Choose a diamond or a dot. Follow its image on both tori.'],
+  lifts:['Which shifts are the same for every point?','Compare the two products before and after passing to the deck group.'],
+  agreement:['Where do repeated steps take us?','Keep the multiplier fixed. Each step sends the index r to zr modulo p.']
+ }[view];
+ el('title').textContent=text[0];el('lead').textContent=text[1];
+ if(view==='motion')motion();else if(view==='lifts')lifts();else iteration();
+ save(push);
+}
+function selectPoint(value){r=value;fraction=1;j=0;render()}
+function multiplier(value){z=value;fraction=1;j=0;render()}
+el('short').onchange=e=>{useSmall=e.target.checked;fraction=1;render()};
+el('prime').onchange=e=>{p=+e.target.value;if(ell%p===0)ell=2;residue=1;r=1;multiplier(2)};
+el('multiplier').onchange=e=>multiplier(+e.target.value);
+el('mark').onchange=e=>selectPoint(+e.target.value);
+for(const b of document.querySelectorAll('[data-view],[data-go]'))b.onclick=()=>setView(b.dataset.view||b.dataset.go);
+el('reset').onclick=()=>{view='motion';r=1;p=7;ell=3;useSmall=true;mini=false;el('plots').classList.remove('enlarged');el('plotsize').textContent='Enlarge';freeK=4;residue=1;reduce=targetMode=true;multiplier(2);window.scrollTo(0,0)};
+el('full').hidden=!document.fullscreenEnabled;
+el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('fullscreenchange',()=>{el('full').title=el('full').ariaLabel=document.fullscreenElement?'Exit full screen':'Full screen'});
+window.addEventListener('hashchange',loadHash);
+el('embeddings').innerHTML='<div class="matrow blue">(s,t) ↦ '+matrix([[1,'s','t'],[0,1,0],[0,0,1]])+' Γ</div><div class="matrow orange">(s,t) ↦ a '+matrix([[1,0,0],['s',1,0],['t',0,1]])+' Γ</div>';
+
+
+// In a fundamental square with the origin half a mesh from the left edge,
+// cut a line exactly where it crosses a seam. The two ends of a cut must
+// never be connected by a stroke across the interior.
+function lineOnTorus(u,v){
+ const shift=.5/p, size=350;
+ const cuts=[0,1];
+ for(let i=1;i<=Math.abs(u);i++)cuts.push(u>0?(i-shift)/u:(i-1+shift)/(-u));
+ for(let i=0;i<Math.abs(v);i++)cuts.push((i+.5)/Math.abs(v));
+ cuts.sort((a,b)=>a-b);
+ const point=(s,ref=s)=>[5+size*(s*u+shift-Math.floor(ref*u+shift)),180-size*(s*v-Math.floor(ref*v+.5))];
+ const xy=(s,ref)=>point(s,ref).map(a=>a.toFixed(2)).join(' ');
+ const segments=[];
+ for(let i=1;i<cuts.length;i++){
+  const a=cuts[i-1],b=cuts[i],ref=(a+b)/2;
+  if(b-a>1e-10)segments.push({a,b,ref,from:'M'+xy(a,ref)+'L',to:xy(b,ref)});
+ }
+ function path(end){
+  let result='';
+  for(const line of segments){
+   if(end<=line.a)break;
+   result+=line.from+(line.b<=end?line.to:xy(end,line.ref));
+  }
+  return result;
+ }
+ function arrow(s,color,scale=1){
+  const [x,y]=point(s);
+  return `<path d="M-8 -6 7 0 -8 6 -5 0Z" transform="translate(${x} ${y}) rotate(${Math.atan2(-v,u)*180/Math.PI}) scale(${scale})" fill="${color}"/>`;
+ }
+ return {point,path,arrow};
+}
+let charts=[];
+function torus(side,u,v,n,selected=r){
+ const svg=el('svg'+side),straight=lineOnTorus(1,0),diagonal=lineOnTorus(u,v),end=n/p;
+ const target=z*selected%p,back=side.endsWith('V'), step=350/p;
+ const hue='var(--hue)', bright='var(--bright)';
+ const crowded=Math.max(1,Math.abs(v)/14);
+ const pen=Math.max(.78,2/Math.sqrt(crowded));
+ const markSize=Math.min(5,step*.15);
+ const x=i=>straight.point(i/p)[0];
+ svg.setAttribute('viewBox','0 0 360 360');
+ let lines='',markers='';
+ for(let i=0;i<p;i++){
+  const label=back&&i?inverse(i):i,source=label===selected,arrived=label===target;
+  const color=source||arrived?'var(--violet)':i?hue:'var(--ink)';
+  const y=(back?1:-1)*(arrived&&!source?-1:1)*27;
+  lines+=`<path d="M${x(i)} 5v350"/>`;
+  let icon=`<circle r="${i?markSize:6}" fill="${i?color:'var(--bg)'}" stroke="${i?'var(--bg)':color}" stroke-width="${i?1.6:2.4}"/>`;
+  if(source||arrived){
+   icon=`<path d="M0 -10 10 0 0 10 -10 0Z" fill="${source?'var(--bg)':color}" stroke="${source?color:'var(--bg)'}" stroke-width="${source?2.8:1.7}"/>`;
+   if(source&&arrived)icon+=`<path d="M0 -6 6 0 0 6 -6 0Z" fill="${color}"/>`;
+  }
+  const action=i&&side.length===1?`class="hit" data-r="${label}" role="button" tabindex="0" aria-pressed="${source}" aria-label="Select I ${label}, coordinate ${i} over ${p}"`:'';
+  markers+=`<g transform="translate(${x(i)} 180)" ${action}>
+   <title>${i?I(label)+' at '+i+'/'+p:back?'Origin aΓ':'Origin Γ'}</title>
+   <rect x="${-step/2}" y="-44" width="${step}" height="88" fill="transparent"/>
+   <circle class="halo" r="13" fill="none"/>${icon}
+   <text y="${y+6}" font-size="${p>11?17:p>7?19:22}" text-anchor="middle" font-family="var(--serif)" stroke="var(--bg)" stroke-width="6" stroke-linejoin="round" paint-order="stroke" fill="${color}">${i?I(label):'0'}</text></g>`;
+ }
+ // The first arrows mark the same initial pieces as in the printed example.
+ let arrows=straight.arrow(.55/p,hue,p>7?.7:.93);
+ if(v){
+  const turns=Math.abs(v)/p;
+  for(const t of [.27,.75])arrows+=diagonal.arrow(t/Math.abs(v),bright,turns>2?.76:1.11);
+  const at=diagonal.point(.5/Math.abs(v))[0];
+  for(const y of [5,355])arrows+=`<circle cx="${at}" cy="${y}" r="4.2" fill="${bright}" stroke="var(--bg)" stroke-width="1"/>`;
+ }else if(u<0)arrows+=diagonal.arrow(.29/p,bright,.67);
+ svg.innerHTML=`<rect x="5" y="5" width="350" height="350" fill="${hue}" fill-opacity=".027"/>
+  <g stroke="${hue}" stroke-opacity=".22" stroke-width="1" stroke-dasharray="1 4">${lines}</g>
+  <path d="${diagonal.path(1)}" stroke="${bright}" stroke-width="${pen}" opacity="${.66/Math.pow(crowded,.33)}" fill="none"/>
+  <path d="M5 180H355" stroke="${hue}" stroke-width="2.3"/>
+  <path id="wind${side}" stroke="${bright}" stroke-width="${v?Math.max(1.5,4.8/Math.pow(crowded,.51)):8}" fill="none"/>
+  <path id="base${side}" stroke="${hue}" stroke-width="4.8" fill="none"/>
+  <rect x="5" y="5" width="350" height="350" fill="none" stroke="var(--quiet)" stroke-width="1.15" stroke-opacity=".7"/>
+  <g id="arrows${side}">${arrows}</g>${markers}
+  <g id="heads${side}" pointer-events="none" stroke="var(--bg)" stroke-width="2">
+   <circle r="6" fill="${hue}"/><circle r="6.6" fill="${bright}"/></g>`;
+ const wind=el('wind'+side),base=el('base'+side),heads=el('heads'+side),tips=el('arrows'+side);
+ return t=>{
+  const s=t*end;
+  wind.setAttribute('d',diagonal.path(s));base.setAttribute('d',straight.path(s));
+  heads.style.display=t===0||t===1?'none':'';
+  tips.style.display=t===1?'':'none';
+  heads.firstElementChild.setAttribute('transform','translate('+straight.point(s)+')');
+  heads.lastElementChild.setAttribute('transform','translate('+diagonal.point(s)+')');
+ };
+}
+function drawTrace(){
+ for(const draw of charts)draw(fraction);
+ el('scrub').value=Math.round(fraction*1000);el('progress').value=Math.round(fraction*100)+'%';
+ el('trace').textContent=frame?'Pause':fraction>0&&fraction<1?'Resume':'Trace arcs';
+}
+function stopTrace(){if(frame)cancelAnimationFrame(frame);frame=0}
+el('trace').onclick=()=>{
+ if(frame){stopTrace();drawTrace();return}
+ if(fraction===1)fraction=0;
+ const time=performance.now(),start=fraction;
+ const duration=3000+550*Math.max(r,inverse(r)*Math.abs(w));
+ function go(now){
+  fraction=Math.min(1,start+Math.max(0,now-time)/duration);
+  frame=fraction<1?requestAnimationFrame(go):0;
+  drawTrace();
+ }
+ frame=requestAnimationFrame(go);drawTrace();
+};
+el('scrub').oninput=e=>{stopTrace();fraction=e.target.value/1000;drawTrace()};
+el('advance').onclick=()=>selectPoint(z*r%p);
+el('plotsize').onclick=e=>{e.target.textContent=el('plots').classList.toggle('enlarged')?'Side by side':'Enlarge'};
+function pick(e){
+ const node=e.target.closest('[data-r]');if(!node)return;
+ const side=node.closest('svg,#cycles,#liftRows')?.id, id=+node.dataset.r;
+ const usingKeys=e.type==='keydown'||e.detail===0;
+ selectPoint(id);
+ if(usingKeys&&side){
+  const t=el(side).querySelector('[data-r="'+id+'"]');
+  (t.querySelector('button')||t).focus({preventScroll:true});
+ }
+}
+for(const name of ['plots','cycles','liftRows'])el(name).addEventListener('click',pick);
+el('plots').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e)}};
+function cycles(){
+ const seen=new Set(),groups=[];
+ for(const i of range(p-1)){
+  if(seen.has(i))continue;
+  let a=i;const row=[];
+  while(!seen.has(a)){seen.add(a);row.push(a);a=z*a%p}
+  groups.push(row);
+ }
+ el('cycles').innerHTML=groups.map(row=>'<div class="cycle">'+row.map(i=>`<button class="point${i===r?' start':''}${i===z*r%p?' finish':''}" data-r="${i}" aria-pressed="${i===r}">${I(i)}</button>`).join('<i>→</i>')+'<i title="Returns to the first point">↩</i></div>').join('');
+ const sq=pow(z,(p-1)/2)===1;
+ el('cycleText').textContent=z===1?'Every intersection is fixed. On the second torus the image coincides with the original circle.':groups.length===2&&sq?
+  'The first cycle contains the squares modulo '+p+'. The second contains the nonsquares.':
+  sq?z+' is a square modulo '+p+', so each cycle stays among the squares or among the nonsquares.':
+  z+' is a nonsquare modulo '+p+', so each step switches between squares and nonsquares.';
+}
+function motion(){
+ const invR=inverse(r),target=z*r%p,invT=inverse(target);
+ const y=w*p;
+ for(const [side,u,v,n] of [['U',Z,-p,r],['V',invZ,y,invR]]){
+  el('map'+side).innerHTML=`(s, 0) <span class="muted">↦</span> <span class="after">(${coeff(u)}s, ${v?coeff(v)+'s':'0'})</span>`;
+  el('read'+side).innerHTML=`(${n}/${p}, 0) <i>↦</i> <span class="after">(${m(u*n)}/${p}, ${m(v*n/p)})</span> <span class="reduced">≡ (${(u*n%p+p)%p}/${p}, 0)</span>`;
+ }
+ charts=[torus('U',Z,-p,r),torus('V',invZ,y,invR)];
+ drawTrace();
+ el('movingPair').textContent='f'+sub(z)+' '+I(r)+' = '+I(target);
+ el('advance').disabled=target===r;
+ el('movingText').textContent=`${z} × ${r} ≡ ${target} (mod ${p}). The filled diamonds at ${target}/${p} and ${invT}/${p} both mark ${I(target)}.`;
+ el('matrices').innerHTML=`<div class="matrow blue"><span>f${sub(z)} =</span>${fmat(invZ,p,w,Z)}</div><div class="matrow orange"><span>g${sub(z)} = a⁻¹f${sub(z)}a =</span>${fmat(invZ,1,y,Z)}</div>`;
+ el('matrixKey').textContent=`z ${Z===z?'=':'≡'} ${m(Z)}, z′ = ${m(invZ)}, w = ${m(w)} (zz′ − pw = 1)`;
+ el('heightText').textContent=`The new heights are −${r} and ${m(w*invR)}. Both are integers, hence zero modulo 1.`;
+ if(target===invT)el('movingText').textContent=`${z} × ${r} ≡ ${target} (mod ${p}). Since ${target} is its own inverse modulo ${p}, both images lie at ${target}/${p}.`;
+ if(z===1)el('movingText').textContent=`Both diamonds coincide at ${I(r)} on each torus. The blue circle still moves away from the horizontal axis between intersections.`;
+ cycles();
+}
+
+// Write the two numerators as B d and C d. Only the nonzero residue
+// of d is needed to compute B and C, so no finite quotient is invented.
+const timesD=k=>k===0?'0':(k===-1?'−':coeff(k))+'d';
+function liftAt(i){
+ const B=i*inverse(residue)%p,C=inverse(i)*inverse(residue)%p;
+ return {B,C,X:'x₁₃('+timesD(-B)+')',Y:'x₃₁('+timesD(w*C)+')'};
+}
+function lifts(){
+ const target=z*r%p;
+ pressed('raw',!reduce);pressed('quotient',reduce);
+ const f='f'+sub(z),g='g'+sub(z),P='P'+sub(z),Q='Q'+sub(z);
+ const table=el('liftRows');
+ table.classList.toggle('dense',p>7);
+ const title=reduce?['Shift '+P,'Shift '+Q]:['Extra in '+P,'Extra in '+Q];
+ table.innerHTML=`<table aria-label="Numerators and deck transformations"><thead><tr>
+  <th scope="col">Point</th><th scope="col"><i>b</i></th><th scope="col"><i>c</i></th>
+  <th scope="col">${title[0]}</th><th scope="col">${title[1]}</th></tr></thead>
+  <tbody>${range(p-1).map(i=>{
+   const {B,C,X,Y}=liftAt(i);
+   return `<tr data-r="${i}" class="${i===r?'current':''}"><td><button aria-pressed="${r===i}">${I(i)} → ${I(i*z%p)}</button></td>
+    <td>${timesD(B)}</td><td>${timesD(C)}</td><td>${reduce?f+' N':X}</td><td>${reduce?g+' N':Y}</td></tr>`;
+  }).join('')}</tbody></table>`;
+ el('tableNote').textContent=reduce?'The last two columns are constant. Choose “Before reduction” to see what changed.':'The last two columns show the extra factors to the left of '+f+' and '+g+'. Select a row to inspect it.';
+ const {B,C,X,Y}=liftAt(r);
+ el('algebra').innerHTML=`<div class="eyebrow">At ${I(r)}</div>`+
+  [[P,X,f,'blue'],[Q,Y,g,'orange']].map(([shift,x,h,color])=>`<div class="equation ${color}">${shift} = <span class="${reduce?'cancel':''}">${x}</span> ${h} N${reduce?' = <span class="result">'+h+' N</span>':''}</div>`).join('');
+ el('selectedLift').innerHTML=`<div class="num violet">${I(r)} ↦ ${I(target)}</div>`+
+  [['U',P,'blue'],['V',Q,'orange']].map(([a,h,color])=>`<div class="equation ${color}">${f} ${a}<sub>${r},${p}</sub> = ${a}<sub>${target},${p}</sub> ${h}</div>`).join('');
+ el('numerators').innerHTML=`Let <i>d</i> = |Γ/N|. Only its residue modulo ${p} is needed. With <i>d</i> ≡ ${residue}, choose multiples of <i>d</i> representing ${r} and its inverse ${inverse(r)}.`;
+ el('residues').innerHTML=`<span class="blue">b = ${timesD(B)} ≡ ${r}</span> &ensp;<span class="orange">c = ${timesD(C)} ≡ ${inverse(r)}</span> <span class="muted">(mod ${p})</span>`;
+ el('liftDetails').innerHTML=`<p>The integer representatives are <i>z</i> = ${m(Z)} and <i>z</i>′ = ${m(invZ)}, giving <i>w</i> = ${m(w)}. Here <i>g</i><sub>z</sub> = <i>a</i>⁻¹<i>f</i><sub>z</sub><i>a</i>. Substituting the selected numerators gives</p>
+ <div class="mathline blue"><span>u(${timesD(-Z*B)}/${p}) ${f} u(${timesD(B)}/${p})</span>
+  <span>= ${matrix([[1,timesD(-w*B),timesD(-Z*B)],[0,invZ,p],[0,w,Z]])}</span><span>= ${X} ${f}.</span></div>
+ <div class="mathline orange"><span>v(${timesD(-invZ*C)}/${p}) ${g} v(${timesD(C)}/${p})</span>
+  <span>= ${matrix([[1,0,0],[0,invZ,1],[timesD(w*C),p*w,Z]])}</span><span>= ${Y} ${g}.</span></div>
+ <p>Normality of <i>N</i> allows us to drop the two factors on the left when we pass to Γ/N.</p>`;
+}
+el('residue').onchange=e=>{residue=+e.target.value;render()};
+el('raw').onclick=()=>{reduce=false;render()};
+el('quotient').onclick=()=>{reduce=true;render()};
+
+// The permutation can be followed for any number of steps. The special
+// choice k=(p+1)/2 is needed only to reach the prescribed target z.
+const D=i=>'δ<sub>'+i+','+p+'</sub>';
+const square=i=>pow(i,(p-1)/2)===1;
+function drawStep(from,to){
+ const svg=el('journey'),W=Math.max(362,Math.min(695,(p-1)*77+50)),H=220;
+ const X=a=>W/2+(a-p/2)*Math.min(88,(W-38)/(p-1));
+ const radius=p>11?18:21;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const path=(a,b)=>`M${X(a)} 61 C${X(a)} 102 ${X(b)} 117 ${X(b)} 158`;
+ const line=(i,which)=>`<path d="${path(i,i*z%p)}" fill="none" stroke="${which?'var(--violet)':'var(--quiet)'}"
+  stroke-opacity="${which?1:.26}" stroke-width="${which?3.6:1.6}" ${which&&!j?'stroke-dasharray="6 5"':''}
+  marker-end="url(#${which?'tip':'ordinary'})"/>`;
+ let drawing=`<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10 2 5Z" fill="var(--violet)"/></marker><marker id="ordinary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="var(--quiet)" opacity=".35"/></marker></defs>`;
+ for(const i of range(p-1))if(i!==from)drawing+=line(i,false);
+ drawing+=line(from,true);
+ for(const [index,cy] of [[from,35],[to,185]])for(const i of range(p-1)){
+  const hit=i===index,solid=hit&&(j?cy===185:cy===35);
+  drawing+=`<g transform="translate(${X(i)} ${cy})">
+   <circle r="${radius}" fill="${solid?'var(--violet)':hit?'var(--tint)':'var(--soft)'}" stroke="${hit?'var(--violet)':'var(--rule)'}" stroke-width="${hit?2:1}"/>
+   <text y="6" text-anchor="middle" font-size="${p>11?17:19}" font-family="var(--serif)" fill="${solid?'var(--bg)':hit?'var(--violet)':'var(--quiet)'}">${I(i)}</text></g>`;
+ }
+ svg.innerHTML=drawing;
+ svg.setAttribute('aria-label',`${j?'Latest':'Next'} step. Multiplying by ${z} takes ${I(from)} to ${I(to)}.`);
+}
+function iteration(){
+ const sign=square(z)?1:p-1,origin=targetMode?sign:r,k=(p+1)/2;
+ const max=targetMode?k:freeK;
+ j=Math.min(j,max);
+ const chain=[origin];
+ for(let t=0;t<max;t++)chain.push(chain[t]*z%p);
+ const current=chain[j],a=chain[Math.max(0,j-1)],b=chain[Math.max(1,j)];
+ pressed('targetMode',targetMode);pressed('freeMode',!targetMode);
+ el('targetInfo').textContent=targetMode?'Target '+I(z):'Start at '+I(r);
+ el('stepPicker').hidden=targetMode;
+ options('stepsLimit',range(16),freeK);
+ el('steps').innerHTML=chain.map((i,t)=>
+  (t?`<span class="join ${t<=j?'past':''}"></span>`:'')+`<button data-step="${t}" class="${t<j?'past':''}" aria-current="${t===j}" aria-label="Step ${t}, point ${i}">${I(i)}</button>`
+ ).join('');
+ el('stepCount').textContent='Step '+j+' of '+max;
+ el('prevStep').disabled=j===0;el('nextStep').disabled=el('lastStep').disabled=j===max;
+ drawStep(a,b);
+ svgMode(a);
+ el('moveLabel').innerHTML=`<span class="muted">${j?'Last move':'First move'}</span> <span class="math violet">${I(a)} ↦ ${I(b)}</span> <span class="math">(${z} · ${a} ≡ ${b} mod ${p})</span>`;
+ const P='P'+sub(z),Q='Q'+sub(z);
+ const left=Q+'<sup>'+j+'</sup>',right=P+'<sup>−'+j+'</sup>';
+ const finish=j===max;
+ const eq=j===0?(targetMode?
+  `<span class="${origin===1?'violet':''}">${D(1)}</span> = <span class="${origin===p-1?'violet':''}">${D(p-1)}</span> = (−Id)N₂`:
+  `<span>V<sub>${origin},${p}</sub> ${D(origin)} = U<sub>${origin},${p}</sub></span>`):
+  `<span>${D(current)} =</span><span class="orange ${finish?'cancel':''}">${left}</span><span>${D(origin)}</span><span class="blue ${finish?'cancel':''}">${right}</span>`+
+  (finish?`<span class="result"> = ${D(origin)}${targetMode?' = (−Id)N₂':''}</span>`:'');
+ const caption=j===0? (targetMode?'Under the hypothesis <i>p</i> ≡ −1 (mod 2<i>d</i>), the two starting values agree.':'At step zero we have the original deck transformation.'):
+  finish?`If <i>d</i> divides ${max}, both outer factors are the identity in Γ/N.`:
+  `Each step multiplies on the left by <span class="orange">${Q}</span> and on the right by <span class="blue">${P}⁻¹</span>.`;
+ el('work').innerHTML=`<p>${caption}</p><div class="equation">${eq}</div>`;
+ el('choice').innerHTML=targetMode?
+  `<h2>Which starting point?</h2><p>${z} is a ${sign===1?'square':'nonsquare'} modulo ${p}. By Euler’s criterion,</p>
+   <div class="equation">z<sup>(p−1)/2</sup> = ${z}<sup>${k-1}</sup> ≡ ${sign===1?'1':'−1'} &nbsp;(mod ${p}).</div>
+   <p>Take <i>k</i> = (<i>p</i> + 1)/2 = ${k}. Then <i>z</i><sup>k</sup> ≡ ${sign===1?'':'−'}${z}. Starting at ${sign===1?I(1):'I₋₁ = '+I(p-1)} gives</p>
+   <div class="equation violet">${z}<sup>${k}</sup> · ${sign===1?'1':'(−1)'} ≡ ${z} &nbsp;(mod ${p}).</div>`:
+  `<h2>Start at ${I(r)}</h2><p>Choose any starting point and number of steps. Here the final index is</p><div class="equation violet">${z}<sup>${max}</sup> · ${r} ≡ ${chain[max]} &nbsp;(mod ${p}).</div>
+   <p>Returning to the same index and cancelling the two deck factors are separate questions.</p>`;
+ el('power').innerHTML=`<h2>When do the factors cancel?</h2>
+  <p>Write <i>d</i> = |Γ/N|. After any multiple of <i>d</i> steps the two outer factors are the identity.</p>
+  <div class="equation">${P}<sup>${max}</sup> = ${Q}<sup>${max}</sup> = N &nbsp; if &nbsp; d ∣ ${max}.</div>
+  <p>${targetMode?'This holds when <i>p</i> ≡ −1 (mod 2<i>d</i>). The motion of the points requires no such condition.':'This is a sufficient condition for the final deck transformation to equal the initial one.'}</p>`;
+ const pickSign=(id,value,label)=>{
+  el(id).textContent=label+' · z = '+value;el(id).onclick=()=>multiplier(value);
+ };
+ pickSign('square',range(p-1).find(t=>t>1&&square(t))||1,'Square');
+ pickSign('nonSquare',range(p-1).find(t=>!square(t)),'Nonsquare');
+}
+function svgMode(a){
+ el('journey').toggleAttribute('hidden',mini);
+ el('miniPlots').hidden=!mini;
+ el('diagramSwitch').textContent=mini?'Show permutation':'Show on tori';
+ if(mini){
+  torus('MU',Z,-p,a,a)(1);
+  torus('MV',invZ,p*w,inverse(a),a)(1);
+ }
+}
+el('diagramSwitch').onclick=()=>{mini=!mini;iteration();save()};
+function moveTo(step){j=step;iteration();save()}
+el('steps').onclick=e=>{
+ const b=e.target.closest('[data-step]');if(!b)return;
+ moveTo(+b.dataset.step);
+ if(e.detail===0)el('steps').querySelector('[aria-current=true]').focus({preventScroll:true});
+};
+el('nextStep').onclick=()=>moveTo(j+1);
+el('prevStep').onclick=()=>moveTo(Math.max(0,j-1));
+el('lastStep').onclick=()=>moveTo(targetMode?(p+1)/2:freeK);
+el('targetMode').onclick=()=>{targetMode=true;j=0;render()};
+el('freeMode').onclick=()=>{targetMode=false;j=0;render()};
+el('stepsLimit').onchange=e=>{freeK=+e.target.value;moveTo(0)};
+loadHash();
+</script>
+</body>
+</html>
