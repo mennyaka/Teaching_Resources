@@ -190,17 +190,144 @@ details[open] summary::after{content:"−"}
 @media(max-width:850px){.closeup{--under:61px}}
 @media(max-width:640px){.closeup{--under:49px}}
 @media(max-width:375px){.closeup{--under:61px}}
+:root{--violet:#663c91;--shade:#f5f1fa}
+@media(prefers-color-scheme:dark){:root{--violet:#d1a7ff;--shade:#29253c}}
+header{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.tools{justify-self:end}
+#screens{gap:2px;display:flex;align-items:stretch}
+#screens button{border:0;color:var(--muted);border-radius:6px;padding:7px 14px;min-height:37px;gap:8px}
+#screens svg{width:21px;height:21px;stroke-width:1.5}
+#screens [aria-pressed=true]{background:var(--active);color:var(--button)}
+#screens button:not([aria-pressed=true]):hover{background:var(--wash)}
+#covers{--num:clamp(19px,2.05vw,26px)}
+#covers .intro{align-items:center}
+#covers h1{font-size:clamp(28px,3vw,39px)}
+.params,.params label,.chooseR,.traceLine,.mapLegend,.matching,.exampleLinks{display:flex;align-items:center}
+.params{gap:16px;flex-shrink:0}
+.params label{gap:7px;color:var(--muted);font-size:.87rem}
+.params select,.chooseR{background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;font-family:var(--serif);font-size:18px;min-height:42px}
+.params select{padding:6px 8px;min-width:61px;cursor:pointer}
+.chooseR button{border:0;color:var(--blue);min-width:40px;min-height:40px;padding:5px}
+.chooseR output{min-width:42px;text-align:center;font-size:20px;color:var(--violet)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) clamp(262px,27vw,337px);border-radius:14px;border:1px solid var(--rule);overflow:hidden}
+.visual{min-width:0;display:flex;flex-direction:column;position:relative}
+#circles{display:block;width:100%;height:clamp(404px,55svh,560px);touch-action:pan-y;flex:auto;min-height:0}
+#compareArt{width:100%;display:block;height:clamp(257px,37svh,380px);touch-action:pan-y}
+.visual svg text{pointer-events:none;user-select:none}
+.visual svg [role=button]{cursor:pointer;outline:none}
+.visual svg [role=button]:focus-visible .target{stroke:var(--violet);stroke-width:1.5;stroke-dasharray:3 2}
+.inspector{background:var(--wash);border-left:1px solid var(--rule);padding:clamp(16px,1.9vw,26px);display:flex;flex-direction:column;justify-content:center;gap:19px}
+.inspector h2,#missing h2{font:500 1.44rem/1.2 var(--serif)}
+.inspector p,.traceLine,.mapLegend,#missing p,.exampleLinks,.hint{font-size:.9rem;color:var(--muted)}
+.inspector p{margin-top:6px}
+.inspector h3{font-size:.91rem;margin:0;font-weight:620}
+.lane{border-top:1px solid var(--rule);padding-top:15px}
+.lane .projection{display:flex;align-items:baseline;gap:10px;font:var(--num)/1.3 var(--serif);margin:4px 0}
+.projection .go{font-size:.8em;color:var(--faint)}
+.lane .calc{font:1.03rem/1.4 var(--serif);color:var(--muted)}
+#identity{color:var(--violet);font:1.23rem/1.3 var(--serif)}
+#identity sub,.matching sub{font-size:.69em}
+.traceLine{gap:12px;min-height:63px;padding:9px 17px;border-top:1px solid var(--rule)}
+.traceLine input{min-width:48px;flex:1;height:32px;margin:0}
+.traceLine button,#repair,.goLift{background:var(--button);border-color:var(--button);color:var(--onbutton);min-height:42px}
+.traceLine button:hover:enabled,#repair:hover,.goLift:hover{background:var(--button);filter:brightness(1.1)}
+.traceLine button{width:124px;gap:7px}
+#scrubValue{min-width:45px;text-align:right;font-size:.84rem}
+.traceLine svg{fill:currentColor;width:13px}
+.mapLegend{gap:18px;flex-wrap:wrap;padding:13px 2px 14px;font-size:.84rem}
+.mapLegend span{display:inline-flex;align-items:center;gap:6px}
+.mapLegend b{font-size:1rem;line-height:1}
+.mapLegend .diamond,.violet{color:var(--violet)}
+#missing{text-align:center;max-width:625px;margin:0 auto 14px;padding:16px 18px;background:var(--shade);border-radius:12px}
+#missing p{margin:8px 0 15px}
+#snapNotice{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.hint{margin-top:6px}
+.stageSwitch{display:flex;gap:4px}
+.stageSwitch button{min-height:40px;background:var(--bg);color:var(--muted);padding:6px 13px}
+.stageSwitch [aria-pressed=true]{background:var(--button);border-color:var(--button);color:var(--onbutton)}
+.stageSwitch [aria-pressed=true]:hover{background:var(--button)}
+#weave .visual{padding:18px 0;justify-content:space-between}
+#weave .subhead{min-height:36px;padding-block:0;flex-wrap:wrap}
+#weave .subhead h2{font:1.22rem var(--serif)}
+.matching{justify-content:center;font:1.23rem var(--serif);gap:14px;min-height:36px}
+#weave .inspector .projection{font-size:1.32rem}
+#weave .inspector .goLift{width:100%}
+#weave .inspector .lane{display:grid;gap:7px}
+.exampleLinks{padding:13px 0;gap:7px;flex-wrap:wrap}
+.exampleLinks button{color:var(--blue);min-height:39px}
+@media(max-width:960px){
+ header{display:flex}.tools .words{display:none}
+ #covers .intro{display:flex;align-items:flex-start;flex-direction:column;padding:13px 0}
+ .params{gap:20px}.board{grid-template-columns:minmax(0,1fr) 240px}
+ .inspector{gap:13px;padding:15px}.inspector h2{font-size:1.26rem}.inspector p{font-size:.84rem}
+}
+@media(max-height:800px) and (min-width:961px){
+ #covers .intro{padding:11px 0}#covers h1{font-size:31px}.inspector{gap:13px}
+ #covers .intro p{font-size:.89rem}
+ #circles{height:clamp(370px,55svh,443px)}
+}
+@media(max-width:805px){
+ .board{grid-template-columns:1fr}.inspector{border-left:none;border-top:1px solid var(--rule);display:grid;align-items:start;grid-template-columns:1.2fr 1fr 1fr;gap:14px;padding:17px}
+ .lane{border:0;padding:0}#orbitView .inspector>div:last-child{grid-column:1/-1;text-align:center}
+ #weave .inspector{grid-template-columns:1fr 1fr;align-items:center}
+ #weave .inspector .goLift{grid-column:1/-1;width:auto;justify-self:center}
+ #circles{height:clamp(364px,61vw,462px)}
+ #screens button{font-size:.83rem;padding-inline:10px}
+ header nav:first-child a:first-child,header nav:first-child span{display:none}
+}
+@media(max-width:640px){
+ header{display:grid;grid-template-columns:1fr auto;gap:3px;padding:3px 0 6px}
+ header nav:first-child a:first-child,header nav:first-child span{display:inline}
+ #screens{grid-area:2/1/3/3}#screens button{flex:1;padding:5px 2px;gap:4px;min-height:40px}
+ #covers .intro{padding:11px 0 9px;gap:10px}#covers .intro p{font-size:.85rem;margin-top:4px}
+ #covers h1{font-size:26px}.params{gap:8px;justify-content:space-between;width:100%}
+ .params label{gap:4px;font-size:.78rem;white-space:nowrap}.params select{min-width:48px;padding:4px 5px;font-size:17px}
+ .chooseR output{min-width:34px}.chooseR button{min-width:34px}
+ .traceLine{padding:6px 10px;gap:8px;min-height:54px}
+ .traceLine button{width:110px;font-size:.825rem;padding-inline:5px}
+ .inspector{grid-template-columns:1fr 1fr;gap:12px;padding:13px 14px}
+ .inspector>div:first-child,#weave .inspector>div:first-child{grid-column:1/-1}
+ .inspector p{margin-top:3px}.lane .calc{font-size:.94rem}.lane .projection{margin:1px 0}
+ .mapLegend{gap:9px;font-size:.76rem}.mapLegend span{gap:3px}
+ #circles{height:clamp(326px,91vw,375px)}
+ #weave .inspector{grid-template-columns:1fr}
+ #weave .inspector .goLift{width:100%}
+ #weave .subhead{gap:10px;justify-content:center;padding:0 6px}
+ .exampleLinks{font-size:.8rem}.exampleLinks button{font-size:.78rem;padding:5px 8px}
+ .matching{font-size:1.08rem}
+}
+@media(max-width:440px){#screens svg{display:none}}
+@media(max-width:375px){.params label{flex-direction:column;align-items:start}.params{align-items:flex-end}.inspector{padding:12px;gap:8px}.lane .calc{font-size:.84rem}}
+@media(min-width:806px) and (max-width:960px){
+ .board{grid-template-columns:1fr}.inspector{border-left:none;border-top:1px solid var(--rule);display:grid;align-items:start;grid-template-columns:1.2fr 1fr 1fr;gap:14px;padding:17px}
+ .lane{border:0;padding:0}#orbitView .inspector>div:last-child{grid-column:1/-1;text-align:center}
+ #weave .inspector{grid-template-columns:1fr 1fr;align-items:center}
+ #weave .inspector .goLift{grid-column:1/-1;width:auto;justify-self:center}
+ #circles{height:clamp(364px,61vw,480px)}
+}
+@media(min-width:641px) and (max-width:766px){header nav:first-child{display:none}#screens button{padding-inline:9px}}
+@media(min-width:961px) and (max-width:1110px){#screens button{padding-inline:10px}header nav{font-size:.81rem}}
+@media(min-width:641px) and (max-height:690px){#circles{height:355px}.inspector{gap:10px;padding-block:13px}.lane{padding-top:10px}}
+@media(min-width:961px){#covers .intro{display:flex}}
+@media(max-width:440px){.params label{flex-direction:row;align-items:center}.params select{padding-left:3px}}
+@media(max-width:354px){.params label{flex-direction:column;align-items:start}}
 </style>
 </head>
 <body>
 <header>
  <nav aria-label="Breadcrumb"><a href="../../">Teaching resources</a><span aria-hidden="true">/</span><a href="../">Applets</a></nav>
+ <nav id="screens" aria-label="Views">
+  <button data-view="ford" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M1 21h22M1 11h22"/><circle cx="8" cy="14" r="7"/><circle cx="18.58" cy="17" r="4"/></svg>Ford circles</button>
+  <button data-view="lifts" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="m18 2 4 4-4 4-4-4Z" fill="var(--bg)"/><circle cx="5" cy="16" r="2" fill="currentColor"/></svg>Marked lifts</button>
+  <button data-view="pairs" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 19h20M5 5c0 7 14 7 14 14M19 5c0 7-14 7-14 14"/></svg>All pairs</button>
+ </nav>
  <div class="tools">
   <button class="plain" id="reset" title="Restore the opening example" aria-label="Reset example"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M4 10a8.5 8.5 0 1 1 2 8"/></svg><span class="words">Reset</span></button>
   <button class="plain" id="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span class="words">Full screen</span></button>
  </div>
 </header>
 <main>
+<div id="ford">
  <div class="intro">
   <div><h1>When do horocycles meet?</h1>
    <p>Move the line or choose a circle. A meeting needs the same point and the same arrow.</p>
@@ -301,6 +428,75 @@ details[open] summary::after{content:"−"}
    <p>The inverse of <i>u</i>(<i>s</i>) takes (i, ↑) to <span class="fixed math">(−<i>s</i> + i, ↑)</span>. Apply the modular inversion <span class="math"><i>S</i>(<i>z</i>) = −1/<i>z</i></span> after the inverse of <i>a</i><sub><i>t</i></sub> <i>l</i>(<i>v</i>). This gives <span class="moving math">(<i>v</i> + i<i>e</i><sup>−2<i>t</i></sup>, ↓)</span>. Both parameters have period one.</p>
   </section>
  </details>
+</div>
+<section hidden id="covers">
+ <div class="intro">
+  <div><h1 id="liftTitle">Which lift is marked?</h1><p id="liftSubtitle"></p></div>
+  <div class="params">
+   <label>Time <select id="liftN" aria-label="Meeting time"></select></label>
+   <label>Degree ℓ <select id="degree" aria-label="Degree of each circle covering"></select></label>
+   <div class="chooseR">
+    <button id="backR" aria-label="Previous intersection"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <output id="whichR" aria-live="polite"></output>
+    <button id="nextR" aria-label="Next intersection"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
+  </div>
+ </div>
+ <p id="snapNotice" hidden></p>
+ <div id="missing" hidden><h2>No lift of the same order</h2><p id="missingWhy"></p><button id="repair"></button></div>
+ <div id="orbitView">
+  <div class="board">
+   <section class="visual">
+    <svg id="circles" role="group" aria-label="Two lifted circles above two circles through the same intersection"></svg>
+    <div class="traceLine">
+     <button id="trace"></button>
+     <input type="range" id="progress" min="0" max="1000" value="1000" aria-label="Progress along both paths from their origins">
+     <output id="scrubValue">100%</output>
+    </div>
+   </section>
+   <aside class="inspector">
+    <div><h2 id="liftHeading"></h2><p id="liftInfo"></p></div>
+    <div class="lane"><h3 class="moving">Moving horocycle</h3><div class="projection moving" id="liftV"></div><div class="calc" id="calcV"></div></div>
+    <div class="lane"><h3 class="fixed">Fixed horocycle</h3><div class="projection fixed" id="liftU"></div><div class="calc" id="calcU"></div></div>
+    <div><div id="identity" aria-live="polite"></div><button hidden class="plain" id="backMarks">Back to marked lifts</button></div>
+   </aside>
+  </div>
+  <div class="mapLegend"><span><b class="diamond">◆</b> Selected pair</span><span><b>●</b> Other marks</span><span><b>○</b> Other lifts</span><span>Count anticlockwise from 0.</span></div>
+ </div>
+ <div id="weave" hidden>
+  <div class="board">
+   <section class="visual">
+    <div class="subhead"><h2 id="pairCount"></h2><div class="stageSwitch"><button id="downstairs">Downstairs</button><button id="upstairs">Upstairs</button></div></div>
+    <svg id="compareArt" role="group" aria-label="Paired marks in the order encountered along each orbit"></svg>
+    <div class="matching" id="match"></div>
+   </section>
+   <aside class="inspector">
+    <div><h2 id="pairTitle"></h2><p id="pairText"></p></div>
+    <div class="lane" id="pairNumbers"></div>
+    <button class="goLift" id="examine">Show on circles</button>
+   </aside>
+  </div>
+  <div class="exampleLinks"><span>Compare</span><button data-case="7,3,2">7 with degree 3</button><button data-case="5,2,2">5 with degree 2</button><button data-case="8,3,3">8 with degree 3</button></div>
+ </div>
+ <details><summary>Why is only one lift marked?</summary><div class="text">
+  <p>Measure each closed orbit in turns, starting at the chosen origin. A full turn upstairs makes ℓ turns downstairs. This gives the circle map <span class="math">x ↦ ℓx mod 1</span>. The circles here show flow time along the orbits. The first view draws their images in the upper half-plane.</p>
+  <p id="preimages"></p>
+  <p>Choose <b>Trace lifts</b> to follow each path from its origin to its diamond. The slider gives the fraction of each path travelled. The lower points turn ℓ times as fast as their partners above. The two paths are timed to finish together.</p>
+  <p>A mark of order <i>q</i> is a fraction <i>k/q</i> in lowest terms. When ℓ and <i>q</i> are coprime, multiplication by ℓ permutes these fractions modulo one. Each marked point below therefore has exactly one marked lift on each circle. For prime <i>q</i>, all the nonzero division points are marked.</p>
+  <button id="tryFail">Try a shared factor</button>
+ </div></details>
+ <details><summary>What does the arrow δ mean?</summary><div class="text">
+  <p>Start with a finite normal cover <span class="math">G/N → G/Γ</span>. Choose a lift of the origin on each horocycle independently. Follow the corresponding flow through each chosen point. The two lifted circles have the same covering degree ℓ.</p>
+  <p>Two marked lifts above one intersection may be different points. A deck transformation moves points upstairs while leaving their projections unchanged. The right action of <span class="math">Γ/N</span> on each fibre is simply transitive. Exactly one element δ takes the moving mark to the fixed mark.</p>
+  <p id="deckText"></p>
+  <button id="openPairs">Compare all pairs</button>
+ </div></details>
+ <details><summary>How do I read the two rows?</summary><div class="text">
+  <p>Unroll each circle for one turn, starting at its origin. Each line pairs two marks over the same intersection. The order of the marks can change when you switch between downstairs and upstairs.</p>
+  <p id="pairRule"></p>
+  <button id="openFord">Return to the Ford circle</button>
+ </div></details>
+</section>
 </main>
 <script>
 'use strict';
@@ -406,6 +602,7 @@ function traceMap(c,X,Y,L){
  c.restore();
 }
 function overview(){
+ if($('ford').hidden)return;
  const {c,W,H}=view($('plane')),small=W<450;
  const L=Math.min(W-(small?50:112),H-(small?63:77)),x0=(W-L)/2,y0=(H+L)/2+4;
  const X=x=>x0+L*x,Y=y=>y0-L*y,top=Y(1),fall=Y(height()),at=base(),u=X(source()),v=X(at);
@@ -547,6 +744,7 @@ function neighbours(c,W,axis,K,opacity){
  c.restore();
 }
 function closeup(){
+ if($('ford').hidden)return;
  const {c,W,H}=view($('detail'));
  const {axis,h,K,top,y}=lens(H),cx=W/2,radius=K/2,cy=axis-radius;
  // Return to the same camera and drawing as in the regular close-up.
@@ -660,6 +858,7 @@ function svg(parent,tag,attrs,txt){
 }
 let lastGraph='';
 function pairGraph(){
+ if($('ford').hidden)return;
  const g=$('pairGraph'),W=g.clientWidth,H=g.clientHeight,key=[W,H,n,pair.r,C.bg].join();
  if(key===lastGraph)return;
  lastGraph=key;
@@ -939,6 +1138,370 @@ dark.addEventListener('change',()=>{colors();render()});
 colors();playLabel();render();
 const resize=new ResizeObserver(()=>{overview();closeup();pairGraph()});
 for(const d of document.querySelectorAll('.diagram'))resize.observe(d);
+
+// Use the same selected inverse pair and meeting time in all three views.
+(()=>{
+const screens=['ford','lifts','pairs'], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const sub=i=>String(i).replace(/\d/g,k=>'₀₁₂₃₄₅₆₇₈₉'[+k]);
+const I=p=>'I'+sub(p.r);
+let page='ford',degree=3,progress=1,traceId=0,blend=1,up=true,sortId=0;
+const violet='var(--violet)', lower=(p,side)=>side?p.r:p.m;
+const upper=(p,side)=>seq(n-1).find(k=>degree*k%n===lower(p,side));
+const sides=[0,1], hue=side=>side?C.blue:C.orange;
+const good=()=>gcd(n,degree)===1;
+const safeDegree=()=>[3,2,5,4,1].find(k=>gcd(k,n)===1);
+const fraction=(a,b)=>{let h=gcd(a,b);return (a/h)+'/'+(b/h)};
+const liftsOf=(j)=>seq(degree).map(k=>j+(k-1)*n);
+const liftFractions=j=>liftsOf(j).map(k=>fraction(k,degree*n)).join(', ');
+const liftLabel=(s,p=pair)=>(s?'U':'V')+sub(p.r)+','+sub(n);
+const deckLabel=p=>'δ'+sub(p.r)+','+sub(n);
+for(const k of seq(MAX).slice(1))$('liftN').add(new Option('log '+k,k));
+for(const k of seq(6))$('degree').add(new Option(k,k));
+function traceLabel(){
+ const play=traceId?'Pause':progress===1?'Trace lifts':progress===0?'Play':'Resume';
+ $('trace').innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(traceId?'M4 3h6v18H4zM14 3h6v18h-6z':'M5 3l15 9-15 9Z')+'"/></svg>'+play;
+}
+function stopTrace(){cancelAnimationFrame(traceId);traceId=0;traceLabel()}
+function stopSort(){cancelAnimationFrame(sortId);sortId=0;blend=Number(up)}
+function rest(){stopTrace();stopSort();progress=1;traceLabel()}
+function remember(push=false){
+ const h=page==='ford'?'#ford':'#'+page+'?q='+n+'&r='+pair.r+'&l='+degree;
+ if(location.hash!==h)try{history[push?'pushState':'replaceState'](null,'',h)}catch{}
+}
+function switchView(name,viaLink=false){
+ const previous=page;
+ stop();rest();page=name;
+ const ford=page==='ford',hasTime=q===n&&n>1;
+ $('ford').hidden=!ford;$('covers').hidden=ford;
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===name);
+ $('snapNotice').hidden=true;
+ if(ford){lastGraph='';render()}
+ else {
+   if(!hasTime){
+     if(n<2){n=2;pair=preferred(n)}
+     q=n;
+     $('snapNotice').textContent='Showing the selected pair at its meeting time, t = log '+n+'.';
+     $('snapNotice').hidden=false;
+   }
+   if(previous==='ford'&&!viaLink&&!good())degree=safeDegree();
+   refresh();
+ }
+ if(!viaLink)remember(page!==previous);
+ window.scrollTo(0,0);
+}
+function fromLink(){
+ const [name,options]=location.hash.substring(1).split('?');
+ if(name==='pairs'||name==='lifts'){
+   const arg=new URLSearchParams(options),value=+arg.get('q'),ell=+arg.get('l');
+   if(Number.isInteger(value)&&value>=2&&value<=MAX){
+     n=q=value;pair=sets[n].find(p=>p.r===+arg.get('r'))||preferred(n);
+   }
+   if(Number.isInteger(ell)&&ell>=1&&ell<=6)degree=ell;
+   switchView(name,true);
+ } else if(page!=='ford')switchView('ford',true);
+}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{if(b.dataset.view!==page)switchView(b.dataset.view)};
+function change(value,ell,p){
+ rest();q=n=value;degree=ell;pair=p||preferred(n);
+ $('snapNotice').hidden=true;
+ if(page==='ford'){stop();render()}else{refresh();remember()}
+}
+function pick(p){change(n,degree,p)}
+function advance(step){const list=sets[n];pick(list[(list.indexOf(pair)+step+list.length)%list.length])}
+$('reset').onclick=()=>{up=true;change(7,3,preferred(7))};
+$('backR').onclick=()=>advance(-1);$('nextR').onclick=()=>advance(1);
+$('liftN').onchange=e=>change(+e.target.value,degree);
+$('degree').onchange=e=>change(n,+e.target.value,pair);
+$('repair').onclick=()=>change(n,safeDegree(),pair);
+$('tryFail').onclick=()=>{change(6,3,preferred(6));window.scrollTo(0,0)};
+$('examine').onclick=()=>switchView('lifts');
+$('openFord').onclick=()=>switchView('ford');
+$('openPairs').onclick=()=>switchView('pairs');
+for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>{
+ const [d,l,r]=b.dataset.case.split(',').map(Number);up=true;change(d,l,sets[d].find(p=>p.r===r));
+};
+function refresh(){
+ inspected=null;$('backMarks').hidden=true;
+ const all=page==='pairs',valid=good(),g=gcd(degree,n),p=pair;
+ $('liftTitle').textContent=all?'How do the marks pair up?':'Which lift is marked?';
+ $('liftSubtitle').textContent=all?'Follow the same intersection as the marks change order.':'Select a mark or trace the lifts from 0.';
+ $('liftN').value=n;$('degree').value=degree;$('whichR').value=I(p);
+ $('backR').disabled=$('nextR').disabled=sets[n].length<2;
+ $('orbitView').hidden=all||!valid;$('weave').hidden=!all||!valid;
+ $('missing').hidden=valid;
+ $('openPairs').hidden=all||!valid;
+ $('tryFail').hidden=!valid;
+ $('preimages').textContent='Above '+frac(p.r)+' on the fixed circle the '+(degree===1?'lift is ':'lifts are ')+liftFractions(p.r)+'. '+(valid?'Only '+frac(upper(p,1))+' has order '+n+'.':'None has order '+n+'.');
+ if(!valid){
+  $('liftSubtitle').textContent='Check when a marked lift exists.';
+  $('missingWhy').textContent='The covering still has '+degree+' lifts over each point. But '+degree+' and '+n+' share the factor '+g+'. No integer k satisfies '+degree+'k ≡ '+p.r+' (mod '+n+'), so none of the lifts over '+frac(p.r)+' has order '+n+'.';
+  $('repair').textContent='Use degree '+safeDegree();
+  $('pairRule').textContent='Here the downstairs pair '+frac(p.m)+' and '+frac(p.r)+' has no pair of marks upstairs.';
+  $('deckText').textContent='In this example there is no marked pair to compare.';
+  return;
+ }
+ const a=upper(p,0),b=upper(p,1);
+ $('deckText').textContent='The arrow for '+I(p)+' pairs the marks at '+frac(a)+' on the moving circle and '+frac(b)+' on the fixed circle. The degree alone does not determine the element δ. To compute it one also needs the cover and the chosen origins.';
+ $('pairRule').textContent='Here '+p.m+' × '+p.r+' ≡ 1 (mod '+n+'). The two numerators upstairs are '+a+' and '+b+'. After projecting both marks we recover the inverse pair, since '+degree+'² × '+a+' × '+b+' ≡ 1 (mod '+n+').';
+ if(all){drawPairs();return}
+ $('liftHeading').textContent='Above '+I(p);
+ $('liftInfo').textContent=degree===1?'Each point has one lift on each circle.':'Each upper circle has '+degree+' lifts of this point. Only one has order '+n+'. Tap an open dot to compare.';
+ for(const s of sides){
+  const id=s?'U':'V',k=upper(p,s),j=lower(p,s);
+  $('lift'+id).innerHTML='<span>'+frac(k)+'</span><span class="go">↦</span><span>'+frac(j)+'</span>';
+  $('calc'+id).textContent=degree+' × '+k+' ≡ '+j+' (mod '+n+')';
+ }
+ $('identity').innerHTML='V<sub>'+p.r+','+n+'</sub> δ<sub>'+p.r+','+n+'</sub> = U<sub>'+p.r+','+n+'</sub>';
+ drawCircles();
+}
+function labelAt(g,x,y,t,col,size=16,bold=false,sans=false){
+ return svg(g,'text',{x,y,fill:col,'font-size':size,'text-anchor':'middle','dominant-baseline':'central',
+ 'font-family':sans?'system-ui,sans-serif':'Georgia,serif','font-weight':bold?650:400},t);
+}
+function seg(g,x,y,X,Y,col,width=1,more={}){
+ return svg(g,'line',{x1:x,y1:y,x2:X,y2:Y,stroke:col,'stroke-width':width,'stroke-linecap':'round',...more});
+}
+function arrowLine(g,x,y,X,Y,col,width=1.6){
+ const theta=Math.atan2(Y-y,X-x),c=Math.cos(theta),s=Math.sin(theta),k=width*4.7;
+ seg(g,x,y,X-k*c*.55,Y-k*s*.55,col,width);
+ svg(g,'path',{d:'M'+X+' '+Y+'l'+(-k*c-k*s*.42)+' '+(-k*s+k*c*.42)+'l'+(k*s*.84)+' '+(-k*c*.84)+'Z',fill:col});
+}
+function circle(g,x,y,r,fill,stroke='none',w=0){
+ return svg(g,'circle',{cx:x,cy:y,r,fill,stroke,'stroke-width':w});
+}
+function diamond(g,x,y,col,size,inside){
+ const box=k=>svg(g,'path',{d:'M'+x+' '+(y-k)+'l'+k+' '+k+' -'+k+' '+k+' -'+k+' -'+k+'Z',fill:col,stroke:C.bg,'stroke-width':1.4});
+ box(size);
+ if(inside){col=inside;box(.56*size)}
+}
+function pickTarget(g,x,y,r,p,id,txt){
+ const b=svg(g,'g',{id,role:'button',tabindex:0,'aria-label':txt+', intersection '+p.r,'aria-pressed':p===pair});
+ circle(b,x,y,r,'transparent').setAttribute('class','target');
+ b.onclick=()=>pick(p);
+ b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p)}};
+ return b;
+}
+const pos=(x,y,R,t)=>[x+R*Math.cos(2*PI*t),y-R*Math.sin(2*PI*t)];
+function arc(g,x,y,R,t,col,width){
+ if(t<=0)return;
+ if(t>=1){circle(g,x,y,R,'none',col,width);return}
+ const end=pos(x,y,R,t);
+ svg(g,'path',{d:'M'+(x+R)+' '+y+'A'+R+' '+R+' 0 '+(t>.5?1:0)+' 0 '+end.join(' '),stroke:col,'stroke-width':width,fill:'none','stroke-linecap':'round'});
+}
+let tracks=[],inspected=null;
+function inspectLift(s,a){
+ const order=degree*n/gcd(a,degree*n),x=fraction(a,degree*n);
+ progress=1;stopTrace();
+ if(inspected && inspected.s===s && inspected.a===a){refresh();return}
+ inspected={s,a};
+ drawCircles();
+ $('liftHeading').textContent='Also above '+I(pair);
+ $('liftInfo').textContent='This point at '+x+' of a turn has order '+order+'. Only the diamond above '+I(pair)+' has order '+n+'.';
+ $('identity').textContent=degree+' × '+x+' ≡ '+frac(lower(pair,s))+' (mod 1)';
+ $('backMarks').hidden=false;
+}
+$('backMarks').onclick=()=>refresh();
+function drawCircles(){
+ const g=$('circles'),w=g.clientWidth,h=g.clientHeight;
+ if(!w||!h||page!=='lifts'||!good())return;
+ const old=g.contains(document.activeElement)?document.activeElement.id:null;
+ g.replaceChildren();tracks=[];
+ const slim=w<590,tiny=w<400;
+ const R=Math.min(w*(slim?.166:.138),h*.177),pad=slim?.218:.198;
+ const mid=w/2,top=h*.244,bot=h-top,S=clamp(R*.216,14,23),tip=slim?8:12;
+ const dx=slim?0:Math.min(w*.081,90),t1=top,t2=bot;
+ const guides=svg(g,'g',{'pointer-events':'none'});
+ for(const s of sides){
+  const x=s?w*(1-pad):w*pad,col=hue(s);
+  for(const high of [false,true]){
+   const y=high?top:bot,k=high?upper(pair,s):lower(pair,s);
+   if(!slim||(!high&&w>330)){
+    // Leader lines are labels for the two copies of the same point.
+    const angle=2*PI*k/n,dir=s?-1:1,sign=Math.sin(angle)<-1e-6?1:-1;
+    const tx=mid-dir*(high?dx+(n>9?31:23):(slim?13:20)),ty=y+(high?sign*7:0);
+    const [px,py]=pos(x,y,R,k/n);
+    const far=(px-x)*dir<0;
+    const bx=far?x-dir*R*.23:px+(tx-px)*.42;
+    const by=far?y+sign*R*(Math.abs(py-y)<5?1.18:.95):py;
+    const bendX=far?x+dir*R*.87:px+(tx-px)*.65;
+    const bendY=far?y+sign*R*(slim?.72:.57):ty;
+    svg(guides,'path',{d:'M'+px+' '+py+' C'+bx+' '+by+' '+bendX+' '+bendY+' '+tx+' '+ty,
+     fill:'none',stroke:high?col:violet,'stroke-width':high?1.1:1.45,'stroke-opacity':high?.62:.8,'stroke-dasharray':'2 3'});
+   }
+   const lane=svg(g,'g',{}),path=svg(lane,'g',{}),marks=svg(lane,'g',{});
+   circle(path,x,y,R,'none',col,1.4).setAttribute('opacity','.32');
+   const swept=svg(path,'g',{}),cursor=svg(lane,'g',{});
+   tracks.push({x,y,R,col,swept,cursor,turns:upper(pair,s)/n*(high?1:degree),k,high,s});
+   const name=(s?'U':'V')+(s?'':'ₜ');
+   labelAt(marks,x,y-S*.69,high?name:(s?'u':'vₜ'),col,S+1,true).setAttribute('font-style','italic');
+   labelAt(marks,x,y+S*.66,frac(k),C.ink,S+1);
+   seg(marks,x+R-4,y,x+R+5,y,C.ink,1.5);
+   labelAt(marks,x+R+(tiny?11:14),y,'0',C.muted,slim?12:15);
+   const head=Math.min(1/(2*n),.069);
+   const a=pos(x,y,R,head-.011),b=pos(x,y,R,head+.007);
+   arrowLine(marks,...a,...b,col,slim?1.1:1.45);
+   const targets=[],other=[];
+   for(const d of sets[n]){
+    const j=high?upper(d,s):lower(d,s);
+    const [cx,cy]=pos(x,y,R,j/n);
+    if(d!==pair)circle(marks,cx,cy,slim?3.35:4.4,col,C.bg,1);
+    targets.push([cx,cy,j,d]);
+   }
+   // The remaining preimages are off the q-division grid.
+   if(high)for(const a of liftsOf(lower(pair,s))){
+    if(a===degree*k)continue;
+    const theta=a/(n*degree);
+    const [ax,ay]=pos(x,y,R,theta);
+    const near=targets.some(([u,v])=>Math.hypot(ax-u,ay-v)<(slim?11:14))||Math.hypot(ax-x-R,ay-y)<8;
+    const [cx,cy]=pos(x,y,near?R-11:R,theta);
+    if(near)seg(marks,ax,ay,cx,cy,C.muted,1);
+    if(inspected?.s===s&&inspected.a===a){
+      circle(marks,cx,cy,slim?9:12,'var(--shade)',violet,1.65);
+    }
+    circle(marks,cx,cy,slim?3.65:5,C.bg,C.ink,1.55);
+    other.push({cx,cy,a});
+   }
+   diamond(marks,...pos(x,y,R,k/n),violet,tip,high?col:null);
+   for(const [cx,cy,j,d] of targets)pickTarget(lane,cx,cy,Math.min(21,R*Math.sin(PI/n)),d,'orb'+s+Number(high)+'-'+j,
+    (s?'Fixed ':'Moving ')+(high?'lift ':'point ')+frac(j));
+   for(const {cx,cy,a} of other){
+    const name=(s?'Fixed':'Moving')+' lift at '+fraction(a,n*degree);
+    const button=svg(lane,'g',{role:'button',id:'other'+s+'-'+a,tabindex:0,'aria-label':'Inspect '+name,'aria-pressed':!!(inspected?.s===s&&inspected.a===a)});
+    const r=Math.min(16,...targets.map(([tx,ty])=>.54*Math.hypot(tx-cx,ty-cy)));
+    circle(button,cx,cy,r,'transparent').setAttribute('class','target');
+    svg(button,'title',{},name);
+    button.onclick=()=>inspectLift(s,a);
+    button.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();button.onclick()}};
+   }
+  }
+  const y=h/2;
+  arrowLine(g,x,top+R+7,x,bot-R-7,C.muted,1.4);
+  svg(g,'rect',{x:x-33,y:y-10,width:66,height:20,fill:C.bg,rx:4});
+  labelAt(g,x,y,'x ↦ '+(degree===1?'':degree)+'x',C.ink,slim?14:17);
+ }
+ if(slim){
+  labelAt(g,mid+4,top-15,'∃! '+deckLabel(pair),C.ink,tiny?14:17);
+  arrowLine(g,mid-w*.044,top+7,mid+w*.066,top+7,C.ink);
+  labelAt(g,mid,bot,I(pair),violet,S+4,true);
+  arrowLine(g,mid+4,top+19,mid+4,bot-21,C.muted);
+  labelAt(g,mid+18,h/2,'π',C.muted,18);
+ }else{
+  const off=n>9?30:24;
+  for(const s of sides){
+   const f=s?1:-1;
+   labelAt(g,mid+f*dx,t1,liftLabel(s),hue(s),Math.min(S,n>9?16:19),true);
+   arrowLine(g,mid+f*dx,t1+17,mid+f*9,t2-16,C.muted,1.42);
+   labelAt(g,mid+f*(dx*.5+21),h*.5,'π',C.muted,18);
+  }
+  arrowLine(g,mid-dx+off,t1,mid+dx-off,t1,C.ink);
+  labelAt(g,mid,t1-23,'∃! '+deckLabel(pair),C.ink,S*.91);
+  labelAt(g,mid,t2,I(pair),violet,S+4,true);
+ }
+ tracePaths();
+ if(old)$(old)?.focus({preventScroll:true});
+}
+function tracePaths(){
+ $('progress').value=Math.round(progress*1000);
+ $('progress').setAttribute('aria-valuetext',Math.round(progress*100)+'% of each path');
+ $('scrubValue').value=Math.round(100*progress)+'%';
+ for(const {x,y,R,col,swept,cursor,turns,k,high,s} of tracks){
+  const total=progress*turns,t=progress===1?k/n:total%1;
+  swept.replaceChildren();cursor.replaceChildren();
+  if(high){
+   const value=$('calc'+(s?'U':'V'));
+   value.textContent=progress<1?'Turns '+total.toFixed(2)+' ↦ '+(degree*total).toFixed(2):
+      degree+' × '+k+' ≡ '+lower(pair,s)+' (mod '+n+')';
+  }
+  arc(swept,x,y,R,t,col,3.1);
+  if(progress<1){
+   const [cx,cy]=pos(x,y,R,t);
+   circle(cursor,cx,cy,11,col).setAttribute('opacity','.17');
+   circle(cursor,cx,cy,6,col,C.bg,2);
+  }
+ }
+}
+$('progress').oninput=()=>{if(inspected)refresh();progress=+$('progress').value/1000;stopTrace();tracePaths()};
+$('trace').onclick=()=>{
+ if(inspected)refresh();
+ if(traceId){stopTrace();return}
+ if(progress===1)progress=0;
+ const start=performance.now(),at=progress,duration=2400+1200*Math.max(...tracks.map(t=>t.turns));
+ function run(now){
+   progress=clamp(at+(now-start)/duration,0,1);
+   tracePaths();
+   if(progress<1){traceId=requestAnimationFrame(run)}
+   else stopTrace();
+ }
+ traceId=requestAnimationFrame(run);traceLabel();
+};
+function drawPairs(){
+ const g=$('compareArt'),w=g.clientWidth,h=g.clientHeight;
+ if(!w||!h||page!=='pairs'||!good())return;
+ const old=g.contains(document.activeElement)?document.activeElement.id:null;
+ g.replaceChildren();
+ const d=sets[n],left=w<520?35:69,right=w<520?20:42;
+ const pitch=(w-left-right)/Math.max(n,4),X=k=>left+(w-left-right)/2+(k-n/2)*pitch;
+ const top=64,bot=h-top,mid=h/2;
+ const k=(s,p)=>lower(p,s)*(1-blend)+upper(p,s)*blend;
+ const focus=[...d.filter(p=>p!==pair),pair];
+ for(const p of focus){
+  const sel=pair===p,x=X(k(0,p)),y=X(k(1,p));
+  const data='M'+x+' '+top+' C'+x+' '+mid+' '+y+' '+mid+' '+y+' '+bot;
+  if(sel)svg(g,'path',{d:data,stroke:C.bg,'stroke-width':7,fill:'none'});
+  const line=svg(g,'path',{d:data,stroke:sel?violet:C.faint,'stroke-opacity':sel?1:.72,'stroke-width':sel?3:1.45,fill:'none'});
+  line.style.cursor='pointer';line.onclick=()=>pick(p);
+ }
+ for(const s of sides){
+   const y=s?bot:top,f=s?1:-1,col=hue(s);
+   arrowLine(g,X(0),y,X(n)+8,y,col,1.35);
+   labelAt(g,X(0)-(w<520?20:31),y,up?(s?'U':'Vₜ'):(s?'u':'vₜ'),col,19,true).setAttribute('font-style','italic');
+   for(let j=0;j<=n;j++){
+     const x=X(j);
+     if(!j||j===n||gcd(j,n)!==1){
+       seg(g,x,y-4,x,y+4,C.muted);
+       if((!j||j===n)&&pitch>=30)labelAt(g,x,y+f*44,j===0?'0':'1',C.muted,14);
+     }
+   }
+   for(const p of focus){
+    const x=X(k(s,p)),j=up?upper(p,s):lower(p,s),sel=pair===p;
+    if(sel)diamond(g,x,y,violet,pitch<27?8:11,up?col:null);
+    else circle(g,x,y,pitch<27?3.9:5,col,C.bg,1);
+    if(sel||blend===0||blend===1){
+      labelAt(g,x,y+f*23,I(p),sel?violet:C.ink,pitch<27?13:17,sel);
+      labelAt(g,x,y+f*44,pitch<30?j:frac(j),sel?col:C.muted,pitch<36?13:16,sel);
+    }
+    const target=pickTarget(g,x,y+f*16,Math.min(21,pitch*.49),p,'row'+s+'-'+p.r,(s?'Fixed ':'Moving ')+frac(j));
+    svg(target,'rect',{x:x-Math.min(24,pitch*.48),y:y+(s?-12:-55),width:Math.min(48,pitch*.96),height:67,fill:'transparent'});
+   }
+ }
+ if(old)$(old)?.focus({preventScroll:true});
+ $('upstairs').setAttribute('aria-pressed',up);
+ $('downstairs').setAttribute('aria-pressed',!up);
+ $('pairCount').textContent=d.length+(d.length===1?' pair':' pairs')+' at log '+n;
+ $('match').innerHTML='<span class="moving">'+frac(up?upper(pair,0):pair.m)+'</span><span class="violet">← '+I(pair)+' →</span><span class="fixed">'+frac(up?upper(pair,1):pair.r)+'</span>';
+ $('pairTitle').textContent=I(pair)+(up?' upstairs':' downstairs');
+ $('pairText').textContent='Read each row from left to right in turns. '+(pitch<30?'Fractions are shown by numerator. ':'')+(up?'Each end of the highlighted line projects to the same intersection.':'The two numerators are inverses modulo '+n+'.');
+ $('pairNumbers').innerHTML='<h3>Moving and fixed marks</h3>'+[0,1].map(b=>'<div class="projection"><span class="'+(b===+up?'violet':'')+'">'+(b?'Above':'Below')+'</span><span class="moving">'+frac(b?upper(pair,0):pair.m)+'</span> ↔ <span class="fixed">'+frac(b?upper(pair,1):pair.r)+'</span></div>').join('');
+}
+function showStage(value){
+ if(up===value)return;
+ up=value;cancelAnimationFrame(sortId);
+ const start=performance.now(),from=blend;
+ function tick(now){
+   const t=reduced.matches?1:smooth(0,680,now-start);
+   blend=from+(+up-from)*t;drawPairs();
+   sortId=t<1?requestAnimationFrame(tick):0;
+ }
+ tick(start);
+}
+$('upstairs').onclick=()=>showStage(true);$('downstairs').onclick=()=>showStage(false);
+const changes=new ResizeObserver(()=>{drawCircles();drawPairs()});
+changes.observe($('circles'));changes.observe($('compareArt'));
+dark.addEventListener('change',()=>{drawCircles();drawPairs()});
+window.addEventListener('hashchange',fromLink);
+fromLink();
+})();
+
 </script>
 </body>
 </html>
