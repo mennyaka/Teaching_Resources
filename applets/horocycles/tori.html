@@ -39,19 +39,40 @@ button.primary:hover:enabled{color:var(--on);background:var(--action);filter:bri
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 button svg,header svg{height:18px;width:18px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--rule)}
-header a,header nav,.tools,.choices,.actions,.flow,.legend,.stepbar,.samples,.actions label{display:flex;align-items:center;gap:8px}
+header a,header nav,.tools,.actions,.flow,.legend,.stepbar,.samples,.actions label{display:flex;align-items:center;gap:8px}
 header a{font-size:.88rem;justify-self:start}header nav{gap:4px}
 header button{background:transparent;border-color:transparent;color:var(--quiet);min-height:38px}
 header nav button{padding:6px 15px}
 header nav button[aria-pressed=true]:enabled,.switch button[aria-pressed=true]:enabled{background:var(--action);color:var(--on);border-color:transparent}
 .tools{justify-self:end;gap:0}.tools button{color:var(--action);padding:6px 9px}
-.heading,.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.heading{padding:20px 0 18px}
-.heading p{color:var(--quiet);font-size:.95rem;margin-top:5px}
-.choices{gap:16px;flex-shrink:0}
-.choices label,.inlinepick{display:flex;align-items:center;gap:7px;color:var(--quiet);font-size:.86rem}
+.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px 24px;padding:15px 0}
+.heading h1{text-wrap:balance}
+.heading p{color:var(--quiet);font-size:.95rem;margin-top:5px;text-wrap:pretty}
+.inlinepick{display:flex;align-items:center;gap:7px;color:var(--quiet);font-size:.86rem}
+.primePick{flex-direction:column;align-items:start;gap:3px}
 select{font:normal 1.12rem var(--serif);color:var(--ink);padding:6px 8px;min-width:63px;min-height:42px}
-#mark{color:var(--violet)}
+.choices{display:grid;grid-template-columns:auto auto;align-items:center;gap:5px 10px}
+.pickerName{font-size:.85rem;color:var(--quiet);text-align:right}
+.pickerName i,.primePick i{font:italic 1.12rem var(--serif)}
+.picker{--accent:var(--action);display:grid;grid-template-columns:repeat(var(--n),clamp(44px,3.9vw,50px));
+ padding:2px;border:1px solid var(--rule);border-radius:11px;background:var(--soft);
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y pinch-zoom}
+#mark{--accent:var(--violet)}
+.picker button{min-height:40px;min-width:0;touch-action:inherit;font:1.14rem/1 var(--serif);padding:0;
+ color:var(--accent);background:transparent;border:0;position:relative;-webkit-tap-highlight-color:transparent}
+.picker button:focus-visible{z-index:1;outline-offset:1px}
+@media(hover:hover){.picker button:hover:enabled{background:var(--bg)}}
+.picker button[aria-pressed=true]:enabled{background:var(--accent);color:var(--on)}
+.heading.many .picker{grid-template-columns:repeat(var(--n),44px)}
+@media(min-width:921px){
+ .heading.many h1{font-size:clamp(1.65rem,2.5vw,2.02rem)}
+}
+@media(min-width:921px) and (max-width:1135px){
+ .heading.many{column-gap:13px}
+ .heading.many .pickerName .long{display:none}
+ .heading.many .pickerName i{font-size:1.25rem}
+}
 .math,.equation,.num,.mat,.point{font-family:var(--serif);font-weight:400}
 .math{font-size:1.08em}
 sub,sup{line-height:0;font-size:.72em}
@@ -76,6 +97,7 @@ aside h2{margin-bottom:5px}
 .plot svg{display:block;margin:8px auto;width:100%;max-width:clamp(255px,38svh,388px);overflow:visible}
 .plot .readout{font:1.02rem/1.35 var(--serif);min-height:24px;color:var(--hue)}
 .plot .readout i{color:var(--quiet)}
+#plots svg{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .hit{cursor:pointer;outline:none}.hit:focus-visible .halo,.hit:hover .halo{stroke:var(--violet);stroke-width:1.6;stroke-dasharray:3 3}
 .legend{justify-content:center;flex-wrap:wrap;gap:4px 20px;padding:5px 12px 11px;font-size:.82rem}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -169,7 +191,7 @@ aside .small,aside .equation,aside .num,aside .switch,aside .actions{margin-top:
 #steps button:hover{border-color:var(--violet)}
 #motion .flow{margin-top:auto}
 #motion .scene{display:flex;flex-direction:column}
-#plots{flex:1;align-items:center}
+#plots{flex:1;align-items:start}
 #steps{row-gap:6px}
 #work .equation .result{white-space:nowrap}
 #journey{display:block;width:100%;max-height:246px;margin:0 auto;overflow:visible}
@@ -183,7 +205,7 @@ aside .small,aside .equation,aside .num,aside .switch,aside .actions{margin-top:
  .layout{grid-template-columns:minmax(0,1fr) 263px}
  aside{padding:15px;gap:13px}
  header nav button{padding:6px 9px}
- .choices{gap:9px}.plots{padding:14px;gap:14px}.heading{gap:15px}
+ .plots{padding:14px;gap:14px}.heading{column-gap:15px}
  .pad{padding:16px}td{padding:6px 2px}
 }
 @media(max-width:920px){
@@ -194,17 +216,24 @@ aside .small,aside .equation,aside .num,aside .switch,aside .actions{margin-top:
  aside hr{display:none}
  aside .link{justify-self:start}
  .matrices{display:flex;flex-wrap:wrap;gap:15px}
- .heading{align-items:flex-start;flex-direction:column;padding:14px 0}
- .plot svg{max-width:320px}.choices{gap:20px}
+ .heading{grid-template-columns:1fr auto;padding:12px 0}
+ .primePick{justify-self:end}
+ .choices{grid-column:1/-1;grid-template-columns:auto 1fr;justify-self:center}
+ .plot svg{max-width:320px}
  .heading p{font-size:.9rem}
  .plot .readout{font-size:1.05rem}
+}
+@media(min-width:796px) and (max-width:920px){
+ .heading:not(.many) .choices{grid-template-columns:repeat(2,auto auto)}
+ #markLabel{margin-left:14px}
 }
 @media(max-width:705px){
  header{padding:6px 0 9px;grid-template-columns:1fr auto;gap:6px}
  header nav{grid-row:2;grid-column:1/-1;width:100%}
  nav button{flex:1;white-space:nowrap;min-height:39px}
- .choices{width:100%;gap:7px;justify-content:space-between}
- .choices label{gap:5px}
+ .choices{width:100%;max-width:490px;gap:5px 9px}
+ .picker{grid-template-columns:repeat(var(--n),1fr)}
+ .heading.many .picker{grid-template-columns:repeat(var(--half),1fr)}
  .plots{gap:10px;padding:10px}
  .heading{gap:12px}
  .plot h2{font-size:.82rem}.plot .map,.plot .readout{font-size:.96rem}
@@ -228,7 +257,10 @@ aside .small,aside .equation,aside .num,aside .switch,aside .actions{margin-top:
  .cycle+.cycle{padding:0;border:0}
 }
 @media(max-width:510px){
- .choices .long{display:none}
+ .pickerName .long{display:none}
+ .pickerName i{font-size:1.25rem}
+ .heading{gap:8px}
+ .heading h1{font-size:1.48rem}
  header nav button{font-size:.81rem;padding:5px 2px}
  select{min-width:55px;padding:4px}
  .plot .map,.plot .readout{font-size:.88rem}
@@ -276,12 +308,14 @@ aside .small,aside .equation,aside .num,aside .switch,aside .actions{margin-top:
  </div>
 </header>
 <main>
- <div class="heading">
+ <div class="heading" id="heading">
   <div><h1 id="title"></h1><p id="lead"></p></div>
-  <div class="choices">
-   <label><span><span class="long">Prime </span><i>p</i></span><select id="prime" aria-label="Prime p"></select></label>
-   <label><span><span class="long">Multiplier </span><i>z</i></span><select id="multiplier" aria-label="Multiplier z"></select></label>
-   <label id="markLabel"><span><span class="long">Point </span><i>r</i></span><select id="mark" aria-label="Intersection r"></select></label>
+  <label class="inlinepick primePick"><span>Prime <i>p</i></span><select id="prime" aria-label="Prime p"></select></label>
+  <div class="choices" id="choices">
+   <span class="pickerName"><span class="long">Multiplier </span><i>z</i></span>
+   <div id="multiplier" class="picker" role="group" aria-label="Multiplier z"></div>
+   <span class="pickerName" id="markLabel"><span class="long">Point </span><i>r</i></span>
+   <div id="mark" class="picker" role="group" aria-label="Starting intersection"></div>
   </div>
  </div>
  <section id="motion">
@@ -433,7 +467,78 @@ function options(id,values,selected,label=String){
  if(control.dataset.values!==opts){control.innerHTML=opts;control.dataset.values=opts}
  control.value=selected;
 }
+function showPicker(id,value){
+ const group=el(id);
+ // Keep the buttons in place during a drag, including across a redraw.
+ if(group.childElementCount!==p-1){
+  group.replaceChildren(...range(p-1).map(i=>{
+   const button=document.createElement('button');
+   button.dataset.value=i;
+   button.textContent=id==='mark'?I(i):String(i);
+   button.setAttribute('aria-label',id==='mark'?'Intersection I '+i:'Multiplier '+i);
+   return button;
+  }));
+ }
+ for(const button of group.children){
+  const selected=+button.dataset.value===value;
+  button.setAttribute('aria-pressed',String(selected));
+  button.tabIndex=selected?0:-1;
+ }
+}
+function bindPicker(id,choose){
+ const group=el(id);
+ group.onclick=e=>{
+  const b=e.target.closest('button');
+  if(b)choose(+b.dataset.value);
+ };
+ group.onkeydown=e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  const i=+e.target.dataset.value;
+  const next={ArrowLeft:i===1?p-1:i-1,ArrowRight:i===p-1?1:i+1,
+   ArrowDown:i===p-1?1:i+1,ArrowUp:i===1?p-1:i-1,Home:1,End:p-1}[e.key];
+  if(!next)return;
+  e.preventDefault();
+  choose(next);
+  group.children[next-1].focus({preventScroll:true});
+ };
+}
+
+// Capture on the persistent container, since every redraw replaces the
+// SVG markers. A vertical swipe can still scroll the page.
+let sliding=false;
+function bindSlide(node,selector,choose){
+ let drag;
+ node.addEventListener('pointerdown',e=>{
+  const item=e.target.closest(selector);
+  if(!e.isPrimary||e.button!==0||!item)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,item,active:false};
+  node.setPointerCapture(e.pointerId);
+ });
+ node.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.active){
+   if(Math.abs(e.clientX-drag.x)<Math.max(5,Math.abs(e.clientY-drag.y)))return;
+   drag.active=sliding=true;
+  }
+  const box=node.getBoundingClientRect();
+  const x=Math.min(box.right-5,Math.max(box.left+5,e.clientX));
+  const y=node instanceof SVGElement?box.top+box.height/2:Math.min(box.bottom-5,Math.max(box.top+5,e.clientY));
+  const item=document.elementFromPoint(x,y)?.closest(selector);
+  if(item&&node.contains(item))choose(item);
+ });
+ function finish(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const {active,item}=drag;
+  drag=null;
+  if(active){sliding=false;save()}
+  else if(e.type==='pointerup')choose(item);
+ }
+ node.addEventListener('pointerup',finish);
+ node.addEventListener('pointercancel',finish);
+ node.addEventListener('lostpointercapture',finish);
+}
 function save(push=false){
+ if(sliding)return;
  const values={p,z,r,l:ell};if(!useSmall)values.lift="positive";
  if(view==='lifts'){values.d=residue;values.reduce=+reduce}
  if(view==='agreement'){values.mode=targetMode?'target':'free';values.step=j;if(mini)values.diagram='tori';if(!targetMode)values.k=freeK}
@@ -465,12 +570,15 @@ function render(push=false){
  w=(Z*invZ-1)/p;
  for(const v of views){el(v).hidden=v!==view;pressed(tab[v],v===view)}
  const numbers=range(p-1);
- options('prime',primes,p);options('multiplier',numbers,z);
- options('mark',numbers,r,I);options('residue',numbers,residue);
- el('markLabel').hidden=view==='agreement'&&targetMode;
+ options('prime',primes,p);options('residue',numbers,residue);
+ el('heading').classList.toggle('many',p>7);
+ el('choices').style.setProperty('--n',p-1);
+ el('choices').style.setProperty('--half',(p-1)/2);
+ showPicker('multiplier',z);showPicker('mark',r);
+ el('mark').hidden=el('markLabel').hidden=view==='agreement'&&targetMode;
  el('back').href='index.html#pairs?q='+p+'&r='+r+'&l='+ell;
  const text={
-  motion:['How do the intersections move?','Choose a diamond or a dot. Follow its image on both tori.'],
+  motion:['How do the intersections move?','Tap or drag to change z or pick a point on either torus.'],
   lifts:['Which shifts are the same for every point?','Compare the two products before and after passing to the deck group.'],
   agreement:['Where do repeated steps take us?','Keep the multiplier fixed. Each step sends the index r to zr modulo p.']
  }[view];
@@ -482,8 +590,13 @@ function selectPoint(value){r=value;fraction=1;j=0;render()}
 function multiplier(value){z=value;fraction=1;j=0;render()}
 el('short').onchange=e=>{useSmall=e.target.checked;fraction=1;render()};
 el('prime').onchange=e=>{p=+e.target.value;if(ell%p===0)ell=2;residue=1;r=1;multiplier(2)};
-el('multiplier').onchange=e=>multiplier(+e.target.value);
-el('mark').onchange=e=>selectPoint(+e.target.value);
+bindPicker('multiplier',multiplier);
+bindPicker('mark',selectPoint);
+bindSlide(el('multiplier'),'button',b=>{if(+b.dataset.value!==z)multiplier(+b.dataset.value)});
+bindSlide(el('mark'),'button',b=>{if(+b.dataset.value!==r)selectPoint(+b.dataset.value)});
+for(const id of ['svgU','svgV']){
+ bindSlide(el(id),'[data-r]',b=>{if(+b.dataset.r!==r)selectPoint(+b.dataset.r)});
+}
 for(const b of document.querySelectorAll('[data-view],[data-go]'))b.onclick=()=>setView(b.dataset.view||b.dataset.go);
 el('reset').onclick=()=>{view='motion';r=1;p=7;ell=3;useSmall=true;mini=false;el('plots').classList.remove('enlarged');el('plotsize').textContent='Enlarge';freeK=4;residue=1;reduce=targetMode=true;multiplier(2);window.scrollTo(0,0)};
 el('full').hidden=!document.fullscreenEnabled;
