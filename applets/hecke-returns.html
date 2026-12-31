@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>מחזורים, יריעות וחזרות · סעיף 2</title>
+<style>
+:root{--bg:#f6f6f2;--paper:#fff;--ink:#192d36;--quiet:#526670;--line:#d8dfdd;--fine:#e7ebe9;--a:#12658c;--a2:#e3f2f9;--b:#a04619;--b2:#ffede1;--h:#7652ad;--hp:#f2ecfb;--ok:#096553;--gp:#e3f4ed;--rust:#a32c39;--mist:#f2f5f4;--math:Cambria,"STIX Two Text","Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:none;border:none;padding:0;line-height:1.25}
+button:focus-visible,select:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #cf902e;outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+.math,.eq,.tag,.track .tracklabel{direction:ltr;unicode-bidi:isolate;font-family:var(--math);font-variant-numeric:lining-nums tabular-nums}
+.math{display:inline-block;line-height:1.28;font-size:1.09em}
+.math sub,.math sup,.eq sub,.eq sup{font-size:.68em;line-height:0}
+.math i,.eq i{font-weight:400}
+.a{color:var(--a)}.b{color:var(--b)}.violet{color:var(--h)}
+main{max-width:1250px;padding:0 35px 32px;margin:auto}
+.head,.toolbar,.id,.rail,.step,.logo,.actions,.inline,.topline,.pager,.key,.legend,.strip,.sw,.setting,.minis,.topsettings,.choices,.panelhead,.corner,.scores{display:flex;align-items:center}
+.head,.topline,.pager,.panelhead,.strip,.scores{justify-content:space-between;gap:12px}
+.head{padding:19px 0}
+.id{gap:13px}
+.logo{width:54px;height:54px;border:1px solid #d7dfde;border-radius:17px;background:#fff;justify-content:center}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(1.35rem,2vw,1.67rem);letter-spacing:-.04em;line-height:1.2}
+.meta{font-size:13px;color:var(--quiet);margin-top:3px}
+.toolbar{gap:12px;flex-wrap:wrap}
+.setting{gap:8px;font-size:14px;font-weight:bold;color:var(--quiet);white-space:nowrap}
+select{border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 10px;min-height:38px;line-height:1.3}
+select.num{font:17px var(--math);direction:ltr;min-width:72px}
+.ops,.strong,.light,.small,.navback{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;border-radius:9px;min-height:42px;padding:8px 15px;font-size:15px;white-space:nowrap}
+.ops,.light,.small{background:#fff;border:1px solid #c9d5d5}
+.ops{font-size:14px;min-height:38px;padding:7px 13px}
+.strong{background:var(--ink);color:#fff;border:1px solid var(--ink)}
+.strong:hover:not(:disabled){background:#2a4856}
+.light:hover:not(:disabled),.small:hover:not(:disabled),.ops:hover{background:#eef3f2;border-color:#90a5a9}
+.small{font-size:14px;min-height:35px;padding:6px 11px}
+.icon{display:inline-flex;justify-content:center;align-items:center}
+.icon svg{height:18px;width:18px;overflow:visible;flex-shrink:0}
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);background:#fff;padding:5px;border-radius:15px;gap:4px}
+.step{gap:8px;justify-content:center;min-height:52px;border-radius:10px;padding:6px 4px;font-size:15px;font-weight:bold;color:var(--quiet)}
+.step .idx{font-family:var(--math);font-weight:normal;font-size:16px;width:25px;height:25px;display:inline-grid;place-items:center;flex-shrink:0;border-radius:50%;background:#f0f3f2;color:#50636b}
+.step[aria-current=step]{background:var(--ink);color:#fff}
+.step[aria-current=step] .idx{color:#fff;background:#40545f}
+.step:hover:not([aria-current=step]){background:#f3f6f5}
+#view{margin-top:21px}
+.stage{display:grid;grid-template-columns:minmax(274px,.89fr) minmax(0,2.1fr);column-gap:32px;grid-template-rows:auto 1fr;grid-template-areas:"intro figure" "note figure";align-items:start}
+.intro{grid-area:intro;padding-top:10px}
+.note{grid-area:note;padding-top:18px}
+.scene{grid-area:figure;background:var(--paper);border:1px solid var(--line);border-radius:20px;min-width:0;box-shadow:0 5px 12px #1c383604;overflow:hidden;align-self:stretch;display:flex;flex-direction:column}
+.kicker{color:var(--quiet);font-size:14px;letter-spacing:.01em;font-weight:600}
+h2{font-size:clamp(1.65rem,2.45vw,2.1rem);letter-spacing:-.04em;line-height:1.14;margin:11px 0 13px;text-wrap:balance}
+.intro p,.note p{line-height:1.63}
+p+p{margin-top:10px}
+.intro p{font-size:17px}
+.note h3{font-size:16px;margin-bottom:5px}
+.note p{font-size:15.5px;color:#40545c}
+.asideeq,.eq{text-align:center}
+.eq{font-size:20px;line-height:1.6;overflow-wrap:anywhere}
+.asideeq{padding:14px 0;margin:0 0 16px;border-block:1px solid #d8dfdd}
+.asideeq .eq+.eq{margin-top:6px}
+.panelhead{padding:17px 23px;border-bottom:1px solid var(--fine);flex-wrap:wrap}
+.panelhead h3{font-size:16px}
+.tag{font-size:17px;line-height:1.4}
+.legend{gap:16px;flex-wrap:wrap;font-size:14px;color:var(--quiet)}
+.key{gap:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor}
+.dash{background:repeating-linear-gradient(to right,var(--h) 0 5px,transparent 5px 9px);width:20px;height:2px}
+.figurebody{flex:1;display:flex;flex-direction:column;justify-content:center}
+.diagram{width:100%;display:block;overflow:visible;direction:ltr;font-family:var(--math);color:var(--ink)}
+.diagram [role=button]{cursor:pointer}
+.diagram [role=button]:hover .ring{stroke-width:3.4}
+.diagram .sans{font-family:Arial,sans-serif}
+.diagram text{user-select:none}
+#cycles{padding:5px 16px 0}
+.strip{background:#f6f8f7;padding:15px 21px;flex-wrap:wrap;border-top:1px solid var(--fine)}
+.actions{gap:8px;justify-content:center;flex-wrap:wrap}
+.inline{gap:9px;flex-wrap:wrap}
+.message{font-size:15px;line-height:1.45;color:var(--quiet)}
+.display{font-size:18px;font-family:var(--math);direction:ltr}
+.run{border-top:1px solid var(--fine);padding:15px 20px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.readout{color:var(--quiet);font-size:14px;text-align:right}
+.readout b{color:var(--ink)}
+.pager{margin-top:18px;padding-top:13px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet)}
+.navback{font-size:14px;font-weight:normal;padding-inline:0}
+.footnote{font-size:13px;line-height:1.6;color:var(--quiet);max-width:70ch}
+summary{cursor:pointer;font-weight:bold;font-size:15px}
+details{padding:15px 0 4px;border-top:1px solid var(--line);margin-top:19px}
+details[open] summary{margin-bottom:9px}
+details .eq{font-size:18px;margin-block:10px}
+.sw{gap:9px;cursor:pointer;font-size:15px;line-height:1.4}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--h);margin:0;flex-shrink:0;cursor:pointer}
+.choices{background:#edf1f1;padding:4px;border-radius:10px;gap:4px}
+.choices button{padding:8px 12px;font-size:14px;font-weight:bold;border-radius:7px;color:#395560}
+.choices button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #18343b24}
+.choices button .math{font-size:17px}
+.both{display:grid;direction:ltr;grid-template-columns:1fr auto 1fr;gap:15px;padding:23px 26px 17px;align-items:center}
+.board{direction:ltr;min-width:0;max-width:308px;text-align:center}
+.board h3{font:21px var(--math);margin-bottom:7px}
+.board small{display:block;direction:rtl;color:var(--quiet);font-size:14px;margin-top:10px}
+.tiles{display:grid;align-items:stretch;justify-content:center;gap:3px;margin:0 auto;max-width:288px}
+.tiles .coord{display:grid;place-items:center;font-family:var(--math);font-size:16px;color:var(--quiet);min-height:27px}
+.cell{position:relative;background:#f1f4f4;border-radius:7px;border:1px solid transparent;display:grid;place-items:center;font:18px var(--math);color:#49616b;min-width:0;min-height:36px;aspect-ratio:1;max-height:82px;width:100%}
+button.cell:hover{border-color:var(--a)}
+.cell.marked{color:var(--tone);background:var(--tint);font-weight:600}
+.cell.imageof{border:1.6px dashed var(--h)}.cell.focus{background:var(--tone);color:white;box-shadow:inset 0 0 0 2px var(--tone),inset 0 0 0 4px white}
+.six .cell,.six .coord{font-size:13px;border-radius:5px}.coord:first-child,.six .coord:first-child{font-size:12px}
+.across{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--h);gap:4px}
+.across span{font-size:25px;font-family:var(--math);font-style:italic}
+.pairbar{direction:ltr;display:flex;justify-content:center;align-items:center;gap:12px;font:20px var(--math);padding:5px 10px 15px}
+.caption{color:var(--quiet);font-size:14px;padding:0 23px 18px;text-align:center}
+.wires{padding:6px 12px 4px;position:relative}
+.route{padding:13px 20px 4px}
+.route{padding-bottom:0}.route:nth-child(3){padding-top:0;padding-bottom:13px}.bridge{padding:0 20px}.between{display:flex;justify-content:center;align-items:center;font-size:14px;min-height:50px;color:var(--quiet);margin:0 20px;text-align:center;background:var(--mist);border-radius:9px}.bridge .diagram{max-height:54px}
+.route h3{font-size:15px}
+.rowtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{font-size:14px;font-weight:bold;display:inline-flex;align-items:center;gap:7px;border-radius:8px;line-height:1.3;padding:6px 10px}
+.yes{color:var(--ok);background:var(--gp)}
+.no{color:var(--rust);background:#fce9ea}
+.neutral{color:#375361;background:#e8eff2}
+.result{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--fine)}
+.refchoices{padding:0 20px 12px;gap:8px 24px;justify-content:space-between}.refchoices .sw{font-size:14px}.result .eq{font-size:19px}
+.result p{font-size:15px}
+.stepsel{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.caption .math{font-size:1.1em}
+.depthrow{display:grid;grid-template-columns:45px 1fr 1fr minmax(114px,.95fr) 47px;direction:ltr;align-items:center;padding:17px 15px;gap:10px;border-bottom:1px solid var(--fine)}
+.depthrow>div{text-align:center;direction:rtl}
+.depthrow .track{direction:ltr}
+.depthrow.headings{font-size:14px;font-weight:600;color:var(--quiet);background:#f7f9f8;padding-block:8px}
+.depthrow.headings .math{font-size:17px}
+.depthstat{display:flex;align-items:center;justify-content:center}
+.depthstat .sw{font-size:13px;justify-content:center;margin-top:9px;white-space:nowrap}
+.track{display:grid;align-items:center;gap:7px;font:16px var(--math)}
+.dotrow{display:flex;gap:5px;justify-content:center;align-items:center;font-size:16px}
+.dotrow span{border-radius:8px;display:grid;place-items:center;background:var(--tint);color:var(--tone);padding:3px;min-width:30px}
+.dotrow.s3 span{font-size:14px;min-width:39px}
+.track .tracklabel{font-size:18px}
+.changed{outline:2px solid var(--h);outline-offset:1px}
+.gridtail{padding:19px 20px 21px}
+.gridtail .eq{font-size:18px}
+.combinations{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 0;direction:ltr}
+.combinations button{line-height:1.2;border:1px solid var(--line);border-radius:9px;background:#f7f8f7;font:15px/1.35 var(--math);padding:6px 0}
+.combinations button.good{background:var(--gp);color:var(--ok)}
+.combinations button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px;font-weight:bold}
+.combinations button span{display:block;font-size:12px;color:var(--quiet);font-family:Arial}
+.combinations button:hover{border-color:var(--ink)}
+dialog{color:var(--ink);background:#fff;max-width:min(730px,94%);border:1px solid var(--line);border-radius:20px;padding:0;box-shadow:0 20px 80px #16324333;max-height:88dvh}
+dialog::backdrop{background:#10212b66;backdrop-filter:blur(2px)}
+dialog header{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:#fff;padding:14px 25px;border-bottom:1px solid var(--line)}
+dialog h2{font-size:22px;margin:0}
+#explain{padding:20px 25px 27px;line-height:1.65}
+#explain h3{font-size:18px;margin:19px 0 6px}
+#explain h3:first-child{margin-top:0}
+#explain .eq{background:var(--mist);padding:11px;margin:11px 0;border-radius:9px;font-size:19px}
+#explain .eq+.eq{margin-top:-5px}
+#explain p{color:#354c56}
+#explain p+p{margin-top:8px}
+@media(min-width:980px){#cycles .diagram{max-height:402px}.wires .diagram{max-height:382px}.route .diagram{max-height:144px}}
+@media(max-width:1070px){main{padding-inline:22px}.stage{column-gap:23px}.head{padding-block:21px}.toolbar{gap:8px}.ops{padding-inline:9px}.panelhead{padding:14px}.strip,.run,.result{padding:14px}.both{padding-inline:16px;gap:8px}.depthrow{gap:6px;padding-inline:10px}}
+@media(max-width:945px){main{max-width:830px}.head{flex-wrap:wrap}.logo{width:44px;height:44px}.toolbar{gap:14px}.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "figure" "note";gap:17px}.intro{padding-top:0}.intro h2{margin-block:5px 7px}.note{padding-top:0;display:block}.asideeq{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:center}.asideeq .eq+.eq{margin:0}.note details{margin-top:12px}#view{margin-top:16px}.step{font-size:14px;gap:6px}.step .idx{width:22px;height:22px}.pager{flex-wrap:wrap}.footnote{max-width:45%}}
+@media(max-width:720px){main{padding-inline:13px}.head{gap:12px;padding:16px 0}.toolbar{width:100%;gap:7px;justify-content:space-between}.toolbar .setting{gap:5px;font-size:13px}.ops{font-size:13px;gap:6px}.step{flex-direction:column;font-size:13px;gap:4px;line-height:1.18}.step .long{display:none}.rail{padding:3px;gap:1px}.step .idx{background:none;font-size:14px}.step[aria-current=step] .idx{background:none;color:#d1e2ec}.panelhead{gap:9px}.scene{border-radius:15px}.strip{gap:12px}.strong,.light{font-size:14px;padding:8px 11px}.run{grid-template-columns:1fr;gap:10px}.readout{text-align:center}.route{padding:11px 11px 0}.bridge{padding:0 11px}.between{margin-inline:11px;font-size:13px;min-height:42px}.panelhead h3{font-size:15px}.figurebody .caption{padding-inline:12px}.footnote{order:3;max-width:100%;width:100%}.choices button{padding:7px}.intro p{font-size:16px}#cycles{padding-inline:3px}.depthrow{grid-template-columns:26px 1fr 1fr 85px 33px;gap:4px;padding-inline:6px}.depthrow.headings{font-size:13px}.depthrow .small{min-height:35px;padding-inline:6px}.depthstat .sw{white-space:normal;gap:4px}.chip{font-size:13px;padding:6px}.track .tracklabel{font-size:16px}.dotrow{gap:3px}.dotrow span,.dotrow.s3 span{min-width:23px;font-size:14px;padding:3px 1px}.dotrow.s3{flex-wrap:wrap}.depthrow .tag{font-size:16px}.both{padding:15px 10px;gap:7px}.board h3{font-size:18px}.board small{font-size:13px}.tiles .coord{font-size:15px}.gridtail{padding:14px}.combinations{grid-template-columns:repeat(4,1fr);gap:9px}.across svg{width:36px}.cell{font-size:16px;min-height:31px}.six .cell{min-height:35px}.six{grid-template-columns:1fr;justify-items:center}.six .board{width:100%}.six .across,.both.phone .across{flex-direction:row}.six .across svg,.both.phone .across svg{transform:rotate(90deg)}.legend{gap:10px}.actions{gap:6px}.diagram{max-width:100%}.wires{padding-inline:5px}}
+@media(max-width:500px){.toolbar select.num{min-width:60px;padding-inline:5px}.ops .icon{display:none}.setting select{min-height:37px}.toolbar{gap:4px}.ops{padding-inline:7px}.topsettings{gap:4px}.step{font-size:12px}.panelhead{padding:11px}.panelhead .choices{width:100%}.choices button{flex:1}.pairbar{font-size:18px}.intro h2{font-size:25px}.kicker{font-size:13px}.strip{justify-content:center}.strip .message{text-align:center}.both:not(.six){grid-template-columns:1fr 25px 1fr}.both .across svg{width:24px}.depthrow{grid-template-columns:24px 1fr 1fr 76px 30px;gap:3px}.depthrow .dotrow{display:none}.depthrow.headings{font-size:11px}.depthrow .small{padding-inline:4px}.depthstat .sw{font-size:12px}.readout{font-size:14px}.tag{font-size:15px}.legend{font-size:13px}.scene .strong,.scene .light{padding-inline:10px}.result{gap:6px}.result p{font-size:14px}.ops{font-size:12px}.toolbar .setting{font-size:12px}.run{padding-inline:6px}dialog header,#explain{padding-inline:15px}#explain .eq{font-size:17px}}
+@media(max-width:355px){.toolbar{flex-wrap:wrap}.toolbar .ops{width:100%}.step{font-size:11px}.actions{gap:4px}.scene .strong,.scene .light{padding-inline:7px}.cell{min-height:26px}.depthrow .chip{font-size:11px}.meta{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.rail,.pager,.ops,.actions,.toolbar{display:none}body{background:white}.scene{box-shadow:none}.stage{display:block}.figurebody{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header class="head">
+<div class="id"><div class="logo" aria-hidden="true"><svg viewBox="0 0 52 52" width="46" height="46" fill="none" stroke-width="2.4"><ellipse cx="19" cy="26" rx="12" ry="17" transform="rotate(28 19 26)" stroke="#12658c"/><ellipse cx="33" cy="26" rx="12" ry="17" transform="rotate(28 33 26)" stroke="#a04619"/><circle cx="11" cy="16.5" r="4.8" fill="#12658c" stroke="white"/><circle cx="41" cy="35.5" r="4.8" fill="#a04619" stroke="white"/></svg></div>
+<div><h1>מחזורים, יריעות וחזרות</h1><div class="meta">סעיף 2 &nbsp;·&nbsp; מודל סופי &nbsp;·&nbsp; <span class="math">q = 7</span></div></div></div>
+<div class="toolbar">
+<label class="setting">עומק <select id="depth" class="num" aria-label="עומק"><option>3</option><option>6</option><option>9</option></select></label>
+<label class="setting">חבורת הדק <select id="group" class="num" aria-label="חבורת הדק"><option value="2">ℤ/2</option><option value="6">S₃</option></select></label>
+<button class="ops" data-act="model"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5Q8 3 12 6Q16 3 20 5V20Q16 18 12 20Q8 18 4 20Z M12 6V20"/></svg></span>המודל המתמטי</button>
+</div>
+</header>
+<nav class="rail" id="nav" aria-label="חלקי ההדגמה"></nav>
+<div id="view"></div>
+<footer id="footer" class="pager"></footer>
+</main>
+<dialog id="model" aria-labelledby="modeltitle"><header><h2 id="modeltitle">איך המודל בנוי?</h2><button class="small" data-act="close">סגירה</button></header><div id="explain"></div></dialog>
+<script>
+'use strict';
+(() => {
+
+const id=x=>document.getElementById(x);
+const ink='#192d36',A='#12658c',B='#a04619',V='#7652ad',soft='#dae2e4';
+const pages=['הקודקודים','הכיסויים','הרמת מחזור','השוואת חזרות','כמה עומקים'];
+const controls=['שני המחזורים','קוסטים ויריעות','הליפט של המחזור','השוואת החזרות','הפעולה של C'];
+const S={page:0,ell:3,t:2,u:1,transport:true,pair:[0,1],sheet:0,mid:false,change:false,n:0,mask:0,trial:false};
+const labels=['e','(12)','(23)','(13)','(123)','(132)'],perms=['123','213','132','321','231','312'];
+const s3=()=>S.t===6;
+const times=(a,b)=>s3()?perms.indexOf([...perms[b]].map(i=>perms[a][i-1]).join('')):a^b;
+const inv=x=>s3()?[0,1,2,3,5,4][x]:x;
+const kind=x=>s3()?(x===0?0:x<=3?1:2):x;
+const name=x=>s3()?labels[x]:String(x);
+const product=xs=>xs.reduce((p,x)=>times(x,p),0);
+const signs=[1,2,4,6,5,3],depths=[3,6,9];
+const orbit=u=>[u,2*u%7,4*u%7,u],opp=u=>(7-u)%7;
+const mode=()=>s3()?'S₃':'ℤ/2';
+const index=ell=>depths.indexOf(ell);
+const flag=ell=>1<<index(ell);
+const trialOn=()=>S.trial&&!!(S.mask&flag(S.ell));
+const zsym=()=>trialOn()?'z':'γ';
+const mat=txt=>`<span class="math">${txt}</span>`;
+const eq=txt=>`<div class="eq">${txt}</div>`;
+const chip=(txt,cls='neutral')=>`<span class="chip ${cls}">${txt}</span>`;
+const aside=(...lines)=>`<div class="asideeq">${lines.map(eq).join('')}</div>`;
+const fold=(title,txt)=>`<details><summary>${title}</summary>${txt}</details>`;
+const tone=m=>m?B:A;
+const mark=m=>m?'ψ<sub>h</sub>':'φ';
+const vertex=(x,l=S.ell)=>`v<sub>${l}</sub>(${x})`;
+const desc=(u,l=S.ell)=>mat(vertex(u,l));
+const sel=(what,x)=>` data-act="${what}" data-x="${x}"`;
+const arrow=(right=false)=>`<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="${right?'translate(24 0) scale(-1 1)':''}"><path d="M20 12H4M11 5l-7 7 7 7"/></g></svg></span>`;
+const btn=(act,label,cls='light',extra='')=>`<button type="button" class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
+const switcher=(action,checked,txt)=>`<label class="sw"><input type="checkbox" data-act="${action}" ${checked?'checked':''}><span>${txt}</span></label>`;
+const labelSelect=(title,id,value)=>`<label class="setting">${title}<select class="num" data-act="${id}">${Array.from({length:S.t},(_,i)=>`<option value="${i}" ${i===value?'selected':''}>${name(i)}</option>`).join('')}</select></label>`;
+const choose=()=>`<div class="choices" role="group" aria-label="המרקינג ביעד"><button data-act="same" aria-pressed="${!S.transport}">אותו כיסוי ${mat('φ')}</button><button data-act="carry" aria-pressed="${S.transport}">עם ${mat('h')} לכיסוי ${mat(mark(1))}</button></div>`;
+const intro=(num,title,p)=>`<section class="intro"><div class="kicker">${num}</div><h2>${title}</h2><p>${p}</p></section>`;
+const note=html=>`<aside class="note">${html}</aside>`;
+const panel=(header,top,body,bottom)=>`<section class="scene"><header class="panelhead"><h3>${header}</h3>${top}</header><div class="figurebody">${body}</div>${bottom||''}</section>`;
+const strip=(a,b)=>`<div class="strip">${a}${b}</div>`;
+const legend=(a,b)=>`<div class="legend"><span class="key"><i class="dot a"></i>${a}</span><span class="key"><i class="dot b"></i>${b}</span></div>`;
+const motionOff=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timer=null,moving=false,lastMove=null;
+// Rows give s_A at the destination, in departure order 1,2,4 | 6,5,3.
+// At a destination x, s_B(x) = s_A(-x). All omitted coordinates are identity.
+const data={2:[[0,1,0,1,0,1],[1,0,1,0,0,1],[1,1,1,0,0,1]],
+            6:[[1,2,1,2,2,0],[1,2,0,3,3,0],[3,4,1,4,1,3]]};
+function raw(u,m,ell,perturb=false) {
+  const key=m?opp(u):u;
+  const r=data[S.t][index(ell)][signs.indexOf(key)]??0;
+  return (perturb&&m&&2*u%7===opp(S.u))?times(1,r):r;
+}
+// Reference changes are right multipliers at vertices. Products act on the left.
+function path(u,m,ell,{start=0,mid=false,change=false,perturb=false}={}){
+  const xs=orbit(u), b=[], r=[+change,+mid,0,+change];
+  for(let i=0;i<3;i++)b.push(times(inv(r[i+1]),times(raw(xs[i],m,ell,perturb),r[i])));
+  const R=product(b);
+  const ys=[times(inv(r[0]),start)];
+  for(let j=0;j<9;j++)ys.push(times(b[j%3],ys[j]));
+  return {xs,b,r,R,ys,u,m,ell,period:R===0?3:kind(R)===2?9:6};
+}
+function two(ell=S.ell,m=Number(S.transport),perturb=trialOn(),change=S.change,mid=false){
+  return [path(S.u,0,ell,{start:S.sheet,mid}),path(opp(S.u),m,ell,{start:S.sheet,change,perturb})];
+}
+const tracks=()=>path(S.u,0,S.ell,{start:S.sheet,mid:S.mid});
+function showProduct(p){
+  return p.b.slice().reverse().map(name).join(s3()?' · ':' + ')+' = '+name(p.R);
+}
+function svg(w,h,contents,alt,extra=''){
+  return `<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-label="${alt}" ${extra}>${contents}</svg>`;
+}
+function line(x,y,x2,y2,stroke=soft,size=1.5,attr=''){return `<line x1="${x}" x2="${x2}" y1="${y}" y2="${y2}" stroke="${stroke}" stroke-width="${size}" ${attr}/>`}
+function circ(x,y,r,fill,col='none',sw=1,extra=''){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${col}" stroke-width="${sw}" ${extra}/>`}
+function txt(x,y,t,size=17,c=ink,attr=''){return `<text x="${x}" y="${y}" fill="${c}" font-size="${size}" dominant-baseline="central" text-anchor="middle" ${attr}>${t}</text>`}
+function curve(d,col,w=2,attr=''){return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${attr}/>`}
+function tip(x,y,angle,col,k=6){return `<path d="M -${k} -${k*.63} L 1 0 L -${k} ${k*.63}Z" fill="${col}" transform="translate(${x} ${y}) rotate(${angle})"/>`}
+function ball(d,color){
+  return motionOff()?'':`<circle r="6" fill="${color}" stroke="white" stroke-width="1.8" opacity="0"><animateMotion dur="0.45s" path="${d}" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.95;1" dur="0.45s"/></circle>`;
+}
+const small=()=>window.innerWidth<570;
+function cyclesFigure(){
+  const tight=small(),W=tight?394:718,H=tight?304:357,L=tight?94:176,R=W-L,Y=tight?123:154,r=tight?57:103,d=tight?16:21;
+  const rad=(alpha)=>alpha*Math.PI/180;
+  function dot(j,deg){return [(j?R:L)+(j?-1:1)*r*Math.cos(rad(deg)),Y+r*Math.sin(rad(deg))]}
+  let parts='',nodes='',selected=signs.indexOf(S.u);
+  for(let j=0;j<2;j++){
+    const x=j?R:L,c=j?B:A;
+    const values=signs.slice(3*j,3*j+3);
+    parts+=circ(x,Y,r,'none',c,2.2);
+    parts+=txt(x,Y-5,'γ',tight?25:36,c,'font-style="italic"')+txt(x,Y+(tight?16:25),'× 2',tight?15:19,c);
+    for(let i=0;i<3;i++){
+      const val=values[i],p=dot(j,120*i),q=dot(j,120*i+63),active=S.u===val,mate=opp(S.u)===val;
+      parts+=tip(q[0],q[1],j?27-120*i:153+120*i,c,tight?8:10);
+      if(lastMove==='gamma'&&(active||mate)){
+        const start=dot(j,120*(i-1));nodes+=ball(`M ${start.join(' ')} A ${r} ${r} 0 0 ${j?0:1} ${p.join(' ')}`,c);
+      }
+      nodes+=`<g role="button" tabindex="0" data-act="pick" data-x="${val}" aria-label="בחירת קודקוד ${val}" aria-pressed="${active}">`;
+      if(active||mate)nodes+=circ(...p,d+6,'none',mate?V:c,1.7,mate?'stroke-dasharray="4 4"':'');
+      nodes+=circ(...p,d,active?c:'white',c,2.2,'class="ring"')+txt(...p,val,tight?19:24,active?'white':c,'font-weight="bold"')+circ(...p,d+5,'transparent')+'</g>';
+    }
+  }
+  const i=selected%3,j=selected>=3?1:0,cur=dot(j,120*i),target=dot(1-j,120*i),dy=i===0?0:(i===1?1:-1)*(tight?47:59);
+  const bridgePath=(a,b)=>`M ${a.join(' ')} C ${a[0]} ${a[1]+dy} ${b[0]} ${b[1]+dy} ${b.join(' ')}`;
+  const dx=cur[0]-target[0],px=t=>dx*t*t*(3-2*t),py=t=>3*dy*t*(1-t);
+  let t=0;
+  while(t<.49&&Math.hypot(px(t),py(t))<d+(tight?7:9))t+=.002;
+  const alpha=Math.atan2(-3*dy*(1-2*t),-6*dx*t*(1-t))*180/Math.PI;
+  parts+=curve(bridgePath(cur,target),V,2.1,'stroke-dasharray="6 5"')+tip(target[0]+px(t),target[1]+py(t),alpha,V,tight?7:9);
+  const hy=cur[1]+dy*.75;
+  parts+=circ(W/2,hy,tight?11:17,'#f2ecfb')+txt(W/2,hy-1,'h',tight?18:22,V,'font-style="italic"');
+  if(lastMove==='h')parts+=ball(bridgePath(target,cur),V);
+  const y0=H-31;
+  parts+=curve(`M ${W/2-14} ${y0-4} C ${W/2-55} ${y0-45},${W/2-55} ${y0+34},${W/2-15} ${y0+5}`,'#687b83',1.6)
+    +tip(W/2-15,y0+5,-38,'#687b83',6)+circ(W/2,y0,14,'white','#687b83',1.6)+txt(W/2,y0,0,17)+txt(W/2-51,y0-5,'γ',16,'#546874','font-style="italic"');
+  return svg(W,H,parts+nodes,'שני מחזורי גמא. אחד, שתיים, ארבע. שש, חמש, שלוש. האפס קבוע. בחירת קודקוד משנה את נקודת המוצא.');
+}
+function vertices(){
+  const u=S.u,hu=opp(u);
+  const l=S.ell;
+  return intro('01  /  הפעולה בבסיס','שני מחזורים, עד אחד',`כל מספר בציור הוא הספרה ${mat('u')} של הקודקוד ${mat(vertex('u'))}. כפל ב־2 מקדם צעד במחזור. העד ${mat('h')} כופל במינוס אחת ומעביר את המחזור כולו למחזור השני.`)
+   +panel(`שבעה קודקודים בעומק ${l}`,`<div class="legend"><span class="key">${mat('γ(u) = 2u')}</span><span class="key violet"><i class="dash"></i>${mat('h(u) = −u')}</span></div>`,
+      `<div id="cycles">${cyclesFigure()}</div><div class="caption">העיגול המלא מסמן את נקודת המוצא. אפשר לבחור כל קודקוד באחד משני המחזורים.</div>`,
+      strip(`<div class="actions">${btn('gamma',`צעד של ${mat('γ')}`,'strong')}${btn('h',`מעבר עם ${mat('h')}`)}</div>`,`<div class="display" aria-live="polite">h(${u}) ≡ ${hu} &nbsp; (mod 7)</div>`))
+   +note(aside(`γh(${u}) = hγ(${u}) = ${2*hu%7}`)+`<h3>למה המחזורים זרים?</h3><p>הריבועים מודולו 7 הם ${mat('{1, 2, 4}')}. הכפל בריבוע 2 שומר על כל אחד משני הסוגים. הכפל ב־${mat('−1 ≡ 6')} מחליף ביניהם. הקודקוד ${desc(0)} קבוע לשתי הפעולות.</p>`
+   +fold('איפה שכני ההקה?',`<p>בחרנו שבעה שכנים מתוך ${mat('ℋ<sub>ℓ</sub>')}. כל אחד מהם נקבע על ידי ישר מודולו ${mat('7<sup>ℓ</sup>')}.</p>${eq(`v<sub>ℓ</sub>(u) ↔ ⟨e<sub>3</sub> + 7<sup>ℓ−1</sup>u e<sub>1</sub>⟩`)}<p>כאן ${mat(`ℓ = ${l}`)}. הקודקוד עם הספרה אפס מתאים לישר ${mat('⟨e<sub>3</sub>⟩')}. נקודת הבסיס ${mat('o')} שקובעת את השכנים נמצאת מחוץ לציור.</p>`));
+}
+function grid(right){
+  const [a,b]=S.pair,x=right?b:a,y=right?a:b, m=right&&S.transport;
+  const val=m?y:x, bound=S.t, values=Array.from({length:bound},(_,i)=>i);
+  let tiles=`<span class="coord">a╲b</span>`+values.map(i=>`<span class="coord">${name(i)}</span>`).join('');
+  for(const i of values){
+    tiles+=`<span class="coord">${name(i)}</span>`;
+    for(const j of values){
+      const chosen=i===x&&j===y,marked=(m?j:i)===val;
+      const tag=right?'span':'button';
+      tiles+=`<${tag} class="cell${right&&!S.transport&&j===a?' imageof':''}${chosen?' focus':''}${marked?' marked':''}" ${right?'':sel('cell',i*bound+j)+` aria-pressed="${chosen}"`} aria-label="a = ${name(i)}, b = ${name(j)}">${name(m?j:i)}</${tag}>`;
+    }
+  }
+  return `<div class="board" style="--tone:${tone(m)};--tint:var(--${m?'b':'a'}2)"><h3 class="${m?'b':'a'}">g<sub>${right?opp(S.u):S.u}</sub> H &nbsp;·&nbsp; ${mark(m)}</h3><div class="tiles" style="grid-template-columns:${s3()?38:32}px repeat(${bound},minmax(0,${s3()?44:82}px))">${tiles}</div><small>${right?'היעד':'המקור'} &nbsp;·&nbsp; יריעה ${mat(name(val))}</small></div>`;
+}
+function cosets(){
+  const [a,b]=S.pair;
+  return intro('02  /  הקוסטים והמרקינגס','מהי יריעה מעל קודקוד?',`קודקוד הוא קוסט ${mat('g<sub>v</sub>H')}. כל נציג ${mat('g<sub>v</sub>d')} שלו נותן ליפט ${mat('g<sub>v</sub>d ker φ')}. במודל שלנו ${mat('d ∈ H')} נושא שני ערכים ${mat('(a, b)')}. המרקינג בוחר איזה מהם לקרוא.`)
+   +panel('מעל שני קודקודים מתאימים',choose(),
+    `<div class="both ${s3()?'six':''}">${grid(false)}<div class="across"><span>h</span><svg width="62" height="23" viewBox="0 0 62 23" aria-hidden="true"><path d="M1 11.5H58M49 3L58 11.5L49 20" stroke="currentColor" fill="none" stroke-width="2"/></svg></div>${grid(true)}</div>
+    <div class="pairbar"><span>(${name(a)}, ${name(b)})</span> <span class="violet">⟼</span> <span>(${name(b)}, ${name(a)})</span></div>
+    <div class="caption">כל תא מייצג זוג ערכים. השורה קובעת את ${mat('a')}, העמודה את ${mat('b')}. הצבע מקבץ את כל הזוגות שמגדירים אותה יריעה. ${S.transport?'אפשר ללחוץ על תא במקור.':'המסגרות המקווקוות מסמנות את תמונות השורה שבחרנו.'}</div>`,
+    strip(`<div class="inline">${btn('sameLift','נציג אחר באותה יריעה','strong')}${btn('takeLift','מעקב אחרי הליפט')}</div>`,
+      `<div aria-live="polite">${S.transport?chip('כל השורה עוברת לעמודה אחת','yes'):chip('השורה מתפצלת בין יריעות','no')}</div>`))
+   +note(aside('φ(d) = a &nbsp;&nbsp; ψ<sub>h</sub>(d) = b',`ψ<sub>h</sub>(hdh<sup>−1</sup>) = φ(d)`)+`<h3>מה עושה ${mat('h')}?</h3><p>הצמדה ב־${mat('h')} מחליפה את שני הערכים. ${S.transport?'בכיסוי המועבר קוראים את הערך השני. לכן כל נציג של אותה יריעה מגיע לאותה יריעה ביעד.':'כשקוראים שוב את הערך הראשון ביעד, החלפת נציג באותה יריעה משנה את התמונה. לכן ההצמדה אינה מגדירה העתקה של הליפטים לכיסוי הזה.'}</p>`+
+    fold('מה תלוי בקוסט של העד?',`<p>בחבורה המורחבת של המודל יש שני קוסטים מודולו ${mat('H')}, עם הנציגים ${mat('e,h')}. הם נותנים את שני המרקינגס ${mat('φ, ψ<sub>h</sub>')}. אם מחליפים את ${mat('h')} בנציג ${mat('hd')}, המרקינג משתנה בהצמדה ב־${mat('T')} והגרעין נשאר אותו גרעין. זה מסביר למה מספיק מרקינג אחד לכל קוסט.</p>`));
+}
+
+
+// A lifted path is drawn above the three steps of the base orbit.
+// At the end of each lap the fourth column is the first fibre again.
+function wires(p) {
+  const tight=small(),W=tight?396:710,H=tight?(s3()?353:256):(s3()?392:281);
+  const left=tight?39:71,dx=(W-2*left)/3,x=i=>left+i*dx;
+  const n=S.n,lap=n?Math.floor((n-1)/3):0,k=n-lap*3,ys=p.ys.slice(3*lap,3*lap+4);
+  const r=tight?(s3()?15:14):(s3()?18:19),ty=tight?54:60,base=H-(tight?49:54),bottom=base-(tight?60:69),y=j=>ty+j*(bottom-ty)/(S.t-1);
+  let g='',nodes='',fore='';
+  const route=(i,j,l)=>`M ${x(i)} ${y(j)} C ${x(i)+dx*.47} ${y(j)} ${x(i)+dx*.53} ${y(l)} ${x(i+1)} ${y(l)}`;
+  for(let i=0;i<4;i++){
+    g+=line(x(i),y(0)-r-4,x(i),base,'#b7c6c9',1.5,'stroke-dasharray="3 5"');
+    if(i<3){
+      const a=x(i)+dx*.5;
+      for(let j=0;j<S.t;j++){
+        g+=curve(route(i,j,times(p.b[i],j)),'#d5dee1',1.6);
+      }
+      const selected=route(i,ys[i],ys[i+1]);
+      fore+=curve(selected,A,3.2,i<k?'':'stroke-dasharray="5 5" opacity=".36"');
+      fore+=line(x(i)+r,base,x(i+1)-r-5,base,i<k?ink:'#9aabb2',1.7)+tip(x(i+1)-r-2,base,0,i<k?ink:'#9aabb2',8);
+      fore+=txt(a,base-13,'γ',tight?17:20,ink,'font-style="italic"');
+      fore+=txt(a,tight?18:20,(s3()?'':' + ')+name(p.b[i]),tight?18:22,i===k?A:ink);
+      if(lastMove==='next'&&i+1===k){fore+=ball(selected,A)+ball(`M ${x(i)} ${base}L ${x(i+1)} ${base}`,ink)}
+    }
+    for(let j=0;j<S.t;j++) {
+      const used=ys[i]===j,now=used&&i===k,seen=used&&i<=k;
+      if(now)nodes+=circ(x(i),y(j),r+4,'none',A,1.6);
+      nodes+=circ(x(i),y(j),r,now?A:seen?'#dfeff7':'white',used?A:'#c4d2d7',used?1.9:1.15);
+      nodes+=txt(x(i),y(j),name(j),s3()?(tight?12:15):(tight?17:20),now?'white':used?A:'#556e78');
+    }
+    nodes+=circ(x(i),base,tight?14:17,i===k?ink:'#f3f6f6',ink,1.6)+txt(x(i),base,p.xs[i],tight?16:20,i===k?'white':ink);
+  }
+  g+=curve(`M ${x(0)} ${base+19} v8 H ${x(3)}v-8`,'#9faeb5',1.2);
+  g+=txt(W/2,base+39,'אותו קודקוד',tight?14:15,'#526670','class="sans"');
+  return svg(W,H,g+fore+nodes,`הקפה ${lap+1}. קודקודים ${p.xs.join(', ')}. תוויות היריעות ${ys.map(name).join(', ')}.`,'role="img"');
+}
+function transportBar(compare=false){
+  const n=S.n,max=compare?3:tracks().period;
+  let title=moving?'השהיה':n>=max?'הקפה חוזרת':n%3===0?(n===0?'הקפה שלמה':'עוד הקפה'):'עד סוף ההקפה';
+  return `<div class="actions">${btn('play',title,'strong')}${btn('next',`צעד ${mat(zsym())}`,'light',n>=max?'disabled':'')}${btn('prev','צעד אחורה','small',n<=0?'disabled':'')}${btn('restart','להתחלה','small',n===0?'disabled':'')}</div>`;
+}
+function lifts(){
+  const p=tracks(),n=S.n,c=n%3===0,lap=n?Math.floor((n-1)/3):0,k=n-3*lap;
+  const first=mat(name(S.sheet)),now=mat(name(p.ys[n]));
+  const status=n===0?`התחלה ביריעה ${first}`:!c?`מעל ${desc(p.xs[k])} ביריעה ${now}`:n===p.period?`חזרנו גם ליריעה ${first}`:`חזרנו למטה. למעלה הגענו ליריעה ${now}`;
+  const selected=n%3||0;
+  const i=selected===0&&n>0?2:selected===0?0:selected-1;
+  return intro('03  /  פעולת γ על הכיסוי','מתי הליפט נסגר?',`בחרנו ליפט מעל ${desc(S.u)} בכיסוי ${mat('φ')}. למטה רואים את אותו מחזור פרוש משמאל לימין. למעלה רואים את כל ${S.t===2?'שתי היריעות':'שש היריעות'} ואת הצעד המקביל בכל אחת מהן.`)
+   +panel(`הקפה ${lap+1} &nbsp;·&nbsp; צעד ${k} מתוך 3`,labelSelect('יריעת התחלה','sheet',S.sheet),
+    `<div class="wires">${wires(p)}</div>
+     <div class="caption">${s3()?'מעל כל חץ מופיעה התמורה שכופלת משמאל.':'המספר מעל כל צעד הוא התוספת לתווית מודולו 2.'} הקו המקווקו מסמן את המשך הליפט.</div>`,
+    `<div class="run"><div class="readout" aria-live="polite"><b>${status}</b></div>${transportBar()}</div>`+
+    strip(switcher('mid',S.mid,`שינוי ליפט הייחוס מעל ${desc(p.xs[1])}`),`<span class="message">אורך המחזור למעלה &nbsp; <b>${p.period}</b></span>`))
+   +note(aside(`B<sub>v</sub><sup>φ</sup>(γ³) = ${name(p.R)}`,showProduct(p))+`<h3>${S.mid?'שני צעדים השתנו':'תווית החזרה'}</h3><p>${S.mid?`שינינו את השם של כל יריעה רק מעל ${desc(p.xs[1])}. השינוי בכניסה מתבטל ביציאה. נקודת הסיום נשארה אותה נקודה.`:`אחרי שלושה צעדים חוזרים לקודקוד ההתחלתי. ${p.R===0?'גם היריעה חוזרת מיד, כי תווית החזרה היא איבר היחידה.':`כדי לחזור גם ליריעה ההתחלתית דרושות ${p.period===6?'שתי הקפות':'שלוש הקפות'}.`}`}</p>`+
+   fold('איפה הקוסייקל בציור?',`<p>נבחר נציג ${mat('g<sub>v</sub>')} בכל קודקוד. המעבר בכיסוי הוא כפל משמאל. בצעד ${i+1} התווית היא ${mat(name(p.b[i]))}.</p>${eq('B<sub>v</sub><sup>φ</sup>(γ) = φ(g<sub>γv</sub><sup>−1</sup> γg<sub>v</sub>)')}${eq('(v, y) ↦ (γv, B<sub>v</sub><sup>φ</sup>(γ)y)')}<p>כשכופלים את תוויות הצעדים משמאל, הצעד הראשון נמצא בקצה הימני של המכפלה. ${s3()?'התמורה הימנית פועלת ראשונה.':'בחבורה החיבורית הכפל מתורגם לחיבור.'}</p>`));
+}
+function trace(p,which){
+  const tight=small(),W=tight?385:710,H=tight?110:128,k=S.n,r=tight?17:20,dx=(W-2*(tight?34:71))/3;
+  const x=i=>(tight?34:71)+dx*i,top=which?(tight?24:26):(tight?86:102),base=which?(tight?89:107):(tight?21:21);
+  const c=tone(p.m),row=p.m?'#ffede1':'#e3f2f9';
+  let g='',nodes='';
+  for(let i=0;i<4;i++){
+    const a=x(i),active=k===i;
+    g+=line(a,top,a,base,'#afc0c7',1.4,'stroke-dasharray="3 4"');
+    if(i<3){
+      const b=x(i+1),on=i<k;
+      for(const h of [top,base]){
+        const col=h===top?c:ink;
+        g+=line(a+r,h,b-r-4,h,col,h===top?2.4:1.6,on?'':'opacity=".46" stroke-dasharray="4 4"')+
+            tip(b-r-2,h,0,col,tight?6:8);
+        if(i+1===k&&lastMove==='next')g+=ball(`M ${a} ${h} H ${b}`,col);
+      }
+      g+=txt((a+b)/2,top+(which?16:-16),(s3()?'':'+')+name(p.b[i]),tight?16:19,c);
+      g+=txt((a+b)/2,base+(which?14:-14),zsym(),tight?16:19,ink,'font-style="italic"');
+    }
+    if(active)nodes+=circ(a,top,r+4,'none',c,1.7);
+    nodes+=circ(a,top,r,active?c:i<=k?row:'white',c,1.7)+txt(a,top,name(p.ys[i]),s3()?(tight?13:15):20,active?'white':c);
+    nodes+=circ(a,base,tight?13:15,active?ink:'#f1f5f6',ink,1.5)+txt(a,base,p.xs[i],tight?16:18,active?'white':ink);
+  }
+  const heading=`<div class="rowtop"><h3 class="${p.m?'b':'a'}">${which?'במחזור השני, מעל':'במחזור הראשון, מעל'} ${desc(p.u,p.ell)} &nbsp;·&nbsp; ${mat(mark(p.m))}</h3><div class="tag">R${which?'₂':'₁'} = ${name(p.R)}</div></div>`;
+  return `<div class="route">${which?'':heading}${svg(W,H,g+nodes,`קודקודים ${p.xs.join(', ')}. הליפט ${p.ys.slice(0,4).map(name).join(', ')}.`,'role="img"')}${which?heading:''}</div>`;
+}
+function bridges(guarantee){
+ if(!guarantee)return `<div class="between">${S.transport?'הפעולה החדשה אינה מתחלפת עם העד':'הצמדה ב־h אינה מעבירה יריעות בשלמותן בכיסוי הזה'}</div>`;
+ const tight=small(),W=tight?385:710,L=tight?34:71,dx=(W-2*L)/3,H=tight?44:48;
+ let g='';
+ for(let i=0;i<4;i++){
+   let x=L+i*dx,k=(S.change&&(i===0||i===3))||(S.mid&&i===1)?1:0;
+   g+=line(x,1,x,H-6,V,1.65,'stroke-dasharray="4 3"')+tip(x,H-2,90,V,7)
+    +txt(x+(i===3?-1:1)*(k?24:14),H/2,k?(s3()?'(12)':' +1'):'h̃',tight?16:18,V,'font-style="italic"');
+ }
+ return `<div class="bridge">${svg(W,H,g,'העד מעביר את הליפט הראשון לשני. חצים מתאימים בין היריעות.','role="img"')}</div>`;
+}
+function compare(){
+  const [p,q]=two(S.ell,Number(S.transport),trialOn(),S.change,S.mid),ok=kind(p.R)===kind(q.R),equal=p.R===q.R,conj=S.change?1:0;
+  const guarantee=S.transport&&!trialOn(),n=S.n;
+  const relationship=equal?'=':ok?'∼':'≁';
+  const label=ok?(equal?'התוויות שוות':'התוויות צמודות'):'החזרות שונות';
+  let phrase='',title='';
+  if(trialOn()){
+    title='שינינו את הפעולה למעלה';
+    phrase=`האיבר ${mat('z = cγ')} נותן אותם מחזורים בבסיס. כאן הוא כבר אינו מתחלף עם ${mat('h')}, ולכן הלמה אינה מבטיחה הסכמה.`;
+  }else if(!S.transport){
+    title=ok?'הסכמה מקרית':'למה אין הסכמה?';
+    phrase=`קראנו בשני המחזורים את אותה קואורדינטה. ${mat('h')} מחליף את הקואורדינטות. ${ok?'בעומק הזה ההשוואה מצליחה גם כך.':'העד אינו שומר על גרעין המרקינג הזה.'} בחרו בכיסוי המועבר כדי לעקוב אחרי התמונה של הליפט הראשון.`;
+  }else if(S.change){
+    title=s3()?'מאין באה ההצמדה?':'שמות שונים לאותן יריעות';
+    phrase=`החלפנו ליפט ייחוס בתחילת המחזור השני. ${s3()?'השינוי מצמיד את החזרה בתמורה (12). מחלקת הצמידות נשמרת.':'השם של יריעת ההתחלה השתנה, אבל בחבורה אבלית הצמדה אינה משנה את תווית החזרה. נסו גם את S₃.'}`;
+  }else if(S.mid){
+    title='איפה השינוי מתבטל?';
+    phrase=`ליפט הייחוס מעל ${desc(p.xs[1])} השתנה. לכן שמות היריעות שונים בעמודה השנייה, ובצעד הבא השינוי מתבטל. תוויות החזרה עדיין שוות.`;
+  }else{
+    title='למה יש הסכמה?';
+    phrase=`כאן ${mat('hγ = γh')}. העברנו גם את הכיסוי, ובחרנו ליפטי ייחוס שמתאימים זה לזה דרך ${mat('h')}. לכן אפילו תוויות הצעדים זהות. בבחירה אחרת נשמרת מחלקת הצמידות של החזרה.`;
+  }
+  return intro('04  /  למת השוואת החזרות',`איזה כיסוי משווים?`,`השוו את ההקפה דרך ${desc(p.u)} להקפה דרך ${desc(q.u)}. בשורות החיצוניות רואים את הקודקודים, ובשתי השורות שבאמצע את הליפטים. ${guarantee?'החצים הסגולים מראים איך העד מעביר את הליפט הראשון לשני.':'אפשר להשוות את תוויות החזרה גם כשאין זיהוי של שתי ההרמות דרך העד.'}`)
+   +panel(trialOn()?mat('z = cγ'):'הכיסוי במחזור השני',choose(),trace(p,0)+bridges(guarantee)+trace(q,1),
+    `<div class="result">${chip(label,ok?'yes':'no')}${eq(`R₁ = ${name(p.R)} &nbsp; ${relationship} &nbsp; ${name(q.R)} = R₂`)}</div><div class="inline refchoices">${switcher('mid',S.mid,'שינוי ייחוס באמצע המחזור הראשון')}${switcher('change',S.change,'שינוי ייחוס בתחילת המחזור השני')}</div>`+
+    `<div class="run"><div class="readout" aria-live="polite">${n===3?'<b>שני המחזורים נסגרו למטה</b>':`צעד ${n} מתוך 3`}<br>יריעות &nbsp; ${mat(`${name(p.ys[n])} &nbsp; / &nbsp; ${name(q.ys[n])}`)}</div>${transportBar(true)}</div>`)
+   +note(aside(`B<sub>v</sub><sup>φ</sup>(${zsym()}³) &nbsp; ${ok?'∼':'≁'}<sub>T</sub> &nbsp; B<sub>hv</sub><sup>${S.transport?'ψₕ':'φ'}</sup>(${zsym()}³)`,
+    guarantee?`R₂ = ${S.change&&s3()?name(conj)+' R₁ '+name(conj)+'<sup>−1</sup>':'R₁'}`:`R₂ = ${showProduct(q)}`)
+    +`<h3>${title}</h3><p>${phrase}</p>`+((S.change||S.sheet!==0)?`<p>תווית החזרה היא ההזזה בין היריעות. במחזור השני מקבלים</p>${eq(s3()?`R₂ = ${name(q.ys[3])} · ${name(q.ys[0])}<sup>−1</sup> = ${name(q.R)}`:`R₂ = ${name(q.ys[3])} − ${name(q.ys[0])} ≡ ${name(q.R)} &nbsp; (mod 2)`)}`:'')+(trialOn()?`<div class="stepsel">${btn('original','חזרה ל־γ המקורית','small')}</div>`:'')
+    +fold('הנוסחה מלמה 2.3',`<p>בכיסוי המועבר, המעבר בין שני ליפטי הייחוס נמדד על ידי</p>${eq('d<sub>v</sub> = g<sub>hv</sub><sup>−1</sup> h g<sub>v</sub> h<sup>−1</sup> ∈ H')}<p>אם ${mat('h')} מתחלף עם ${mat('γ')}, אז עבור ${mat('k = ψ<sub>h</sub>(d<sub>v</sub>)')} מתקיים</p>${eq('R₂ = k R₁ k<sup>−1</sup>')}<p>בבחירה המתואמת ${mat('k = e')}. החלפת ליפט הייחוס ביעד נותנת במודל ${mat(`k = ${name(1)}`)}. הקשר כאן הוא בין שני כיסויים בעלי אותו בסיס.</p>`));
+}
+
+
+function mini(p,change=false) {
+  const where=2;
+  return `<div class="track" style="--tone:${tone(p.m)};--tint:var(--${p.m?'b':'a'}2)"><div class="dotrow ${s3()?'s3':''}">${p.b.map((t,i)=>`<span class="${change&&i===where?'changed':''}">${name(t)}</span>`).join('')}</div><span class="tracklabel">R${p.m?'₂':'₁'} = ${name(p.R)}</span></div>`;
+}
+function matches(mask){
+  return depths.reduce((n,l)=>{
+    const [p,q]=two(l,1,!!(mask&flag(l)),false);
+    return n+Number(kind(p.R)===kind(q.R));
+  },0);
+}
+function depthsView(){
+  let rows=`<div class="depthrow headings"><div>${mat('ℓ')}</div><div class="a">מחזור ${mat(S.u)} · ${mat('φ')}</div><div class="b">מחזור ${mat(opp(S.u))} · ${mat(mark(1))}</div><div>השוואה</div><div></div></div>`;
+  for(const l of depths) {
+    const changed=!!(S.mask&flag(l)),[p,q]=two(l,1,changed,false),ok=kind(p.R)===kind(q.R);
+    rows+=`<div class="depthrow"><div class="tag">${l}</div>${mini(p)}${mini(q,changed)}
+       <div class="depthstat"><div>${chip(ok?'הסכמה':'שוני',ok?'yes':'no')}${switcher('toggle'+l,changed,`הפעלת ${mat('c<sub>'+l+'</sub>')}`)}</div></div>
+       <div>${btn('inspect',arrow(true),'small',`data-x="${l}" aria-label="לצפייה בזוג המחזורים בעומק ${l}"`)}</div></div>`;
+  }
+  const ns=matches(S.mask),opts=Array.from({length:8},(_,i)=>i),all=opts.filter(i=>matches(i)===3).length;
+  return intro('05  /  הפעולה של גרעין הקונגרואנציה','אותם מחזורים בכל עומק',`עכשיו מחליפים את ${mat('γ')} ב־${mat('cγ')}. לכל עומק יש מתג נפרד ב־${mat('C')}. הוא משנה רק את הצעד הנכנס ל־${mat(`v<sub>ℓ</sub>(${opp(S.u)})`)} בכיסוי המועבר. למטה אף קודקוד לא זז בגלל ${mat('c')}.`)
+    +panel('אותו עד ואותו מרקינג בשלושה עומקים',chip(`הסכמה ב־${ns} מתוך 3`,ns===3?'yes':'neutral'),
+    rows+`<div class="gridtail"><div class="rowtop"><strong>שמונת הצירופים של המתגים</strong><span class="message">סדר העומקים משמאל לימין &nbsp;${mat('3, 6, 9')}</span></div><div class="combinations">${opts.map(i=>`<button data-act="mask" data-x="${i}" aria-pressed="${i===S.mask}" class="${matches(i)===3?'good':''}">${depths.map(l=>i&flag(l)?'1':'0').join('')}<span>${matches(i)} / 3</span></button>`).join('')}</div></div>`,
+    strip(`<div class="message">במשבצות מוצגות תוויות הצעדים בליפטי הייחוס המקוריים. החץ פותח את הזוג להשוואה.</div>`,btn('zero','כיבוי המתגים','small')))
+    +note(aside('π(cγ) = π(γ)',`(1/2)³ = ${all}/8`)+`<h3>מה בדיוק ספרנו?</h3><p>בכל עומק בוחרים באופן בלתי תלוי אם להפעיל את המתג, בסיכוי חצי. ${s3()?'המתג מכפיל בתמורה (12) באחד הצעדים. כך הוא הופך את הזוגיות של החזרה, והתוצאות אינן צמודות.':'המתג מוסיף 1 לתווית החזרה בצד השני.'} רק צירוף אחד שומר על שלוש ההתאמות.</p><p>זהו ניסוי עם שני מצבים בכל עומק, עבור זוג קבוע ומרקינג קבוע. כל מתג פעיל מפר את ההתחלפות עם ${mat('h')} שבחרנו.</p>`+
+    fold('איך זה קשור לספירה במאמר?',`<p>במודל שלנו אפשר גם לבחור איבר אחיד בכל ${mat('C')}. כל תוויות הצעדים הנבחרות הן אז קואורדינטות בלתי תלויות. לשתי חזרות אחידות ב־${mat('T')} ההסתברות לצמידות היא</p>${eq('ρ = ∑<sub>D</sub> (|D| / |T|)²')}<p>הסכום עובר על מחלקות הצמידות. ${s3()?'עבור S₃ גודליהן הם 1, 3, 2 ולכן ρ = 7/18.':'עבור ℤ/2 שתי המחלקות בגודל 1, ולכן ρ = 1/2.'} בשלושה עומקים מקבלים ${mat('ρ³')}. במאמר צריך להוכיח את אי־התלות לפני שמותר לכפול את ההסתברויות. ראו טענות 4–7.</p>`));
+}
+function model(){
+  id('explain').innerHTML=`<h3>מה לקוח מהמאמר?</h3>
+  <p>הפעולה על שבעת הקודקודים היא החישוב של הספרה האחרונה בטענה 1, עם ${mat('q = 7')}. לכל ${mat('ℓ ∈ {3, 6, 9}')} לוקחים את הישרים</p>
+  ${eq('v<sub>ℓ</sub>(u) = ⟨e₃ + 7<sup>ℓ−1</sup>u e₁⟩ &nbsp; mod 7<sup>ℓ</sup> .')}
+  <p>שתי המטריצות המקומיות ${mat('ρ = diag(2, 1/2, 1)')} ו־${mat('η = diag(−1, −1, 1)')} מתחלפות. הן פועלות על הספרה בכפל ב־2 וב־${mat('−1')} בהתאמה. זו דוגמה מקומית. אין כאן טענה שהמטריצות באות מהחבורה האריתמטית שבמאמר.</p>
+  <h3>מה הוספנו כדי לראות יריעות?</h3>
+  <p>נבנה חבורה סופית שבה רואים במפורש את מנגנון למה 2.3. אפשר לקרוא את כל הציורים בעזרת הכלל הבא. לכל קודקוד יש שני עותקים של ${mat('T')}, והעד מחליף ביניהם. ב־${mat('ℤ/2')} מחברים מודולו 2, וב־${mat('S₃')} מרכיבים תמורות כך שהימנית פועלת ראשונה. ${mat('S₃')} מדגימה צמידות. היא אינה חבורה פשוטה.</p>
+  <details><summary>הבנייה המדויקת של החבורה והקוסטים</summary>
+  <p>לכל עומק נצרף נקודת בסיס נפרדת לקבוצת שכני ההקה. נסמן</p>
+  ${eq('X<sub>ℓ</sub> = {∗} ⊔ ℙ²(ℤ / 7<sup>ℓ</sup>ℤ), &nbsp; X = ∏<sub>ℓ</sub> X<sub>ℓ</sub>')}
+  ${eq('o = (∗, ∗, ∗), &nbsp; P = ∏<sub>ℓ</sub> Sym(X<sub>ℓ</sub>) .')}
+  <p>קודקוד מעומק נתון מופיע בטופל במקום המתאים לו וביתר המקומות כתוב כוכב. המטריצות ${mat('ρ, η')} פועלות בכל גורם ומשאירות את הכוכב קבוע. נסמן ב־${mat('P<sub>o</sub>')} את המייצב של ${mat('o')}.</p>
+  ${eq('C = (T × T)<sup>X</sup>, &nbsp; 𝒢 = C ⋊ (P × C₂)')}
+  ${eq('H = C ⋊ P<sub>o</sub>, &nbsp; Γ′ = C ⋊ (P<sub>o</sub> × C₂) .')}
+  <p>החבורה ${mat('P')} מסדרת מחדש את נקודות ${mat('X')}. הגורם ${mat('C₂')} מחליף בין שני הערכים בכל נקודה. במפורש, ${mat('(p, ε)')} פועל על ${mat('s ∈ C')} באמצעות ${mat('s(p<sup>−1</sup>x)')} והחלפת הערכים כאשר ${mat('ε = 1')}. ההטלה ${mat('π')} שוכחת את ${mat('s')}. אלה אנלוגים סופיים של הסימונים במאמר.</p>
+  <p>הבסיס ${mat('𝒢/H ≅ X × C₂')} מכיל שני עותקים של ${mat('X')}. משתמשים בעותק עם סיבית אפס. בוחרים ${mat('g<sub>v</sub>')} שמחליף את הכוכב עם ${mat('v')} בגורם המתאים, ללא רכיב ב־${mat('C')} וללא החלפת ערכים. הקוסט ${mat('g<sub>v</sub>H')} מייצג את ${mat('v')}. בעומק נתון כל שכני ההקה הם מסלול אחד של ${mat('H')}, כלומר ${mat('Hg<sub>v</sub>H/H')}. הציור מציג שבעה מהם.</p>
+  <p>לכל ${mat('d = (s, p, 0) ∈ H')} נסמן ${mat('s(o) = (a, b)')}. מכיוון ש־${mat('p')} מקבע את ${mat('o')}, שתי ההטלות ${mat('φ(d) = a')} ו־${mat('ψ<sub>h</sub>(d) = b')} הן הומומורפיזמים על ${mat('T')}. לכל אחת מהן יש כיסוי</p>
+  ${eq('𝒢 / ker χ → 𝒢 / H, &nbsp; g<sub>v</sub>d ker χ ↦ g<sub>v</sub>H .')}
+  <p>מעל ${mat('v')} התווית היא ${mat('χ(d)')}. הטבלה מציגה רק את שני הערכים של ${mat('d')} בנקודת הבסיס. תא בודד בטבלה יכול לייצג נציגים רבים.</p></details>
+  <details open><summary>איך העד מעביר את הכיסוי?</summary>
+  <p>נסמן ב־${mat('h = (1, η, 1)')} את העד, כשהרכיב האחרון מציין החלפה. הוא מנרמל את ${mat('H')}, ומתקיים</p>
+  ${eq('ψ<sub>h</sub>(z) = φ(h<sup>−1</sup>zh), &nbsp; ker ψ<sub>h</sub> = h (ker φ) h<sup>−1</sup> .')}
+  <p>בין הכיסויים פועלת ההצמדה</p>
+  ${eq('g ker φ ↦ hgh<sup>−1</sup> ker ψ<sub>h</sub> .')}
+  <p>זו ההעתקה שמממשת את העברת הקודקודים בדוגמה. כפל משמאל ב־${mat('h')} לבדו היה מעביר אותנו לעותק השני של הבסיס. לעומת זאת ${mat('γ ∈ H')} פועל בכפל משמאל בכל כיסוי. כש־${mat('hγ = γh')}, העברת הכיסוי מתחלפת עם פעולת ${mat('γ')}.</p>
+  <p>בבחירה שלנו ${mat('hg<sub>v</sub>h<sup>−1</sup> = g<sub>hv</sub>')}, ולכן תוויות הצעדים מתאימות ממש. שינוי בחירת הנציגים מדגים מה נשאר נכון בבחירה כללית.</p></details>
+  <details><summary>מהם הערכים ששימשו בחישוב?</summary>
+  <p>כתבנו ${mat('γ = (s, ρ, 0)')}. לכל צעד מ־${mat('v')} אל ${mat('ρv')} תווית הצעד בכיסוי הראשון היא ${mat('s<sub>A</sub>(ρv)')}. אלה הערכים לפי סדר נקודות היציאה ${mat('1, 2, 4 &nbsp;|&nbsp; 6, 5, 3')} בחבורה ${mat(mode())}.</p>
+  ${depths.map((l,i)=>eq(`ℓ = ${l} &nbsp;&nbsp; ${data[S.t][i].slice(0,3).map(name).join(' &nbsp; ')} &nbsp;|&nbsp; ${data[S.t][i].slice(3).map(name).join(' &nbsp; ')}`)).join('')}
+  <p>בכל נקודה אחרת הערך הראשון הוא איבר היחידה. קובעים ${mat('s<sub>B</sub>(x) = s<sub>A</sub>(ηx)')}. מכאן ש־${mat('hγh<sup>−1</sup> = γ')}. ההסכמה היא תוצאה של ההתחלפות. שתי החזרות מחושבות בנפרד מתוויות הצעדים.</p>
+  <p>בהחלפת ליפט ייחוס מכפילים את הנציג מימין באיבר שערכו במרקינג הרלוונטי הוא ${mat(name(1))}. אם ערכי שינוי הייחוס הם ${mat('r<sub>v</sub>')}, נקבל</p>
+  ${eq('B′<sub>v</sub> = r<sub>γv</sub><sup>−1</sup> B<sub>v</sub> r<sub>v</sub> .')}
+  <p>בתצוגה האחרונה, ${mat('c<sub>ℓ</sub>')} כופל משמאל ב־${mat(name(1))} בקואורדינטה השנייה מעל ${mat(`v<sub>ℓ</sub>(${opp(S.u)})`)} בלבד. כל שאר הקואורדינטות נשארות קבועות. זהו שינוי אמיתי בפעולה על היריעות, להבדיל מהחלפת השמות שלהן.</p></details>`;
+  id('model').showModal();
+}
+
+
+const views=[vertices,cosets,lifts,compare,depthsView];
+function draw(preserve=true){
+ const focus=document.activeElement;
+ const details=preserve&&id('view').querySelector('details[open]');
+ const current=focus&&focus.dataset.act;
+ const xx=focus&&focus.dataset.x;
+ const keepFocus=preserve&&current&&id('view').contains(focus);
+ id('nav').innerHTML=pages.map((title,i)=>`<button class="step"${sel('nav',i)} ${i===S.page?'aria-current="step"':''} aria-label="${i+1}. ${controls[i]}"><span class="idx">${i+1}</span><span>${title}</span></button>`).join('');
+ id('depth').value=S.ell;id('depth').parentNode.style.display=S.page===4?'none':'';
+ id('group').value=S.t;
+ id('view').innerHTML=`<div class="stage">${views[S.page]()}</div>`;
+ if(details&&id('view').querySelector('details'))id('view').querySelector('details').open=true;
+ if(keepFocus){
+   const next=id('view').querySelector(`[data-act="${current}"]${xx!==undefined?`[data-x="${xx}"]`:''}`);
+   if(next&&!next.disabled&&typeof next.focus==='function') next.focus({preventScroll:true});
+ }
+ id('footer').innerHTML=`<button class="navback" data-act="back" ${S.page===0?'disabled':''}>${arrow(true)}${S.page?pages[S.page-1]:'הקודם'}</button><span class="footnote">${s3()?'המודל עם S₃ מדגים צמידות. חבורה זו אינה פשוטה.':'הפעולה על הספרות לקוחה מטענה 1. הכיסויים בנויים במודל סופי להמחשת למה 2.3.'}</span>${btn('forward',(S.page===4?'בחזרה לקודקודים':controls[S.page+1])+' '+arrow(),'light')}`;
+ lastMove=null;
+}
+function go(page,trial=false){
+ stop();S.page=page;S.n=page===3?3:0;S.trial=trial;lastMove=null;
+ draw(false);
+ if(id('nav').getBoundingClientRect().top<0)id('nav').scrollIntoView({block:'start'});
+}
+function stop(){moving=false;clearTimeout(timer);timer=null}
+function advance(){
+ S.n++;lastMove='next';
+ if(S.n%3===0)stop();
+ draw();
+ if(moving)timer=setTimeout(advance,825);
+}
+function play(){
+ if(moving){stop();draw();return}
+ if(S.n>=(S.page===3?3:tracks().period))S.n=0;
+ moving=true;draw();timer=setTimeout(advance,280);
+}
+function act(action,x,checked){
+ if(action==='play'){play();return}
+ stop();
+ switch(action){
+  case 'model':draw();model();return;
+  case 'close':id('model').close();return;
+  case 'nav':go(x);id('nav').children[x].focus({preventScroll:true});return;
+  case 'forward':go((S.page+1)%5);return;
+  case 'back':go(S.page-1);return;
+  case 'depth':S.ell=x;S.n=S.page===3?3:0;S.trial=false;if(S.page===4){S.transport=true;S.change=false;go(3,true);return} break;
+  case 'group':S.t=x;S.pair=[0,1];S.sheet=0;S.n=S.page===3?3:0;break;
+  case 'pick':S.u=x;break;
+  case 'gamma':S.u=S.u*2%7;lastMove='gamma';break;
+  case 'h':S.u=opp(S.u);lastMove='h';break;
+  case 'cell':S.pair=[Math.floor(x/S.t),x%S.t];S.sheet=S.pair[0];break;
+  case 'sameLift':S.pair[1]=(S.pair[1]+1)%S.t;break;
+  case 'takeLift':S.sheet=S.pair[0];go(2);return;
+  case 'same':S.transport=false;break;
+  case 'carry':S.transport=true;break;
+  case 'sheet':S.sheet=x;S.pair[0]=x;S.n=0;break;
+  case 'mid':S.mid=checked;break;
+  case 'change':S.change=checked;break;
+  case 'next':if(S.n<(S.page===3?3:tracks().period))advance();return;
+  case 'prev':S.n=Math.max(0,S.n-1);break;
+  case 'restart':S.n=0;break;
+  case 'original':S.trial=false;break;
+  case 'zero':S.mask=0;break;
+  case 'mask':S.mask=x;break;
+  case 'inspect':S.ell=x;S.transport=true;S.change=false;S.mid=false;go(3,true);return;
+  default:if(action?.startsWith('toggle'))S.mask^=flag(Number(action.slice(6)));else return;
+ }
+ draw();
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button[data-act],g[data-act]');
+ if(el&&!el.disabled)act(el.dataset.act,Number(el.dataset.x));
+});
+document.addEventListener('keydown',e=>{
+ const el=e.target.closest('g[role="button"]');
+ if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(el.dataset.act,Number(el.dataset.x))}
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.matches('select,input[type="checkbox"]'))act(el.dataset.act||el.id,Number(el.value),el.checked);
+});
+id('model').addEventListener('click',e=>{
+ if(e.target===id('model')&&e.target.getBoundingClientRect().top>e.clientY)id('model').close();
+});
+let width=small();
+window.addEventListener('resize',()=>{if(small()!==width){width=small();draw()}});
+draw(false);
+})();
+</script>
+</body>
+</html>
